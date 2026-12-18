@@ -1,3 +1,4 @@
+import { usePageMeta } from '@/hooks/usePageMeta';
 import { withPlates } from '@/content/plates';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
@@ -55,6 +56,7 @@ function Frame({ children }: { children: React.ReactNode }) {
 }
 
 export function PublicLibrary() {
+  usePageMeta('Library · Zodaci', 'Every source, chapter and section you can open, in one searchable list.');
   return <ProtectedRoom><LibraryInner /></ProtectedRoom>;
 }
 function LibraryInner() {

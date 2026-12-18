@@ -15,7 +15,7 @@ export function AuthGate({ children, what }: { children: (userId: string) => Rea
     <div className="space-y-3">
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>Signed in as {session.user.email}</span>
-        <button className="underline hover:text-foreground" onClick={() => supabase.auth.signOut()}>Sign out</button>
+        <button className="inline-flex min-h-11 items-center underline hover:text-foreground" onClick={() => supabase.auth.signOut()}>Sign out</button>
       </div>
       {children(session.user.id)}
     </div>

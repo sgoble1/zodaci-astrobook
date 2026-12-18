@@ -1,3 +1,4 @@
+import { usePageMeta } from '@/hooks/usePageMeta';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { entries } from '@/content/privateToc';
@@ -17,6 +18,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 export function MasterbookContents() {
+  usePageMeta('Masterbook contents · Zodaci', 'The Masterbook table of contents, with each chapter you are able to open.');
   const [q, setQ] = useState('');
   const groups = useMemo(() => {
     const needle = q.trim().toLowerCase();

@@ -92,8 +92,12 @@ function AprilEditionInner() {
   if (error) {
     return (
       <div role="alert" className="mx-auto max-w-2xl space-y-4 py-8 text-center">
+        <h1 className="font-display text-3xl">Private edition</h1>
         <p className="text-muted-foreground">{error}</p>
-        {signedOut ? <Button asChild><Link to="/auth?next=%2Fapril">Sign in</Link></Button> : <Button onClick={() => void load()}>Try again</Button>}
+        <div className="flex flex-wrap justify-center gap-3">
+          {signedOut ? <Button asChild><Link to="/auth?next=%2Fapril">Sign in</Link></Button> : <Button onClick={() => void load()}>Try again</Button>}
+          {!signedOut && <Button asChild variant="outline"><Link to="/dashboard">Back to my dashboard</Link></Button>}
+        </div>
       </div>
     );
   }

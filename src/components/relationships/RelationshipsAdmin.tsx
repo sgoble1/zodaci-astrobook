@@ -1,3 +1,4 @@
+import { confirmAction } from '@/components/common/ConfirmHost';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -22,7 +23,7 @@ export function RelationshipsAdmin({ userId }: { userId: string }) {
             <Link to={`/relationships/${r.id}/reading`} className="text-xs underline">Reading</Link>
             <Link to={`/relationships/${r.id}/timeline`} className="text-xs underline">Timeline</Link>
             <Button size="sm" variant="outline" onClick={() => setEdit(edit === r.id ? null : r.id)}>{edit === r.id ? 'Close' : 'Edit'}</Button>
-            <Button size="sm" variant="ghost" className="text-destructive" onClick={() => confirm(`Delete ${r.name}?`) && deleteRelationship(r.id)}>Delete</Button>
+            <Button size="sm" variant="ghost" className="text-destructive" onClick={async () => { if (await confirmAction(`Delete ${r.name} and their saved relationship notes? This cannot be undone.`)) deleteRelationship(r.id); }}>Delete</Button>
           </div>
           {edit === r.id && <PersonForm initial={r} submitLabel="Save" onSave={async p => { await saveRelationship({ ...p, id: r.id }); setEdit(null); }} />}
           <RelDocs rel={r} userId={userId} admin />

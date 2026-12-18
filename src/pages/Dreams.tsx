@@ -1,3 +1,4 @@
+import { confirmAction } from '@/components/common/ConfirmHost';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -107,6 +108,7 @@ export default function Dreams() {
   };
 
   const remove = async (e: Entry) => {
+    if (!await confirmAction('Delete this dream entry and any reading written for it? This cannot be undone.')) return;
     const { error } = await supabase.from('dream_entries').delete().eq('id', e.id);
     if (error) toast.error('Could not delete.'); else void load();
   };
@@ -129,14 +131,14 @@ export default function Dreams() {
         </div>
         <div className="space-y-2">
           <label htmlFor="dream-tone" className="text-sm font-medium">Emotional tone</label>
-          <select id="dream-tone" value={mood} onChange={e => setMood(e.target.value as Mood)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+          <select id="dream-tone" value={mood} onChange={e => setMood(e.target.value as Mood)} className="min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
             {MOODS.map(option => <option key={option} value={option}>{option}</option>)}
           </select>
         </div>
         <div className="space-y-2">
           <p className="text-sm font-medium">Motif badges</p>
           <div className="flex flex-wrap gap-2" role="group" aria-label="What was in it">
-            {FEELINGS.map(f => <button key={f} type="button" aria-pressed={feel.includes(f)} onClick={() => setFeel(v => v.includes(f) ? v.filter(item => item !== f) : [...v, f])} className={`rounded-full border px-3 py-1.5 text-xs uppercase tracking-[0.18em] transition ${feel.includes(f) ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-muted-foreground hover:bg-muted'}`}>{f}</button>)}
+            {FEELINGS.map(f => <button key={f} type="button" aria-pressed={feel.includes(f)} onClick={() => setFeel(v => v.includes(f) ? v.filter(item => item !== f) : [...v, f])} className={`min-h-11 rounded-full border px-4 py-1.5 text-xs uppercase tracking-[0.18em] transition ${feel.includes(f) ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-muted-foreground hover:bg-muted'}`}>{f}</button>)}
           </div>
         </div>
         <Textarea value={body} onChange={e => setBody(e.target.value.slice(0, 8000))} rows={5} placeholder="What happened, who was there, how it felt…" aria-label="Your dream" />

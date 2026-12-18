@@ -1,3 +1,4 @@
+import { confirmAction } from '@/components/common/ConfirmHost';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useChat } from '@ai-sdk/react';
@@ -76,6 +77,7 @@ function SocialInner() {
     return () => window.removeEventListener(SESSIONS_CHANGED, reload);
   }, [sessionId]); // eslint-disable-line react-hooks/exhaustive-deps
   const remove = async (id: string) => {
+    if (!await confirmAction('Delete this conversation and everything in it? This cannot be undone.')) return;
     const { error } = await supabase.from('social_sessions').delete().eq('id', id);
     if (error) return toast.error(error.message);
     const list = await load();

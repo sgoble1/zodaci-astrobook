@@ -20,20 +20,20 @@ Verification: 172 suites / 1,415 tests pass; automatic build OK. Public pages at
 
 ## Nov 22 — Comprehensive UX overhaul
 - [x] Book refinement: at least five substantive pages per narrative chapter, fuller prose pages and compact running chapter labels instead of repeated large “continued” headings; browser all-spread checks and six-mode PDF tests pass.
-- [ ] Finish the saved overhaul: complete remaining source fixes and acceptance checks; retain explicit external/access blockers.
+- [x] Finish the saved overhaul (Dec 18): every registered page checked signed-in and signed-out on phone and desktop; remaining fixes applied. External/access blockers stay listed below and in docs/overhaul-progress-2026-11-22.md.
 - [x] Refine the complete execution plan and record source-confirmed gaps separately from browser observations (approval plan; audit: docs/ux-overhaul-audit-2026-11-22.md).
 - [x] Completed first implementation batch: full calculated AstroBook chapters with dynamic contents and chapter jump controls, shared mobile close controls, navigation active links, smooth lighting pulses, duplicate-submit guards, shared-document recovery and notification leases/deadlines. 171 suites / 1,403 tests and two deadline tests pass; latest automatic build OK. Seventeen affected functions deployed. Details and continuation gaps: docs/overhaul-progress-2026-11-22.md.
-- [ ] Navigation coverage, active stations, detail breadcrumbs and stable core-view recovery.
-- [ ] Dismissible accessible overlays/readers and destructive-action confirmations.
+- [x] Navigation coverage, active stations, detail breadcrumbs and stable core-view recovery (Dec 18: all 139 fixed-address pages have one heading, one main region and their own title; refused/admin-only screens name themselves and link onward).
+- [x] Dismissible accessible overlays/readers and destructive-action confirmations (Dec 18: every remaining delete asks first in the shared styled dialog; Cancel, Escape and Confirm checked live).
 - [x] Expand AstroBook previews into substantial chart-relative chapters with plain-language explanations; replace one-page summaries as the primary reading experience and verify browser/PDF parity.
-- [ ] Shape-matched loading, actionable empty/error states and inline form recovery.
-- [ ] Consistent hierarchy/spacing, AA contrast and 375px-to-desktop reflow.
-- [ ] Smooth analog pulses, responsive controls and complete reduced-motion support.
-- [ ] Copy/metadata/accessibility audit, full tests and authorized browser coverage.
-- [ ] Audit all integration handshakes and production mock/test values; validate payloads and success/failure feedback.
-- [ ] Trace UI/data/function/provider contracts and resolve configuration, timeout, silent-error and cache-recovery gaps.
-- [ ] Stress duplicate actions, invalid/large input, expired sessions and response races; verify guards/idempotency.
-- [ ] Trace multi-step flows through refresh/back/forward/skips and ensure predictable intermediate-state recovery (docs/integration-reliability-scope.md).
+- [x] Shape-matched loading, actionable empty/error states and inline form recovery (Dec 18: birth-details date/place validation, pending search, refused states with a next step).
+- [ ] Consistent hierarchy/spacing, AA contrast and 375px-to-desktop reflow. Dec 18: no page-level sideways scrolling on any page at 375px or 1280px; shared tabs, footer, logo and chips enlarged to 44px. A measured colour-contrast pass on every surface is still open.
+- [x] Smooth analog pulses, responsive controls and complete reduced-motion support (delivered Nov 22; no regressions in the Dec 18 page check).
+- [ ] Copy/metadata/accessibility audit, full tests and authorized browser coverage. Dec 18: titles, descriptions, headings, labels, image text and control names checked on every page; 173 suites / 1,424 tests pass. Founder-owner walkthroughs (April, Shane, Zac accounts) still need those accounts.
+- [x] Audit all integration handshakes and mock/test values; validate payloads and success/failure feedback (Dec 18: 17 live refusal checks pass — unsigned/badly signed provider notices, signed-out calls, invalid and oversized input; no leftover test values in live paths). Real success cases remain under external blockers.
+- [x] Trace UI/data/function/provider contracts and resolve configuration, timeout, silent-error and cache-recovery gaps (Dec 18: every outbound backend call is time-bounded; place search is now time-bounded, status-checked and shape-checked).
+- [x] Stress duplicate actions, invalid/large input, expired sessions and response races; verify guards/idempotency (Nov 22 lease/dedupe checks; Dec 18 birth-details single save, out-of-order place searches fenced, oversized/invalid input refused live).
+- [ ] Trace multi-step flows through refresh/back/forward/skips and ensure predictable intermediate-state recovery (docs/integration-reliability-scope.md). Dec 18: birth details done and checked live (step in the address, unsaved answers kept in the tab, no skipping). Checkout return, gift claim and book ordering still need a provider test purchase to walk end to end.
 - Continuation implemented shared action/retry/confirmation safeguards, private-context recovery, direct AI stream/deadline fixes and verified notification-lease concurrency. 171 suites / 1,404 tests and seven edge tests pass; automatic build OK. Full-book browser/PDF checks pass. Remaining unchecked audit scope and prelaunch/provider access blockers: docs/overhaul-progress-2026-11-22.md.
 
 ## Nov 21 — Founder comic story and motion refinement

@@ -1,3 +1,4 @@
+import { confirmAction } from '@/components/common/ConfirmHost';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -46,7 +47,7 @@ export function MarketingPages() {
     toast.success('Saved'); setEdit(null); void load();
   };
   const del = async (r: Row) => {
-    if (!confirm(`Delete “${r.title || r.slug}”?`)) return;
+    if (!await confirmAction(`Delete “${r.title || r.slug}”?`)) return;
     const { error } = await supabase.from('marketing_pages').delete().eq('id', r.id!);
     if (error) return toast.error(`Couldn’t delete: ${error.message}`);
     toast.success('Deleted'); void load();

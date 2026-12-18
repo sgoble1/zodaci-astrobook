@@ -313,7 +313,7 @@ function MemberShell({ children }: { children: ReactNode }) {
             <div className="gold-rule mb-6" />
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <div className="font-smallcaps text-xs">Zodaci · Your sky, your story</div>
-              <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-2 text-xs">{[['/instructions', 'Help'], ['/faq', 'FAQ'], ['/about', 'About'], ['/privacy', 'Privacy'], ['/terms', 'Terms']].map(([to, label]) => <Link key={to} to={to} className="hover:text-foreground">{label}</Link>)}</nav>
+              <nav aria-label="Footer" className="flex flex-wrap gap-x-2 gap-y-1 text-xs">{[['/instructions', 'Help'], ['/faq', 'FAQ'], ['/about', 'About'], ['/privacy', 'Privacy'], ['/terms', 'Terms']].map(([to, label]) => <Link key={to} to={to} className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-foreground">{label}</Link>)}</nav>
             </div>
           </div>
         </footer>

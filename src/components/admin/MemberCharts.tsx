@@ -1,3 +1,4 @@
+import { confirmAction } from '@/components/common/ConfirmHost';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -27,7 +28,7 @@ export function MemberCharts() {
   useEffect(() => { load(); }, []);
   const rewrite = async (pg: Page & { page_key?: string }) => {
     const slug = (pg.page_key ?? '').replace(/^topic-/, '');
-    if (!slug || !confirm(`Rewrite “${pg.title}” for this member?`)) return;
+    if (!slug || !await confirmAction(`Rewrite “${pg.title}” for this member?`)) return;
     setBusyId(pg.id);
     try { await writeTopicReading(slug, { regenerate: true, targetUserId: pg.owner_id }); toast.success('Rewritten'); load(); } catch (e) { toast.error((e as Error).message); }
     setBusyId(null);

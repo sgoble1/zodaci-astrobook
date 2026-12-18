@@ -20,6 +20,8 @@ export function RouteMetaFallback() {
     if (document.documentElement.dataset.metaPath === pathname) return;
     const meta = fallbackMeta(pathname);
     document.title = meta?.title ?? 'Zodaci';
+    // Unknown paths stay unmarked so the visible page heading can name them shortly after render.
+    if (!meta) return;
     const d = document.head.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (d && meta) d.setAttribute('content', meta.description);
     const r = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');

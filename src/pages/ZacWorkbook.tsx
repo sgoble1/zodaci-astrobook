@@ -105,7 +105,7 @@ export default function ZacWorkbook() {
 
   if (edErr) return <div role="alert" className="flex flex-wrap items-center gap-3 text-destructive">{edErr}<Button size="sm" variant="outline" onClick={retryEditions}>Try again</Button></div>;
   if (!rows) return <p role="status" className="text-muted-foreground">Opening the workbook…</p>;
-  if (!zac) return <p className="text-muted-foreground">This workbook belongs to a private edition.</p>;
+  if (!zac) return <div className="space-y-4"><h1 className="text-4xl">The Diamond Workbook</h1><p className="text-muted-foreground">This workbook belongs to a private edition.</p><Button asChild variant="outline"><Link to="/shared-with-me">See what’s shared with me</Link></Button></div>;
   if (loadErr) return <div role="alert" className="flex flex-wrap items-center gap-3 text-destructive">{loadErr}<Button size="sm" variant="outline" onClick={() => setAttempt(a => a + 1)}>Try again</Button></div>;
   if (!book) return <p role="status" className="text-muted-foreground">Opening the workbook…</p>;
 

@@ -163,14 +163,14 @@ function Face({ f, kind }: { f: BookFace; kind: 'book' | 'comic' }) {
     case 'facts': return (
       <div className="ob-pad">
         <p className="font-label ob-eyebrow">{f.eyebrow}</p><p className="font-display ob-h"><CompassText text={f.heading} /></p>
-        <dl className="ob-table">{f.rows.map(([k, v]) => <div key={k}><dt><CompassText text={k} /></dt><dd><CompassText text={v} /></dd></div>)}</dl>
+        <dl className="ob-table">{f.rows.map(([k, v], i) => <div key={`${i}:${k}`}><dt><CompassText text={k} /></dt><dd><CompassText text={v} /></dd></div>)}</dl>
         {f.note && <p className="ob-small mt-auto italic"><CompassText text={f.note} /></p>}<Folio n={f.page} />
       </div>
     );
     case 'list': return (
       <div className="ob-pad">
         <p className="font-label ob-eyebrow">{f.eyebrow}</p><p className="font-display ob-h">{f.heading}</p>
-        <ul className="ob-list">{f.items.map(x => <li key={x}><CompassText text={x} /></li>)}</ul>
+        <ul className="ob-list">{f.items.map((x, i) => <li key={`${i}:${x}`}><CompassText text={x} /></li>)}</ul>
         {f.note && <p className="ob-small mt-auto italic">{f.note}</p>}<Folio n={f.page} />
       </div>
     );
@@ -183,7 +183,7 @@ function Face({ f, kind }: { f: BookFace; kind: 'book' | 'comic' }) {
     case 'text': return (
       <div className="ob-pad" data-chapter-page={f.chapterPage}>
         {f.chapterPage && f.chapterPage > 1 ? <p className="font-label ob-running-title"><CompassText text={f.title} /></p> : <><p className="font-label ob-eyebrow">{f.eyebrow}</p><p className="font-display ob-h"><CompassText text={f.title} /></p>{f.placement && <p className="font-label ob-placement"><CompassText text={f.placement} /></p>}</>}
-        {f.facts.length > 0 && <dl className="ob-table ob-table-tight">{f.facts.map(([k, v]) => <div key={k}><dt><CompassText text={k} /></dt><dd><CompassText text={v} /></dd></div>)}</dl>}
+        {f.facts.length > 0 && <dl className="ob-table ob-table-tight">{f.facts.map(([k, v], i) => <div key={`${i}:${k}`}><dt><CompassText text={k} /></dt><dd><CompassText text={v} /></dd></div>)}</dl>}
         <div className="ob-body">{f.body.map((p, i) => <p key={i}><CompassText text={p} /></p>)}{f.reflection && <aside className="ob-margin-note"><span className="font-label">Reflection</span><p><CompassText text={f.reflection} /></p></aside>}</div><Folio n={f.page} />
       </div>
     );

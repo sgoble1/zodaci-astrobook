@@ -14,7 +14,7 @@ export function BookmarkButton({ path: fixedPath, label, compact, icon }: { path
   const { items, signedIn, add, remove } = useBookmarks();
   const action = usePendingAction(path);
   if (!signedIn && (compact || icon)) return null;
-  if (!signedIn) return <Link to="/dashboard" className="text-xs text-muted-foreground underline hover:text-foreground">Sign in to bookmark pages</Link>;
+  if (!signedIn) return <Link to="/dashboard" className="inline-flex min-h-11 items-center text-xs text-muted-foreground underline hover:text-foreground">Sign in to bookmark pages</Link>;
   const existing = items.find(b => b.path === path);
   const title = () => label || document.querySelector('main h1')?.textContent?.trim() || document.title || path;
   const toggle = () => action.run('bookmark', async current => {

@@ -8,6 +8,20 @@
 - Twelve concurrent live notification-lease claims produced exactly one claim; a completed delivery cannot be reclaimed. Test row removed without sending email. Service-only execute privileges inspected. Seven stream/deadline tests pass. Full application suite: 171 suites / 1,404 tests pass with four workers; automatic TypeScript/build reports OK; whitespace check clean.
 - Cascade checked primary sample/member/personal leaf composers, shared OpenBook chapter selector/text reader, PDF exports, excerpt tests, edition-inclusion rules, Ask/Chat/Topic/Summarise/Observatory/FileToText consumers, make-podcast/creator-studio speech consumers and topic-readings chaining. Chart math, founder archives, commerce prices and access permissions unchanged.
 
+## Dec 18 completion pass
+- Every fixed-address page (139) was opened signed-in at 375px and 1280px and signed-out at 375px, recording errors, sideways scrolling, headings, main region, titles, descriptions, field labels, image text, control names and tap-target size. After fixes: no page errors, no sideways scrolling, one heading and one main region everywhere, no unlabelled fields or unnamed images.
+- Fixed from that check: repeated list keys in the book reader; eleven pages with a bare title; refused/admin-only screens without a heading or onward link (April edition, Dispatch, Diamond Workbook); brand kit without a main region; 44px tap targets for shared tabs, footer links, logo, sign-out, bookmark prompt, Retrograde Guide section links, dream chips and birth-details chips.
+- Every remaining delete now asks first in the shared dialog (edition/investor access, reading focus, counselor and social sessions, developer items, dreams, observations, workbook entries, workspace questions, community posts/replies, relationship people/documents, shared files/folders, marketing pages). Checked live on the Observation Log with a row the check created and removed: Cancel and Escape keep it, Confirm deletes it.
+- Birth details: the step lives in the address (refresh/back/forward), nobody can skip past an unfinished step, unsaved answers stay in the browser tab under the signed-in account and are cleared on save or sign-out, future/impossible/pre-1800 dates are refused inline, place search is time-bounded with a pending state and ignores out-of-order results, and a double press saves once. Checked live without saving.
+- Seventeen live refusal checks: unsigned or badly signed Lulu, payment, Shopify and auth-email notices are refused; signed-out checkout, sync, gift notice, print, payment overview, private content, sources and audio calls are refused; invalid and oversized newsletter/contact input is refused.
+- 173 suites / 1,424 tests pass; automatic build OK.
+- The page check ran in a local test browser with the team-access marker set so member pages render past the waitlist; server permissions were untouched and the requesting account saw only what it is allowed to.
+
+### Still open after Dec 18
+- Measured colour-contrast pass across all surfaces.
+- Owner walkthroughs of April's, Shane's and Zac's editions (need those accounts).
+- Checkout return, gift claim and book ordering end to end (need an approved provider test purchase); real email delivery, Shopify app registration and Lulu proof remain external.
+
 ### Remaining acceptance blockers and incomplete audit coverage
 - Requesting user's minted session is valid but the prelaunch gate still displays the waitlist on /books, /my-chart, /official/comic, /shared and /onboarding. Saved-chart/customizer, private shared CRUD and founder walkthroughs could not be verified end-to-end; no gate or role bypass was used.
 - Real email delivery, checkout/payment success, Shopify app/webhook registration and Lulu production proof/dispatch remain unverified external/provider checks; no purchase, email, AI generation or print job was performed.

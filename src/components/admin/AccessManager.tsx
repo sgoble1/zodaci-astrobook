@@ -1,3 +1,4 @@
+import { confirmAction } from '@/components/common/ConfirmHost';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,7 @@ export function AccessManager() {
     setEmail(''); void load();
   };
   const remove = async (r: Row) => {
+    if (!await confirmAction(`Remove ${r.kind === 'zac' ? 'private edition' : 'investor page'} access for ${r.email}? They lose access immediately.`)) return;
     const { error } = r.kind === 'zac' ? await supabase.from('edition_access').delete().eq('email', r.email) : await supabase.from('investor_access').delete().eq('email', r.email);
     if (error) setErr('Could not remove access.'); else void load();
   };

@@ -1,3 +1,4 @@
+import { confirmAction } from '@/components/common/ConfirmHost';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLibrary } from '@/hooks/useLibrary';
@@ -25,7 +26,7 @@ export function RelDocs({ rel, userId, admin }: { rel: Relationship; userId: str
   return (
     <div className="space-y-3 text-sm">
       {docs.length === 0 ? <p className="text-muted-foreground">No documents for {rel.name} yet.</p> :
-        <ul className="space-y-1">{docs.map(d => <li key={d.id} className="flex flex-wrap gap-3 items-center"><Link to={`/masterbook/u/${d.id}`} className="underline font-display">{d.title}</Link><span className="text-xs text-muted-foreground">{Array.isArray(d.sections) ? d.sections.length : 0} sections</span>{(admin || d.owner_id === userId) && <button className="text-xs underline" onClick={() => setEditId(editId === d.id ? null : d.id)}>{editId === d.id ? 'Close editor' : 'Edit sections'}</button>}{(admin || d.owner_id === userId) && <button className="text-xs text-oxblood underline" onClick={() => confirm(`Remove ${d.title}?`) && remove(d)}>Remove</button>}{editId === d.id && <div className="w-full"><SectionEditor item={d} onDone={() => { setEditId(null); reload(); }} /></div>}</li>)}</ul>}
+        <ul className="space-y-1">{docs.map(d => <li key={d.id} className="flex flex-wrap gap-3 items-center"><Link to={`/masterbook/u/${d.id}`} className="underline font-display">{d.title}</Link><span className="text-xs text-muted-foreground">{Array.isArray(d.sections) ? d.sections.length : 0} sections</span>{(admin || d.owner_id === userId) && <button className="text-xs underline" onClick={() => setEditId(editId === d.id ? null : d.id)}>{editId === d.id ? 'Close editor' : 'Edit sections'}</button>}{(admin || d.owner_id === userId) && <button className="text-xs text-oxblood underline" onClick={async () => { if (await confirmAction(`Remove ${d.title} from this relationship? This cannot be undone.`)) void remove(d); }}>Remove</button>}{editId === d.id && <div className="w-full"><SectionEditor item={d} onDone={() => { setEditId(null); reload(); }} /></div>}</li>)}</ul>}
       <div className="flex flex-wrap gap-2 items-center">
         <Input className="max-w-xs" placeholder="Title (optional)" value={title} maxLength={150} onChange={e => setTitle(e.target.value)} />
         <Input className="max-w-xs" type="file" accept=".pdf,.xlsx,.xls,.csv,.txt,.md" onChange={e => setFile(e.target.files?.[0] ?? null)} />

@@ -1,3 +1,4 @@
+import { confirmAction } from '@/components/common/ConfirmHost';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MapPin, Plus, Telescope, Trash2 } from 'lucide-react';
@@ -59,6 +60,7 @@ export default function ObservationLog() {
     void load();
   };
   const remove = async (o: Observation) => {
+    if (!await confirmAction('Delete this observation from your log? This cannot be undone.')) return;
     const r = await supabase.from('observation_log').delete().eq('id', o.id);
     if (r.error) return toast({ title: 'Not deleted', description: 'Please try again.', variant: 'destructive' });
     setRows(rs => (rs ?? []).filter(x => x.id !== o.id));

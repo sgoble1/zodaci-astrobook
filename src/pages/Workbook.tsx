@@ -1,3 +1,4 @@
+import { confirmAction } from '@/components/common/ConfirmHost';
 import { BoxArt } from '@/components/common/BoxArt';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useParams } from 'react-router-dom';
@@ -328,7 +329,7 @@ function JournalInner({ userId }: { userId: string }) {
   const shown = entries.filter(e => (kind === 'all' || e.kind === kind) && (!q || `${e.question} ${e.answer}`.toLowerCase().includes(q.toLowerCase())));
   const byModule = WORKBOOK_MODULES.map(m => ({ m, n: entries.filter(e => e.kind === 'prompt' && e.module === m.slug).length })).filter(x => x.n);
   const counts = entries.reduce<Record<string, number>>((a, e) => { ((e.data?.emotions as string[] | undefined) ?? []).forEach(x => { a[x] = (a[x] ?? 0) + 1; }); return a; }, {});
-  const remove = async (id: string) => { const { error } = await supabase.from('workbook_entries').delete().eq('id', id); if (error) toast.error(error.message); else { toast.success('Entry deleted.'); changed(); } };
+  const remove = async (id: string) => { if (!await confirmAction('Delete this workbook entry? This cannot be undone.')) return; const { error } = await supabase.from('workbook_entries').delete().eq('id', id); if (error) toast.error(error.message); else { toast.success('Entry deleted.'); changed(); } };
   return (
     <div className="space-y-6">
       <section className="grid gap-4 md:grid-cols-2" aria-label="Patterns">

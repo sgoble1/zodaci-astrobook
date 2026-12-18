@@ -1,3 +1,4 @@
+import { confirmAction } from '@/components/common/ConfirmHost';
 import { FeatureRegisterBoard } from '@/components/common/FeatureRegisterBoard';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BuildCostCard, useBuildCreditSnapshot } from '@/components/admin/BuildCostCard';
@@ -112,6 +113,7 @@ export default function Developer({ view = 'board' }: { view?: 'board' | 'timeli
     if (f) setErr(devFailureMessage(f, 'add')); else { setDraft(d => ({ ...d, title: '' })); void loadItems(); }
   };
   const remove = async (item: Item) => {
+    if (!await confirmAction(`Delete “${item.title}” from the developer board? This cannot be undone.`)) return;
     setErr('');
     const { data, error } = await supabase.from('dev_items').delete().eq('id', item.id).select('id');
     const f = devFailure(error, data?.length ?? 0);

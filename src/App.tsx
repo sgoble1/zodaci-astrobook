@@ -313,7 +313,7 @@ export default function App() {
             <Route path="/academy/:slug" element={<FeatureGate flag="academy"><AcademyLesson /></FeatureGate>} />
             <Route path="/compatibility" element={<FeatureGate flag="compatibility"><Compatibility /></FeatureGate>} />
           </Route>
-          <Route path="/brand-launch" element={<div className="max-w-5xl mx-auto p-5 sm:p-10"><BrandLaunch /></div>} />
+          <Route path="/brand-launch" element={<main id="main-content" className="max-w-5xl mx-auto p-5 sm:p-10"><BrandLaunch /></main>} />
           <Route path="/contents" element={<MasterbookContents />} />
           <Route path="/contents/:id" element={<MasterbookContentsEntry />} />
           <Route path="/read" element={<PublicLibrary />} />

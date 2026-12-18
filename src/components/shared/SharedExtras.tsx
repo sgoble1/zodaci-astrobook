@@ -1,3 +1,4 @@
+import { confirmAction } from '@/components/common/ConfirmHost';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CircleHelp, FolderPlus, MessageCircle, Pencil, Send, Trash2, Upload, X } from 'lucide-react';
@@ -144,7 +145,7 @@ export function MediaLibrary({ userId }: { userId: string }) {
     } catch (e) { toast.error((e as Error).message || 'Upload failed'); }
     setBusy(false);
   };
-  const remove = async (m: Media) => { if (!confirm('Delete this file for both of you?')) return; await supabase.storage.from('shared-space').remove([m.file_path]); await db('shared_media').delete().eq('id', m.id); setView(null); load(); };
+  const remove = async (m: Media) => { if (!await confirmAction('Delete this file for both of you?')) return; await supabase.storage.from('shared-space').remove([m.file_path]); await db('shared_media').delete().eq('id', m.id); setView(null); load(); };
   const move = async (mediaId: string, folderId: string | null) => {
     const { error } = await db('shared_media').update({ folder_id: folderId }).eq('id', mediaId);
     if (error) return toast.error('Could not move that file.');
@@ -154,7 +155,7 @@ export function MediaLibrary({ userId }: { userId: string }) {
   const saveCaption = async (m: Media) => { const { error } = await db('shared_media').update({ caption: editCaption }).eq('id', m.id); if (error) return toast.error('Could not save the caption.'); setView({ ...m, caption: editCaption }); load(); };
   const addFolder = async (e: React.FormEvent) => { e.preventDefault(); const name = newFolder.trim(); if (!name) return; const { data, error } = await db('shared_media_folders').insert({ name, created_by: userId }).select().single(); if (error) return toast.error('Could not create the folder.'); setNewFolder(''); setCurrent(data.id); load(); };
   const renameFolder = async (f: Folder) => { const name = prompt('Rename folder', f.name)?.trim(); if (!name || name === f.name) return; await db('shared_media_folders').update({ name }).eq('id', f.id); load(); };
-  const deleteFolder = async (f: Folder) => { if (!confirm(`Delete the folder “${f.name}”? Files inside move to Unfiled — nothing is deleted.`)) return; await db('shared_media_folders').delete().eq('id', f.id); setCurrent('all'); load(); };
+  const deleteFolder = async (f: Folder) => { if (!await confirmAction(`Delete the folder “${f.name}”? Files inside move to Unfiled — nothing is deleted.`)) return; await db('shared_media_folders').delete().eq('id', f.id); setCurrent('all'); load(); };
   const isVideo = (m: Media) => m.mime_type?.startsWith('video/');
   const count = (id: string) => (items ?? []).filter(m => id === 'all' ? true : id === 'none' ? !m.folder_id : m.folder_id === id).length;
   const shown = (items ?? [])

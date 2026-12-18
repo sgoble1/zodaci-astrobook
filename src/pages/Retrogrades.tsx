@@ -45,8 +45,8 @@ export default function Retrogrades() {
       <PageHead eyebrow="Timing & cycles" title="Retrograde Guide" script="A second look, with your chart in view." art="planet">
         <p>See what recently turned direct, what is moving backwards now and what comes next. Then explore the planets that were retrograde at your birth. Dates and degrees are calculated; the reflections are astrological interpretations, not evidence of events in your life.</p>
       </PageHead>
-      <nav aria-label="Retrograde Guide sections" className="flex flex-wrap gap-x-5 gap-y-3 border-y border-border py-4 text-sm">
-        {[['recent-review', 'Recent review'], ['sky-now', 'Active sky'], ['coming-rx', 'Next twelve months'], ['natal-inward', 'Natal retrogrades']].map(([id, label]) => <a key={id} href={`#${id}`} className="ink-link">{label}</a>)}
+      <nav aria-label="Retrograde Guide sections" className="flex flex-wrap gap-x-5 gap-y-1 border-y border-border py-2 text-sm">
+        {[['recent-review', 'Recent review'], ['sky-now', 'Active sky'], ['coming-rx', 'Next twelve months'], ['natal-inward', 'Natal retrogrades']].map(([id, label]) => <a key={id} href={`#${id}`} className="ink-link inline-flex min-h-11 items-center">{label}</a>)}
       </nav>
       {calculation.error && <section role="alert" className="space-y-3"><p>Your saved chart could not be calculated. Sky dates remain available; personal houses and natal insights are left out.</p><Button variant="outline" onClick={() => setRetry(n => n + 1)}>Retry chart</Button><Button asChild variant="outline"><StartLink>Check birth details</StartLink></Button></section>}
       {!birth && <section className="space-y-3 border-y border-border py-6"><h2 className="text-2xl">Add your chart for personal context</h2><p>The sky dates below are shared by everyone. Your saved birth details add natal retrogrades and, with a birth time, the houses crossed by each cycle.</p><Button asChild variant="signal"><StartLink>Open birth details</StartLink></Button></section>}

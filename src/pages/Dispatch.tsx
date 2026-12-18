@@ -22,7 +22,7 @@ export default function Dispatch() {
   }, []);
   useEffect(() => { if (admin) void load(); }, [admin, load]);
   const lulu = useLulu();
-  if (!admin) return <p className="text-muted-foreground">Dispatch is for admins only.</p>;
+  if (!admin) return <div className="space-y-4"><h1 className="text-4xl">Dispatch</h1><p className="text-muted-foreground">Dispatch is for admins only.</p><Button asChild variant="outline"><Link to="/orders">See my orders</Link></Button></div>;
   const today = new Date().toISOString().slice(0, 10);
   const dispatch = async (o: Tables<'book_orders'>, form: FormData) => {
     setErr(''); setMsg('');
