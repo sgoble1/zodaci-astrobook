@@ -1,0 +1,1 @@
+UPDATE public.ai_budgets SET user_daily_cap = 300, updated_at = now() WHERE feature = 'edition-correct' AND user_daily_cap = 0;

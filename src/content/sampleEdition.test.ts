@@ -23,3 +23,33 @@ describe('sample edition placements', () => {
   });
   it('Moon Cancer 13°28′ in the 3rd', () => { near(body('Moon').lon, 90 + 13.47); expect(body('Moon').house).toBe(3); });
 });
+
+import { fmtLon } from '@/lib/astro';
+import { SPECIFICITY_ROWS } from '@/components/books/SpecificityExamples';
+import { samplePoint } from './sampleEdition';
+
+describe('sample copy prints only calculated minutes (05)', () => {
+  const allowed = new Set([...c.bodies.map(b => fmtLon(b.lon).text), fmtLon(c.asc!).text, fmtLon(c.mc!).text]);
+  const allowedShort = new Set([...allowed].map(t => t.split(' ')[1]));
+  const text = [
+    ...SAMPLE_EDITION.pages.flatMap(p => [p.placement, ...p.facts.map(f => f.value), ...p.body]),
+    ...SPECIFICITY_ROWS.flatMap(r => [r.specific, r.facts]),
+  ].join(' \n ');
+  it('every sign-and-minute in the sample equals the chart through fmtLon', () => {
+    const named = [...text.matchAll(/(Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces) \d+°\d\d′/g)].map(m => m[0]);
+    expect(named.length).toBeGreaterThan(8);
+    expect(named.filter(t => !allowed.has(t))).toEqual([]);
+    const bare = [...text.matchAll(/\d+°\d\d′/g)].map(m => m[0]);
+    expect(bare.filter(t => !allowedShort.has(t))).toEqual([]);
+  });
+  it('the Sun line is the calculated Sun, whatever minute that is', () => {
+    const sun = fmtLon(body('Sun').lon).text;
+    expect(SAMPLE_EDITION.pages[0].facts.find(f => f.label === 'On the Ascendant')!.value).toContain(`Sun in ${sun}`);
+  });
+  it('each passage lists the chart points it draws on, and they exist', () => {
+    for (const p of SAMPLE_EDITION.pages) {
+      expect(p.drawsOn.length).toBeGreaterThan(1);
+      for (const key of p.drawsOn) expect(samplePoint(key), key).not.toBeNull();
+    }
+  });
+});

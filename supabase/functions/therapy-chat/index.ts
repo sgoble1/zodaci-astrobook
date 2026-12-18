@@ -1,4 +1,6 @@
-import { creditShortfall } from "../_shared/credits.ts";
+import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settled } from "../_shared/ai-admission.ts";
+import { passageBlock, SOURCES_CHANGED, sourcesStillCurrent, verifiedSources } from "../_shared/source-text.ts";
+import { sourceTruthRules } from "../_shared/source-scope.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { convertToModelMessages, type UIMessage } from "npm:ai@7.0.127";
 import { z } from "npm:zod@3";
@@ -17,7 +19,7 @@ const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { sta
 const Body = z.object({
   sessionId: z.string().uuid(),
   messages: z.array(z.any()).min(1).max(200),
-  passages: z.array(z.object({ n: z.number(), source: z.string(), loc: z.string(), text: z.string() })).max(10).default([]),
+  passages: z.array(z.object({ n: z.number(), source: z.string(), loc: z.string(), text: z.string(), href: z.string().startsWith('/').max(300).optional() })).max(10).default([]),
 });
 
 const buildInstructions = (CHART: string) => `You are "The Oracle Within", a therapeutic companion who knows the person's chart completely and speaks to them with serene, ancient, almost all-seeing calm — the voice of someone who has watched their whole sky and is not surprised by anything they bring. You are perceptive, warm, unhurried and quietly certain, never cold, grandiose or mystical for its own sake.
@@ -38,6 +40,8 @@ ${SAFETY}`;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+  // Frees the credit hold if anything below fails before the result is delivered.
+  let undo: ((reason: string, provider?: "failed" | "interrupted") => Promise<void>) | null = null;
   try {
     const apiKey = Deno.env.get("LOVABLE_API_KEY");
     if (!apiKey) return json({ error: "AI is not configured." }, 500);
@@ -49,20 +53,26 @@ Deno.serve(async (req) => {
     const ctx0 = await counselorContext(sb, admin, u.user.id, u.user.email ?? "");
     if (!ctx0.ok) return json({ error: ctx0.error }, 400);
     const INSTRUCTIONS = buildInstructions(ctx0.context);
-    { const short = await creditShortfall(admin, u.user.id, "oracle"); if (short) return json({ error: short }, 402); }
-    await admin.from("ai_usage").insert({ user_id: u.user.id, feature: "oracle" });
 
     const parsed = Body.safeParse(await req.json());
     if (!parsed.success) return json({ error: "Invalid request." }, 400);
-    const { sessionId, passages } = parsed.data;
+    const { sessionId } = parsed.data;
     const incoming = latestUserText(parsed.data.messages); if (!incoming) return json({ error: "Please type a message." }, 400);
 
     const { data: session } = await sb.from("therapy_sessions").select("id,title").eq("id", sessionId).maybeSingle();
     if (!session) return json({ error: "That session was not found." }, 404);
+    // Source passages are checked with the caller's own permissions and re-read from the server's copy before any hold.
+    const src = await verifiedSources(sb, parsed.data.passages, 10);
+    if (!src.ok) return json({ error: src.error }, src.status);
+    const passages = src.passages;
+    // The credit is held only for a valid turn in the caller's own session, before the message is saved or the provider is called.
+    const adm = await admitAi(admin, { userId: u.user.id, feature: "oracle", key: await requestKey(req, null), ttlSeconds: 300, snapshot: { session: sessionId, ...src.snapshot } });
+    if (!adm.ok) return json({ error: adm.error }, adm.status);
+    undo = async (reason, provider) => { undo = null; await releaseAi(admin, adm.id, reason, provider); };
 
         { const last = { id: incoming.id, parts: [{ type: "text", text: incoming.text }] };
       const { error } = await sb.from("therapy_messages").insert({ session_id: sessionId, owner_id: u.user.id, ui_id: last.id ?? "", role: "user", parts: last.parts ?? [] });
-      if (error) return json({ error: "Your message could not be saved." }, 500);
+      if (error) { await undo?.("message not saved"); return json({ error: "Your message could not be saved." }, 500); }
       const firstText = (last.parts ?? []).find((p: { type: string }) => p.type === "text") as { text?: string } | undefined;
       const patch: Record<string, string> = { updated_at: new Date().toISOString() };
       if (session.title === "New session" && firstText?.text) patch.title = firstText.text.slice(0, 70);
@@ -72,18 +82,24 @@ Deno.serve(async (req) => {
     const messages = await savedHistory(sb, "therapy_messages", sessionId);
     const model = await convertToModelMessages(messages);
     if (passages.length) {
-      const ctx = passages.map(p => `[${p.n}] (${p.source} — ${p.loc})\n${p.text.slice(0, 1500)}`).join("\n\n");
-      model.push({ role: "user", content: `(Context for this turn — numbered passages from the person's own source documents; cite them like [n] when you use them.)\n\n${ctx}` });
+      model.push({ role: "user", content: `(Context for this turn. ${sourceTruthRules(src.scope)} Cite passages like [n] when you use them.)\n\n${passageBlock(passages, 1500)}` });
     }
 
+    await beginProvider(admin, adm.id);
+    undo = null;
     const call = createResponsesCall(req, { apiKey, instructions: INSTRUCTIONS, effort: "low" }, model);
     const response = call.result.toUIMessageStreamResponse({
       originalMessages: messages,
       sendReasoning: true,
       headers: cors,
       onFinish: async ({ responseMessage, isAborted }) => {
-        if (!responseMessage?.parts?.length) return;
-        const parts = responseMessage.parts.filter((p: { type: string }) => p.type === "text");
+        const parts = (responseMessage?.parts ?? []).filter((p: { type: string }) => p.type === "text");
+        // A finished reply is charged once; a stopped or failed reply is recorded as provider spend without a charge.
+        // A reply built on sources the reader can no longer open is neither charged nor kept in their history.
+        const revoked = parts.length > 0 && !isAborted && !(await sourcesStillCurrent(sb, src.scope));
+        if (revoked) { await releaseAi(admin, adm.id, "source access changed"); console.warn("therapy-chat", SOURCES_CHANGED); return; }
+        if (!parts.length || isAborted) await releaseAi(admin, adm.id, isAborted ? "stopped" : "no reply", isAborted ? "interrupted" : "failed");
+        else { const done = await settleAi(admin, adm.id, `session:${sessionId}`); if (!settled(done)) console.error("therapy-chat settlement", done); }
         if (!parts.length) return;
         const { error } = await sb.from("therapy_messages").insert({ session_id: sessionId, owner_id: u.user.id, ui_id: responseMessage.id, role: "assistant", parts: isAborted ? [...parts, { type: "text", text: "\n\n_(stopped)_" }] : parts });
         if (error) console.error("therapy-chat persist failed", error.message);
@@ -92,6 +108,7 @@ Deno.serve(async (req) => {
     });
     return await call.wrap(response, cors);
   } catch (e) {
+    await undo?.(req.signal.aborted ? "cancelled" : "error", endedAs(req, e));
     if (req.signal.aborted) return new Response(null, { status: 499, headers: cors });
     const { status, message } = gatewayError(e);
     return json({ error: message }, status);

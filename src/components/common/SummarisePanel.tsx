@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
 import ReactMarkdown from 'react-markdown';
 import { sourceResponse } from './sourceResponse';
 
-export type SumPassage = { source: string; loc: string; text: string };
+/** href links a passage to its source chapter so the server can check the reader may use it. */
+export type SumPassage = { source: string; loc: string; text: string; href?: string };
 
 /** Streams a cited summary from the ask-sources function using only the given passages. */
 export function SummarisePanel({ title, passages, prompt }: { title: string; passages: SumPassage[]; prompt?: string }) {
@@ -12,7 +14,7 @@ export function SummarisePanel({ title, passages, prompt }: { title: string; pas
     setBusy(true); setSum(''); setErr(null);
     try {
       const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ask-sources`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
+        method: 'POST', headers: { 'Content-Type': 'application/json', apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${(await supabase.auth.getSession()).data.session?.access_token ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
         body: JSON.stringify({ question: prompt ?? `Summarise "${title}" for April in clear headed sections: key points, patterns, challenges, and practical guidance. Use only the passages.`, passages: passages.slice(0, 14).map((p, i) => ({ n: i + 1, ...p })) }),
       });
       const result = await sourceResponse(res);
@@ -36,11 +38,13 @@ export function SummarisePanel({ title, passages, prompt }: { title: string; pas
 }
 
 /** Split long text into ~900-char passages with section labels. */
-export function toPassages(text: string, source: string, fallbackLoc: string): SumPassage[] {
+export function toPassages(text: string, source: string, fallbackLoc: string, href?: string): SumPassage[] {
   const out: SumPassage[] = []; let loc = fallbackLoc; let buf = '';
-  const flush = () => { if (buf.trim()) out.push({ source, loc, text: buf.trim() }); buf = ''; };
+  const flush = () => { if (buf.trim()) out.push({ source, loc, text: buf.trim(), ...(href ? { href } : {}) }); buf = ''; };
   text.split(/\n\s*\n/).forEach(par => {
     const h = par.match(/^#{2,6} (.+)/); if (h) { flush(); loc = `${fallbackLoc} › ${h[1]}`; return; }
+    // Illustrations are page furniture, not source text: the server only accepts wording found in the source itself.
+    if (/^!\[[^\]]*\]\([^)]*\)\s*$/.test(par.trim())) { flush(); return; }
     const pg = par.match(/<!-- page (\d+) -->/); if (pg) { flush(); loc = `${fallbackLoc} · p. ${pg[1]}`; return; }
     buf += par.replace(/[*>#\\]/g, '') + '\n'; if (buf.length > 900) flush();
   });

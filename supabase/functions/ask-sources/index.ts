@@ -4,52 +4,70 @@ import { plainResponseStream } from '../_shared/plain-response-stream.ts';
 import { createClient } from "npm:@supabase/supabase-js@2";
 const cors = corsHeaders;
 
-type Passage = { n: number; source: string; loc: string; text: string };
+import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settled } from '../_shared/ai-admission.ts';
+import { resolveSourceScope, sourceTruthRules, validPassages } from '../_shared/source-scope.ts';
+import { passageBlock, resolvePassageText } from '../_shared/source-text.ts';
+import { trackStream } from '../_shared/stream-settlement.ts';
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+  let undo: ((reason: string, provider?: "failed" | "interrupted") => Promise<void>) | null = null;
   try {
     const apiKey = Deno.env.get("LOVABLE_API_KEY");
     if (!apiKey) return json({ error: "AI is not configured." }, 500);
-    const { question, passages, history } = await req.json() as { question?: string; passages?: Passage[]; history?: { role: string; content: string }[] };
+    const input = await req.json().catch(() => null) as { question?: unknown; passages?: unknown; history?: { role: string; content: string }[] } | null;
+    const question = input?.question; const history = input?.history;
     if (typeof question !== 'string' || !question.trim() || question.length > 4000) return json({ error: "Ask a question first." }, 400);
-    const list = Array.isArray(passages) ? passages : [];
-    if (list.some(p => !p || typeof p.text !== 'string' || typeof p.source !== 'string' || typeof p.loc !== 'string' || !Number.isSafeInteger(p.n))) return json({ error: 'The source passages could not be read. Reopen the source and try again.' }, 400);
-    {
-      const t = req.headers.get("Authorization")?.replace("Bearer ", "") ?? "";
-      const a = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-      const { data: { user: signedIn } } = t ? await a.auth.getUser(t) : { data: { user: null } };
-      if (!signedIn) return json({ error: "Please sign in to ask questions." }, 401);
-    }
-    // Members (not the private edition) get answers grounded in their own saved chart.
+    const list = validPassages(input?.passages);
+    if (!list) return json({ error: 'The source passages could not be read. Reopen the source and try again.' }, 400);
+    const url = Deno.env.get("SUPABASE_URL")!;
     const token = req.headers.get("Authorization")?.replace("Bearer ", "") ?? "";
+    const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data: { user } } = token ? await admin.auth.getUser(token) : { data: { user: null } };
+    if (!user) return json({ error: "Please sign in to ask questions." }, 401);
+    // Source access is decided here with the caller's own permissions. Founder details are only ever given to a
+    // reader who may open that whole edition; shared chapters and own uploads get no founder context at all.
+    const sb = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: `Bearer ${token}` } } });
+    const sources = await resolveSourceScope(sb, list);
+    if (!sources.ok) return json({ error: sources.error }, sources.status);
+    // The wording and labels given to the model are the server's own copy; altered or outdated passages are refused.
+    const checked = list.length ? await resolvePassageText(sb, list) : { ok: true as const, passages: [] };
+    if (!checked.ok) return json({ error: checked.error }, checked.status);
+    // Members without source passages get answers grounded in their own saved chart.
     let member: string | null = null;
-    if (token && list.length === 0) {
-      const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-      const { data: { user } } = await admin.auth.getUser(token);
-      if (user) {
-        const { data: p } = await admin.from("profiles").select("display_name,birth_date,birth_time,place_label,house_system,sex,chart").eq("id", user.id).maybeSingle();
-        if (p?.birth_date && p.chart) {
-          const bodies = (p.chart.bodies ?? []).map((b: any) => `${b.name}: ${b.sign} ${b.deg}°${String(b.min).padStart(2, "0")}′${p.birth_time && b.house ? ` house ${b.house}` : ""}${b.retro ? " retrograde" : ""}`).join("\n");
-          const asp = (p.chart.aspects ?? []).slice(0, 25).map((a: any) => `${a.a} ${a.type} ${a.b} (orb ${Number(a.orb).toFixed(1)}°)`).join("\n");
-          member = `Reader: ${p.display_name || "member"}${p.sex ? ` (${p.sex})` : ""}. Born ${p.birth_date}${p.birth_time ? ` ${p.birth_time}` : " (time unknown: never mention houses, Ascendant or Midheaven)"}, ${p.place_label}. House system ${p.house_system}.\nPlacements:\n${bodies}\nAspects:\n${asp}`;
-        } else {
-          return json({ error: "Save your birth details first so SmartChat can answer from your chart." }, 400);
-        }
-      }
+    if (sources.scope.kind === "chart") {
+      const { data: p } = await admin.from("profiles").select("display_name,birth_date,birth_time,place_label,house_system,sex,chart").eq("id", user.id).maybeSingle();
+      if (!p?.birth_date || !p.chart) return json({ error: "Save your birth details first so SmartChat can answer from your chart." }, 400);
+      // deno-lint-ignore no-explicit-any
+      const bodies = (p.chart.bodies ?? []).map((b: any) => `${b.name}: ${b.sign} ${b.deg}°${String(b.min).padStart(2, "0")}′${p.birth_time && b.house ? ` house ${b.house}` : ""}${b.retro ? " retrograde" : ""}`).join("\n");
+      // deno-lint-ignore no-explicit-any
+      const asp = (p.chart.aspects ?? []).slice(0, 25).map((a: any) => `${a.a} ${a.type} ${a.b} (orb ${Number(a.orb).toFixed(1)}°)`).join("\n");
+      member = `Reader: ${p.display_name || "member"}${p.sex ? ` (${p.sex})` : ""}. Born ${p.birth_date}${p.birth_time ? ` ${p.birth_time}` : " (time unknown: never mention houses, Ascendant or Midheaven)"}, ${p.place_label}. House system ${p.house_system}.\nPlacements:\n${bodies}\nAspects:\n${asp}`;
     }
-    if (!member && list.length === 0) return json({ error: "No passages matched — try different words." }, 400);
+    // Answers stay included in the plan (no credit charge), but every request is admitted against daily limits
+    // and recorded, so included use is bounded and its provider cost is visible.
+    const adm = await admitAi(admin, { userId: user.id, feature: "ask-sources", mode: "included", key: await requestKey(req, null), ttlSeconds: 300, snapshot: { ...sources.snapshot, verifiedText: list.length > 0 } });
+    if (!adm.ok) return json({ error: adm.error }, adm.status);
+    undo = async (reason, provider) => { undo = null; await releaseAi(admin, adm.id, reason, provider); };
 
-    const ctx = list.slice(0, 16).map(p => `[${p.n}] (${p.source} — ${p.loc})\n${String(p.text).slice(0, 2200)}`).join("\n\n");
-    const instructions = member ? `You are SmartChat, an expert astrologer, psychologist and life coach answering questions about this member's own calculated birth chart.
-${member}
-Use ONLY these placements; never invent placements, relatives, events or biography. Name the placement behind every claim and explain each technical term in plain everyday words. Offer interpretation for reflection, not prediction. Be warm, specific, practical, under about 400 words. For health, legal or crisis topics, encourage qualified help.` : `You answer questions about April's astrological source documents (birth: Sept 6 1990, 3:38 PM EDT, Geneva NY).
-Use ONLY the numbered passages provided. Cite every claim inline with the passage number in square brackets, like [2] or [1][4].
+    const ctx = passageBlock(checked.passages.slice(0, 16), 2200);
+    const CITED = `Use ONLY the numbered passages provided. Cite every claim inline with the passage number in square brackets, like [2] or [1][4].
 Quote short exact phrases from passages where useful, in quotation marks. If the passages do not contain the answer, say so plainly and do not invent facts.
 Write warmly and clearly in short paragraphs or bullet lists, under about 350 words. Do not add a references list at the end.
 Earlier conversation turns are context only; citation numbers always refer to the passages given with the latest question.`;
+    const instructions = member ? `You are SmartChat, an expert astrologer, psychologist and life coach answering questions about this member's own calculated birth chart.
+${member}
+${sourceTruthRules(sources.scope)}
+Use ONLY these placements; never invent placements, relatives, events or biography. Name the placement behind every claim and explain each technical term in plain everyday words. Offer interpretation for reflection, not prediction. Be warm, specific, practical, under about 400 words. For health, legal or crisis topics, encourage qualified help.`
+      : sources.scope.kind === "edition" ? `You answer questions about April's astrological source documents.
+${sourceTruthRules(sources.scope, { founderFacts: true })}
+${CITED}`
+      : `You answer questions about the source passages supplied with the question.
+${sourceTruthRules(sources.scope)}
+${CITED}`;
 
     const runId = req.headers.get("X-Lovable-AIG-Run-ID");
+    await beginProvider(admin, adm.id);
     const upstream = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
       method: "POST",
       signal: requestDeadline(90_000, req.signal),
@@ -70,7 +88,7 @@ Earlier conversation turns are context only; citation numbers always refer to th
       }),
     });
     if (!upstream.ok || !upstream.body) {
-      await upstream.body?.cancel();
+      await upstream.body?.cancel(); await undo?.(`provider ${upstream.status}`, "failed");
       let msg = "The AI could not answer right now.";
       if (upstream.status === 429) msg = "Too many questions at once — please wait a moment and try again.";
       else if (upstream.status === 402) msg = "AI credits have run out. Add credits in Settings → Plans & credits.";
@@ -78,13 +96,19 @@ Earlier conversation turns are context only; citation numbers always refer to th
       return json({ error: msg }, upstream.status);
     }
 
-    const out = plainResponseStream(upstream.body);
+    // A finished answer is recorded as delivered; a cut-off answer is kept as provider spend for reconciliation.
+    undo = null;
+    const out = trackStream(plainResponseStream(upstream.body), {
+      onComplete: async () => { const done = await settleAi(admin, adm.id, "delivered-stream"); if (!settled(done)) console.error("ask-sources settlement", done); },
+      onInterrupted: why => releaseAi(admin, adm.id, `stream ${why}`, "interrupted"),
+    });
     const h = new Headers({ ...cors, "Content-Type": "text/plain; charset=utf-8" });
     const rid = upstream.headers.get("X-Lovable-AIG-Run-ID"); if (rid) h.set("X-Lovable-AIG-Run-ID", rid);
     return new Response(out, { headers: h });
   } catch (e) {
+    await undo?.(req.signal.aborted ? "cancelled" : "error", endedAs(req, e));
     if (req.signal.aborted) return new Response(null, { status: 499, headers: cors });
-    console.error("ask-sources failed", e);
+    console.error("ask-sources failed", e instanceof Error ? e.name : "error");
     return json({ error: "The sources could not answer right now. Please try again." }, 500);
   }
 });

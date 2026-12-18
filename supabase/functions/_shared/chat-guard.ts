@@ -3,15 +3,12 @@
 // roles) are always reloaded from the database, so past replies can't be rewritten.
 import type { UIMessage } from "npm:ai@7.0.127";
 
-export async function hasFullAccess(admin: any, userId: string): Promise<boolean> {
-  const [{ data: paid }, { data: isAdmin }, { data: shared }] = await Promise.all([
-    admin.rpc("has_paid_plan", { _user_id: userId }),
-    admin.rpc("has_role", { _user_id: userId, _role: "admin" }),
-    admin.rpc("is_shared_space_user_id", { _user_id: userId }),
-  ]);
-  return !!(paid || isAdmin || shared);
-}
+import { effectiveEntitlement, hasPaidAccess } from "./entitlement.ts";
 
+/** Pro/Cosmic gate from the single server entitlement resolver; an unverifiable account is refused. */
+export async function hasFullAccess(admin: any, userId: string): Promise<boolean> {
+  return hasPaidAccess(await effectiveEntitlement(admin, userId));
+}
 /** Returns only the text of the caller's newest message, or null if it isn't a valid user turn. */
 export function latestUserText(messages: unknown[]): { id: string; text: string } | null {
   const last = messages[messages.length - 1] as any;

@@ -708,6 +708,27 @@
       "when": 1795333997451,
       "tag": "0100_edition_access_no_self_assign",
       "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1797124291033,
+      "tag": "0101_ai_admissions_and_budgets",
+      "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1797125013158,
+      "tag": "0102_ai_budget_reading_rows",
+      "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "7",
+      "when": 1797125023738,
+      "tag": "0103_ai_budget_edition_correct_owner_cap",
+      "breakpoints": true
     }
   ]
 }

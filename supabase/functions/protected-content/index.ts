@@ -1,5 +1,5 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { ARCHIVE_GZ_B64 } from './archive.ts';
+import { ARCHIVE_GZ_B64 } from '../_shared/source-archive.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { AREA_EDITION, CHAPTER_SHARE_AREAS, chapterIdOf, describeEntry } from '../_shared/content-token.ts';
 

@@ -1,4 +1,5 @@
 import { readingJobIsCurrent } from '../_shared/reading-job-rules.ts';
+import { admitAi, beginProvider, releaseAi, requestKey, settleAi, settled } from '../_shared/ai-admission.ts';
 import { ATTRIBUTION_RULE, attributionNote, unattributedClaims } from '../_shared/attribution.ts';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -71,7 +72,7 @@ function chartFacts(p: any): string {
   const lines = (c.bodies ?? []).map((b: any) => `${b.name}: ${b.sign} ${b.deg}°${String(b.min).padStart(2, '0')}′${p.birth_time && b.house ? `, house ${b.house}` : ''}${b.retro ? ', retrograde' : ''}`);
   if (p.birth_time && typeof c.asc === 'number') lines.push(`Ascendant: ${fmt(c.asc)}`);
   if (p.birth_time && typeof c.mc === 'number') lines.push(`Midheaven: ${fmt(c.mc)}`);
-  for (const a of c.aspects ?? []) lines.push(`Aspect: ${a.a} ${a.type} ${a.b}; orb ${a.orb}°; ${a.applying ? 'applying' : 'separating'}`);
+  for (const a of c.aspects ?? []) lines.push(`Aspect: ${a.a} ${a.type} ${a.b}; orb ${a.orb}°; ${a.direction === 'applying' || a.direction === 'separating' ? a.direction : 'direction not determined'}`);
   if (p.birth_time && Array.isArray(c.cusps)) c.cusps.forEach((lon: number, i: number) => lines.push(`House ${i + 1} cusp: ${fmt(lon)}`));
   if (c.elements) lines.push(`Element counts: ${Object.entries(c.elements).map(([k, v]) => `${k} ${v}`).join(', ')}`);
   // deno-lint-ignore no-explicit-any
@@ -141,9 +142,13 @@ Deno.serve(async req => {
     if (paused) return json({ error: paused.message }, 402);
     const { data: ctx } = await admin.from('personal_context').select('title,body').eq('owner_id', ownerId).eq('use_in_generation', true).limit(6);
     const apiKey = Deno.env.get('LOVABLE_API_KEY'); if (!apiKey) return json({ error: 'AI is not configured.' }, 500);
+    // Readings stay included in the plan, but each job is admitted against the daily budgets and its provider use is recorded.
+    const adm = await admitAi(admin, { userId: ownerId, feature: 'topic-reading', mode: 'included', key: await requestKey(req, null), snapshot: { page_key, startedBy: user.id, birthSavedAt: profile.onboarded_at } });
+    if (!adm.ok) return json({ error: adm.outcome === 'user_cap' || adm.outcome === 'global_cap' ? 'Daily writing limit reached. Please return tomorrow.' : adm.error }, adm.status);
     const { data: admission, error: admissionError } = await admin.rpc('claim_topic_reading_job', { p_owner_id: ownerId, p_page_key: page_key, p_regenerate: stale || !!regenerate || have?.status === 'preview' || have?.status === 'hidden' });
+    const claimed = admissionError ? null : admission?.[0];
+    if (!claimed?.claimed) await releaseAi(admin, adm.id, 'job not claimed');
     if (admissionError) throw admissionError;
-    const claimed = admission?.[0];
     if (!claimed) throw new Error('Job reservation unavailable');
     if (claimed.quota_exceeded) return json({ error: 'Daily writing limit reached. Please return tomorrow.' }, 429);
     if (!claimed.claimed) return json({ status: claimed.job_status });
@@ -151,6 +156,7 @@ Deno.serve(async req => {
     const pending = await admin.from('generated_pages').upsert({ owner_id: ownerId, page_key, section: 'Topic Reading', title: topic.title, content: prior?.content ?? '', status: 'writing', updated_at: leaseTime }, { onConflict: 'owner_id,page_key' });
     if (pending.error) {
       await admin.from('topic_reading_jobs').update({ status: 'failed', updated_at: new Date().toISOString() }).eq('claim_token', claimed.job_id);
+      await releaseAi(admin, adm.id, 'page not reserved');
       throw pending.error;
     }
     const authHeader = req.headers.get('Authorization') ?? ''; const apikeyHeader = req.headers.get('apikey') ?? '';
@@ -167,12 +173,14 @@ Deno.serve(async req => {
         const toneNote = TONE_NOTE[profile.reading_tone as string] ?? TONE_NOTE.oracle;
         const length = cosmic ? '1,300–1,600' : '900–1,200';
         const synthesis = cosmic ? '8. "Cosmic synthesis" (200–300 words): tie this theme to the chart ruler, the dominant element and modality, and the house the current annual profection activates, naming each placement used.\n' : '';
+        await beginProvider(admin, adm.id);
         const call = createResponsesCall(req, { apiKey, background: true, signal: controller.signal, effort: 'low', instructions: `You are a master astrologer, psychologist and plain-language writer creating one chapter of a personal astrology book for ${profile.display_name || 'the reader'}, addressed as "you". The depth must match a professional printed natal report.\nTheir calculated chart:\n${chartFacts(profile)}\n${RULES}\nUser-reported life examples (optional, never override chart facts):\n${(ctx ?? []).map(c => `- ${c.title.slice(0,160)}: ${c.body.slice(0,2500)}`).join('\n') || 'none'}\n\nTopic focus: ${topic.focus}.${sysSlug ? `\nSystem facts (calculated, authoritative):\n${(() => { const f = systemFacts(sysSlug, profile.birth_date, profile.chart?.bodies ?? [], profile.chart?.bazi ?? []); return f ? `${f.summary}\nMethod: ${f.method}\n${f.rows.map(r => `${r[0]}: ${r[1]}`).join('\n')}` : 'none'; })()}` : ''}\n${teaser ? 'Write ONLY the opening section: 250–350 dense, specific words in Markdown under one level-2 heading, analysing the single most important placement for this theme and ending with a one-line "In plain words:" summary. A placements table is added automatically, so do not write one.\n' : `Write ${length} dense, specific words in Markdown (depth over padding; no repetition, no generic filler). A placements table is added automatically, so do not write one:\n1. A short opening overview in plain words.\n2. 4–5 substantial sections, each analysing a specific placement or combination (sign, house, ruler, aspects), each ending with a one-line "In plain words:" summary.\n3. "How this shows up in daily life" with concrete examples.\n4. "Strengths" and "Watch-outs" bullet lists.\n5. "Practices to try" (3).\n6. "Reflection questions" (3–4).\n7. A one-line note on what astrology can and cannot tell you.\n${synthesis}`}Voice: ${toneNote}\nDo not start with a level-1 heading.` }, [{ role: 'user', content: `Write the "${topic.title}" chapter.` }]);
         let content = (await call.result.text).trim();
         let wrong = wrongPlacements(content, profile.chart);
         if (wrong.length) {
           await ensureCurrent();
-          const fix = createResponsesCall(req, { apiKey, background: true, signal: controller.signal, effort: 'low', instructions: `Correct this astrology chapter. These statements contradict the calculated chart and must be fixed using only these facts:\n${chartFacts(profile)}\nWrong: ${wrong.join('; ')}.\nReturn the full corrected Markdown chapter, otherwise unchanged.` }, [{ role: 'user', content }]);
+          await beginProvider(admin, adm.id);
+        const fix = createResponsesCall(req, { apiKey, background: true, signal: controller.signal, effort: 'low', instructions: `Correct this astrology chapter. These statements contradict the calculated chart and must be fixed using only these facts:\n${chartFacts(profile)}\nWrong: ${wrong.join('; ')}.\nReturn the full corrected Markdown chapter, otherwise unchanged.` }, [{ role: 'user', content }]);
           content = (await fix.result.text).trim();
           wrong = wrongPlacements(content, profile.chart);
           if (wrong.length) throw new Error(`wrong placements ${wrong.join(', ')}`);
@@ -181,7 +189,8 @@ Deno.serve(async req => {
         let loose = unattributedClaims(content);
         if (!teaser && loose.length >= 3) {
           await ensureCurrent();
-          const tidy = createResponsesCall(req, { apiKey, background: true, signal: controller.signal, effort: 'low', instructions: `Revise this astrology chapter so each listed sentence names the chart placement it comes from (format: "… — this comes from your [Planet] in [Sign] in the [House] house"; leave out the house if the birth time is unknown). Use only these facts:\n${chartFacts(profile)}\nSentences to fix:\n${loose.slice(0, 12).map(x => `- ${x}`).join('\n')}\nReturn the full Markdown chapter, otherwise unchanged.` }, [{ role: 'user', content }]);
+          await beginProvider(admin, adm.id);
+        const tidy = createResponsesCall(req, { apiKey, background: true, signal: controller.signal, effort: 'low', instructions: `Revise this astrology chapter so each listed sentence names the chart placement it comes from (format: "… — this comes from your [Planet] in [Sign] in the [House] house"; leave out the house if the birth time is unknown). Use only these facts:\n${chartFacts(profile)}\nSentences to fix:\n${loose.slice(0, 12).map(x => `- ${x}`).join('\n')}\nReturn the full Markdown chapter, otherwise unchanged.` }, [{ role: 'user', content }]);
           const revised = (await tidy.result.text).trim();
           if (revised.length >= content.length * 0.8 && !wrongPlacements(revised, profile.chart).length) { content = revised; loose = unattributedClaims(content); }
         }
@@ -191,9 +200,12 @@ Deno.serve(async req => {
         await ensureCurrent();
         const finished = await admin.rpc('finish_topic_reading_job', { p_owner_id: ownerId, p_page_key: page_key, p_token: claimed.job_id, p_content: content, p_status: teaser ? 'preview' : have?.status === 'hidden' ? 'hidden' : 'ready', p_birth_saved_at: profile.onboarded_at });
         if (finished.error) throw finished.error;
-        if (!finished.data) return;
+        if (!finished.data) { await releaseAi(admin, adm.id, 'chart changed or writing stopped'); return; }
+        const done = await settleAi(admin, adm.id, page_key);
+        if (!settled(done)) console.error('topic settlement', done);
       } catch (e) {
         console.error('topic job', slug, e);
+        await releaseAi(admin, adm.id, 'job failed', controller.signal.aborted ? 'interrupted' : 'failed');
         await admin.rpc('finish_topic_reading_job', { p_owner_id: ownerId, p_page_key: page_key, p_token: claimed.job_id, p_content: prior?.content ?? '', p_status: prior?.status ?? 'failed', p_birth_saved_at: profile.onboarded_at });
         return;
       } finally { clearInterval(cancellationCheck); }

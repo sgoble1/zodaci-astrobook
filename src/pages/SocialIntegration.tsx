@@ -115,7 +115,7 @@ function SocialSessionChat({ sessionId, initial }: { sessionId: string; initial:
     api: `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/social-counselor`,
     prepareSendMessagesRequest: async ({ messages }) => {
       const headers = await authenticatedFunctionHeaders();
-      return { headers, body: { sessionId, messages, passages: passages.current.map(({ href: _href, ...passage }) => passage) } };
+      return { headers, body: { sessionId, messages, passages: passages.current } };
     },
   }), [sessionId]);
   const { messages, sendMessage, status, stop, error: chatError } = useChat({ id: sessionId, messages: initial, transport, onError: error => toast.error(friendlyChatError(error) || 'The Social Counselor could not respond.'), onFinish: () => window.dispatchEvent(new Event(SESSIONS_CHANGED)) });

@@ -36,7 +36,9 @@ export interface BodyPos {
   lon: number; sign: string; signGlyph: string; deg: number; min: number;
   house: number | null; retro: boolean; confidence: ConfidenceLevel; note?: string;
 }
-export interface AspectHit { a: string; b: string; type: string; symbol: string; exact: number; orb: number; applying: boolean; }
+export type AspectDirection = 'applying' | 'separating' | 'undetermined';
+/** `direction` is measured from the bodies' own motion; `applying` is kept for older callers and is true only when direction is 'applying'. */
+export interface AspectHit { a: string; b: string; type: string; symbol: string; exact: number; orb: number; applying: boolean; direction: AspectDirection; }
 export interface PillarCalc { label: string; stem: string; branch: string; romanized: string; stemElement: string; branchElement: string; animal: string; polarity: 'Yang' | 'Yin'; confidence: ConfidenceLevel; note: string; }
 
 export interface ChartResult {
@@ -260,6 +262,27 @@ export function computeChart(input: ChartInput, exactUtc?: Date): ChartResult {
     point('vertex', 'Vertex', 'Vx', vertex, 'Western intersection of the ecliptic and prime vertical.');
   }
 
+  // Direction of an aspect: is the gap closing or opening? Measured from each body's own motion over ten minutes.
+  // Angles turn with the Earth rather than moving through the zodiac, so their aspects are left undetermined; without a
+  // birth time a direction is reported only when it is the same at both ends of the civil day.
+  const mover: Record<string, ((t: Date) => number | null) | undefined> = {
+    ...Object.fromEntries(BODIES.map(([key, , , b]) => [key, (t: Date) => eclLon(b, t)])),
+    northNode: t => lunarNode(t, nodeMode), chiron: t => chironLon(t),
+  };
+  const directionAt = (ka: string, kb: string, angle: number, t: Date): AspectDirection => {
+    const fa = mover[ka], fb = mover[kb]; if (!fa || !fb) return 'undetermined';
+    const gap = (d: Date) => { const x = fa(d), y = fb(d); return x == null || y == null ? null : Math.abs(Math.abs(norm(x - y + 180) - 180) - angle); };
+    const now = gap(t), soon = gap(new Date(t.getTime() + 600000));
+    if (now == null || soon == null || Math.abs(soon - now) < 1e-9) return 'undetermined';
+    return soon < now ? 'applying' : 'separating';
+  };
+  const aspectDirection = (ka: string, kb: string, angle: number): AspectDirection => {
+    if (timeKnown) return directionAt(ka, kb, angle, utc);
+    if (ka === 'moon' || kb === 'moon') return 'undetermined';
+    const start = directionAt(ka, kb, angle, new Date(utc.getTime() - 43200000)), end = directionAt(ka, kb, angle, new Date(utc.getTime() + 43200000));
+    return start === end ? start : 'undetermined';
+  };
+
   const pts = [...bodies.filter(b => !['southNode', 'lilith', 'fortune', 'vertex'].includes(b.key)).map(b => ({ name: b.name, lon: b.lon, key: b.key })),
     ...(asc != null && mc != null ? [{ name: 'Ascendant', lon: asc, key: 'asc' }, { name: 'Midheaven', lon: mc, key: 'mc' }] : [])];
   const aspects: AspectHit[] = [];
@@ -271,7 +294,8 @@ export function computeChart(input: ChartInput, exactUtc?: Date): ChartResult {
       const orb = Math.abs(sep - a.angle);
       if (orb <= a.orb + (lum ? 2 : 0)) {
         if (!timeKnown && (pts[i].key === 'moon' || pts[j].key === 'moon') && orb > a.orb - 5) continue;
-        aspects.push({ a: pts[i].name, b: pts[j].name, type: a.type, symbol: a.symbol, exact: a.angle, orb, applying: false });
+        const direction = aspectDirection(pts[i].key, pts[j].key, a.angle);
+        aspects.push({ a: pts[i].name, b: pts[j].name, type: a.type, symbol: a.symbol, exact: a.angle, orb, applying: direction === 'applying', direction });
       }
     }
   }

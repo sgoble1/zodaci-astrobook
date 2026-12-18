@@ -159,3 +159,24 @@ describe('account menu sections', () => {
     expect(secs.find(s => s.title === 'Plan & orders')!.links.map(l => l.to)).toEqual(['/pricing', '/orders']);
   });
 });
+
+import { allResultsIndex, searchResultsIndex } from './memberNav';
+describe('All results and tools index (11 · 05C)', () => {
+  it('lists every menu destination a person may see once, and nothing they may not', () => {
+    const member = allResultsIndex({});
+    const founder = allResultsIndex({ shane: true, shared: true });
+    expect(member.length).toBeGreaterThan(20);
+    expect(new Set(member.map(i => i.to)).size).toBe(member.length);
+    const founderOnly = MEMBER_DOMAINS.flatMap(d => d.columns.flatMap(c => c.items)).filter(i => i.audience === 'shane' || i.audience === 'shared').map(i => i.to);
+    const open = new Set(MEMBER_DOMAINS.flatMap(d => d.columns.flatMap(c => c.items)).filter(i => !i.audience || i.audience === 'all').map(i => i.to));
+    for (const to of founderOnly.filter(t => !open.has(t))) { expect(member.some(i => i.to === to), to).toBe(false); expect(founder.some(i => i.to === to), to).toBe(true); }
+    for (const i of member) expect(appRoutes.some(r => r === i.to.split('#')[0].split('?')[0] || r.includes(':')), i.to).toBe(true);
+  });
+  it('search matches names and descriptions, keeps the same permissions, and reports nothing for nonsense', () => {
+    const list = allResultsIndex({});
+    expect(searchResultsIndex(list, '').length).toBe(list.length);
+    expect(searchResultsIndex(list, 'retrograde').some(i => i.to === '/retrogrades')).toBe(true);
+    expect(searchResultsIndex(list, '  RETROGRADE ').length).toBe(searchResultsIndex(list, 'retrograde').length);
+    expect(searchResultsIndex(list, 'zzzqqq')).toEqual([]);
+  });
+});

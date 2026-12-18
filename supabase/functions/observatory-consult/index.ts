@@ -2,7 +2,8 @@ import { corsHeaders } from '../_shared/cors.ts';
 import { requestDeadline } from '../_shared/request-deadline.ts';
 import { plainResponseStream } from '../_shared/plain-response-stream.ts';
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { creditShortfall } from "../_shared/credits.ts";
+import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settled } from "../_shared/ai-admission.ts";
+import { trackStream } from "../_shared/stream-settlement.ts";
 import { counselorContext } from "../_shared/member-profile.ts";
 import { hasFullAccess } from "../_shared/chat-guard.ts";
 
@@ -16,6 +17,8 @@ const clip = (v: unknown, n: number) => String(v ?? "").replace(/\s+/g, " ").tri
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+  // Frees the credit hold if anything below fails before the result is delivered.
+  let undo: ((reason: string, provider?: "failed" | "interrupted") => Promise<void>) | null = null;
   try {
     const apiKey = Deno.env.get("LOVABLE_API_KEY");
     if (!apiKey) return json({ error: "AI is not configured." }, 500);
@@ -32,8 +35,10 @@ Deno.serve(async (req) => {
 
     const profile = await counselorContext(sb, admin, u.user.id, u.user.email ?? "");
     if (!profile.ok) return json({ error: profile.error }, 400);
-    const short = await creditShortfall(admin, u.user.id, "observatory");
-    if (short) return json({ error: short }, 402);
+    // The credit is held before any of the member's notes are read or the provider is called.
+    const adm = await admitAi(admin, { userId: u.user.id, feature: "observatory", key: await requestKey(req, null), ttlSeconds: 300 });
+    if (!adm.ok) return json({ error: adm.error }, adm.status);
+    undo = async (reason, provider) => { undo = null; await releaseAi(admin, adm.id, reason, provider); };
 
     // Owner-scoped reads through the member's own session (RLS keeps them to their rows).
     const [obs, ctx] = await Promise.all([
@@ -74,7 +79,7 @@ ${observations.length ? observations.map(o => `- ${o}`).join("\n") : "- no entri
 PERSONAL CONTEXT THE MEMBER OPTED IN:
 ${context.length ? context.map(c => `- ${c}`).join("\n") : "- none"}`;
 
-    await admin.from("ai_usage").insert({ user_id: u.user.id, feature: "observatory" });
+    await beginProvider(admin, adm.id);
     const runId = req.headers.get("X-Lovable-AIG-Run-ID");
     const upstream = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
       method: "POST", signal: requestDeadline(90_000, req.signal),
@@ -86,18 +91,24 @@ ${context.length ? context.map(c => `- ${c}`).join("\n") : "- none"}`;
       }),
     });
     if (!upstream.ok || !upstream.body) {
-      await upstream.body?.cancel();
+      await upstream.body?.cancel(); await undo?.(`provider ${upstream.status}`, "failed");
       let msg = "The Observatory could not answer right now. Please try again.";
       if (upstream.status === 429) msg = "Too many questions at once. Wait a moment and ask again.";
       else if (upstream.status === 402) msg = "AI credits have run out. Add credits in Settings → Plans & credits.";
       else if (upstream.status === 403) msg = "AI access is currently unavailable. Please try again later.";
       return json({ error: msg }, upstream.status);
     }
-    const out = plainResponseStream(upstream.body);
+    // Charged only when the whole answer arrives; a cut-off answer is provider spend without a charge.
+    undo = null;
+    const out = trackStream(plainResponseStream(upstream.body), {
+      onComplete: async () => { const done = await settleAi(admin, adm.id, "delivered-stream"); if (!settled(done)) console.error("observatory settlement", done); },
+      onInterrupted: why => releaseAi(admin, adm.id, `stream ${why}`, "interrupted"),
+    });
     const h = new Headers({ ...cors, "Content-Type": "text/plain; charset=utf-8", "X-Observatory-Sources": encodeURIComponent(JSON.stringify(sources)) });
     const rid = upstream.headers.get("X-Lovable-AIG-Run-ID"); if (rid) h.set("X-Lovable-AIG-Run-ID", rid);
     return new Response(out, { headers: h });
   } catch (e) {
+    await undo?.(req.signal.aborted ? "cancelled" : "error", endedAs(req, e));
     if (req.signal.aborted) return new Response(null, { status: 499, headers: cors });
     console.error("observatory-consult failed", e);
     return json({ error: "The Observatory could not answer right now. Please try again." }, 500);

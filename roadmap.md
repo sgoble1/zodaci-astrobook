@@ -791,3 +791,18 @@ Verification: 159 suites / 1,335 tests pass; preview build OK. Independent Swiss
 - [x] Investor scenario calculator: $100–$50k+ amounts, ownership share, conservative/base/growth outcomes (illustrative)
 - [x] Phase 4 graphics: medallions, background cast, tactile controls
 - [x] Painted graphics pass: home dome slide + station folios, AstroBook/AstroComic/Keepsakes heroes, Learn/Compendium/Ephemeris/BaZi/Relationships banners, spot-art stipple, April/Shane/Zac edition headers
+
+## Dec 13 — Master plan batch 1 (A0 baseline, C02)
+Records: docs/audit/A0-baseline-2026-12-13.md, A0-routes.md, A0-functions.md, C02-credit-fail-closed.md. Sequence: 01–02 baseline · C01–08/C22/C26 credits · 03–06 founder access · 07–10 readings · 11–14 public journey · 15–16 studio/jobs · 17–18 comic · 19–20 audio · 21–23 books/archive · 24–26 plans/fulfillment/investor · 27–28 regression/release.
+- [x] A0: baseline f6e3b0a1 measured (tests, type check, build pass; lint fails with 90 pre-existing errors); routes, functions, access contexts, preservation and rollback recorded.
+- [x] C02: credit pre-check fails closed on missing, ambiguous or malformed credit data; 49 function tests; consumers verified.
+- [ ] C02 deployment of the 11 credit-checked functions — waits on approval (no production operations in this batch).
+- [~] C01–C08, C22, C26 (docs/audit/C01-C26-credit-controls-2026-12-13.md): atomic credit holds, daily budgets, charge-on-saved-result, server-checked sources and one entitlement resolver are built across all 16 AI functions with database and handler tests. Stopped when credits ran out.
+- [x] Re-run the full function suite, Vitest, type check, build and lint (18 Dec: 155 function tests, 1,424 app tests, type check and build pass; lint still fails, see A1). Record: docs/audit/C06-source-authority-2026-12-18.md.
+- [x] 18 Dec: main's a35c9fb1 changes brought into this draft (generated types kept); passage wording and labels now come from the server's copy in all six passage-taking functions; comic-art finished-stream, topic-readings failure/stop and edition-correct rewrite tests added.
+- [ ] Remaining C-items: per-purpose consent for personal notes, admin budget/reconciliation screen.
+- [ ] Owner decisions from 18 Dec: a failed or stopped reading still uses one credit (F1); a stopped rewrite marks the earlier reading failed (F2); April-only source filter runs only in the browser (F3).
+- [ ] Owner decisions: daily limit values, 3-vs-1 credit price for portraits, uncharged stopped replies, Free access to source answers.
+- [ ] Deploy the changed functions after approval.
+- [ ] A1: lint gate (18 Dec: 135 errors, 124 of them in backend function code) — separate cleanup; decide whether the app's lint should cover backend functions.
+- [ ] Pending evidence: staging recovery drill; founder, shared-space, investor, paid and admin account walkthroughs.

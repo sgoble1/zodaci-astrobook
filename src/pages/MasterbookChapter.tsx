@@ -55,7 +55,7 @@ export default function MasterbookChapter() {
           {owns !== undefined && <div className="mt-3">{owns ? <ShareChapterButton edition="april" chapter={{ id: e.id, title: e.title }} /> : <SharedByNote ownerName="April" scope="edition" />}</div>}
         </>}
         <div className="gold-rule my-6" />
-        {text && e && <SummarisePanel key={id} title={e.title} passages={toPassages(text, src?.title ?? 'Masterbook', `${e.label} · ${e.title}`)} />}
+        {text && e && <SummarisePanel key={id} title={e.title} passages={toPassages(text, src?.title ?? 'Masterbook', `${e.label} · ${e.title}`, `/masterbook/${e.id}`)} />}
         {text === null ? <p className="text-muted-foreground">Opening the page…</p> : (
           <div className="mb-prose">
             <ReactMarkdown remarkPlugins={[remarkGfm]} urlTransform={url => {

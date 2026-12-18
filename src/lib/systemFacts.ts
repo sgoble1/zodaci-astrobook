@@ -26,7 +26,7 @@ export function systemFacts(slug: string, birthDate: string, bodies: SysBody[], 
     const ayan = 23.853 + (y - 2000) * 0.013969;
     const rows: [string, string][] = bodies.filter(b => /^(Sun|Moon|Mercury|Venus|Mars|Jupiter|Saturn|North Node)/.test(b.name)).map(b => {
       const s = mod(b.lon - ayan, 360); const si = Math.floor(s / 30); const dd = s - si * 30;
-      return [b.name, `${SIGNS[si]} (${RASHI[si]}) ${Math.floor(dd)}°${String(Math.round((dd % 1) * 60)).padStart(2, '0')}′${b.name === 'Moon' ? ` · Nakshatra ${NAKSHATRA[Math.floor(s / (360 / 27))]}` : ''}`];
+      return [b.name, `${SIGNS[si]} (${RASHI[si]}) ${Math.floor(dd)}°${String(Math.floor((dd % 1) * 60)).padStart(2, '0')}′${b.name === 'Moon' ? ` · Nakshatra ${NAKSHATRA[Math.floor(s / (360 / 27))]}` : ''}`];
     });
     return { title: 'Vedic · Jyotish', summary: `${rows.find(r => r[0] === 'Moon')?.[1].split(' ·')[0] ?? ''} Moon`, method: `Tropical positions shifted back by the Lahiri ayanamsa (≈${ayan.toFixed(2)}° for ${y}). Vedic astrology puts most weight on the Moon sign and its nakshatra (lunar mansion).`, rows };
   }

@@ -86,7 +86,7 @@ function ChatInner() {
       const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ask-sources`, {
         method: 'POST', signal: abort.current.signal,
         headers: { 'Content-Type': 'application/json', apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${(await supabase.auth.getSession()).data.session?.access_token ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
-        body: JSON.stringify({ question, history, passages: cited.map(c => ({ n: c.n, source: c.source, loc: c.loc, text: top[c.n - 1].text })) }),
+        body: JSON.stringify({ question, history, passages: cited.map(c => ({ n: c.n, source: c.source, loc: c.loc, text: top[c.n - 1].text, href: c.href })) }),
       });
       const result = await sourceResponse(res);
       if (!result.body) {

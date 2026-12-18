@@ -26,7 +26,7 @@ export async function passagesFor(query: string, k = 6): Promise<FeedbackPassage
 export async function requestFeedback(input: { tool: WorkbookEntry['kind']; module?: string; question?: string; answer: string; chartNote?: string; query: string }) {
   const passages = await passagesFor(input.query);
   const { data, error } = await supabase.functions.invoke('workbook-feedback', {
-    body: { tool: input.tool, module: input.module ?? '', question: input.question ?? '', answer: input.answer, chartNote: input.chartNote ?? '', passages: passages.map(({ href: _h, ...p }) => p) },
+    body: { tool: input.tool, module: input.module ?? '', question: input.question ?? '', answer: input.answer, chartNote: input.chartNote ?? '', passages },
   });
   if (error || !data?.feedback) {
     let msg = data?.error as string | undefined;

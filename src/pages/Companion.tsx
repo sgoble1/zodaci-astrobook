@@ -127,7 +127,7 @@ function SessionChat({ sessionId, initial }: { sessionId: string; initial: UIMes
     prepareSendMessagesRequest: async ({ messages }) => {
       return {
         headers: await authenticatedFunctionHeaders(),
-        body: { sessionId, messages, passages: passages.current.map(({ href: _h, ...p }) => p) },
+        body: { sessionId, messages, passages: passages.current },
       };
     },
   }), [sessionId]);

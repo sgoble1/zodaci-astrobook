@@ -1,10 +1,14 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
-import { createResponsesCall, gatewayError, GATEWAY_URL } from '../_shared/responses.ts';
+import { createResponsesCall, gatewayError } from '../_shared/responses.ts';
 import { counselorContext } from '../_shared/member-profile.ts';
-import { creditShortfall } from '../_shared/credits.ts';
+import { admitAi, endedAs, releaseAi, requestKey, settleAi, settled, withProvider } from '../_shared/ai-admission.ts';
+import { effectiveEntitlement } from '../_shared/entitlement.ts';
+import { FENCE_MESSAGE, stillCurrent } from '../_shared/completion-fence.ts';
+import { resolveSourceScope, sourceTruthRules, validPassages } from '../_shared/source-scope.ts';
 import { speakAll, SPOKEN_STYLE } from '../_shared/speech.ts';
+import { passageBlock, resolvePassageText, sourcesStillCurrent } from '../_shared/source-text.ts';
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
@@ -43,62 +47,93 @@ function podcastCover(title: string, owner: string) {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  let undo: ((reason: string, provider?: 'failed' | 'interrupted') => Promise<void>) | null = null;
   try {
     const auth = req.headers.get('Authorization') ?? '';
     const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } } });
     const { data: u } = await sb.auth.getUser();
     if (!u?.user) return json({ error: 'Please sign in to create podcasts.' }, 401);
-    // Source-grounded episodes are for edition owners and the shared space; Cosmic members use the Cosmic studio.
     const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-    const [{ data: member }, { data: edition }, { data: tier }] = await Promise.all([
-      sb.rpc('is_shared_space_member'), sb.rpc('my_founder_edition'), admin.rpc('plan_tier', { _user_id: u.user.id }),
-    ]);
-    if (member !== true && !edition && tier !== 'creator' && tier !== 'full') return json({ error: 'Podcasts are part of Pro and Cosmic.' }, 403);
+    // Source-grounded episodes are for paid plans, the shared space and founder-edition owners (one server resolver).
+    const ent = await effectiveEntitlement(admin, u.user.id);
+    if (!ent) return json({ error: 'Your plan could not be checked just now. Please try again in a moment.' }, 503);
+    if (!ent.paid && !ent.editions.length) return json({ error: 'Podcasts are part of Pro and Cosmic.' }, 403);
     const parsed = Body.safeParse(await req.json().catch(() => ({})));
     if (!parsed.success) return json({ error: 'Please give the episode a topic.' }, 400);
-    const { topic, brief, voice, duration, passages, shared } = parsed.data;
-    if (!passages.length) return json({ error: 'No matching passages were found in the sources. Try different words.' }, 400);
+    const { topic, brief, voice, duration, shared } = parsed.data;
+    const asked = validPassages(parsed.data.passages);
+    if (!asked?.length) return json({ error: 'No matching passages were found in the sources. Try different words.' }, 400);
+    // The server decides whether this caller may use these sources; the browser's choice of passages is not trusted for access.
+    const sources = await resolveSourceScope(sb, asked);
+    if (!sources.ok) return json({ error: sources.error }, sources.status);
+    // Wording, titles and locations come from the server's own copy of each source, never from the request.
+    const checked = await resolvePassageText(sb, asked);
+    if (!checked.ok) return json({ error: checked.error }, checked.status);
+    const passages = checked.passages;
+    if (sources.scope.kind !== 'chart') sources.scope.passages = passages;
     const apiKey = Deno.env.get('LOVABLE_API_KEY'); if (!apiKey) return json({ error: 'AI is not configured.' }, 500);
     // Episodes speak to the creator about their own chart: April's verified profile for April, everyone else their saved chart.
     const who = await counselorContext(sb, admin, u.user.id, u.user.email ?? '');
     if (!who.ok) return json({ error: 'Save your birth details first so the episode can speak to your chart.' }, 400);
-    const short = await creditShortfall(admin, u.user.id, 'creator-podcast');
-    if (short) return json({ error: short }, 402);
-    const { data: notes } = await admin.from('personal_context').select('title,body').eq('owner_id', u.user.id).eq('use_in_generation', true).order('updated_at', { ascending: false }).limit(6);
+    const { data: saved } = who.privateEdition ? { data: null } : await admin.from('profiles').select('onboarded_at').eq('id', u.user.id).maybeSingle();
+    const adm = await admitAi(admin, { userId: u.user.id, feature: 'creator-podcast', key: await requestKey(req, ['make-podcast', u.user.id, topic, brief, voice, duration, passages.map(p => p.text.slice(0, 40)).join('|')]), snapshot: { ...sources.snapshot, verifiedText: true, birthSavedAt: saved?.onboarded_at ?? null, tier: ent.tier } });
+    if (!adm.ok) return adm.outcome === 'replay' ? json({ id: adm.replay, replay: true }) : json({ error: adm.error }, adm.status);
+    undo = async (reason, provider) => { undo = null; await releaseAi(admin, adm.id, reason, provider); };
+    const { data: notes } = await admin.from('personal_context').select('id,title,body').eq('owner_id', u.user.id).eq('use_in_generation', true).order('updated_at', { ascending: false }).limit(6);
     const personal = (notes ?? []).map(n => `- ${n.title}: ${String(n.body).slice(0, 500)}`).join('\n');
+    const fence = { userId: u.user.id, birthSavedAt: who.privateEdition ? undefined : (saved?.onboarded_at ?? null), needsPaid: ent.editions.length === 0, contextIds: (notes ?? []).map(n => n.id as string) };
+    const checkpoint = async () => {
+      const current = await stillCurrent(admin, fence);
+      if (!current.ok) return FENCE_MESSAGE[current.reason];
+      return (await sourcesStillCurrent(sb, sources.scope)) ? null : 'Access to those sources changed while this was being made, so it was not saved. You were not charged.';
+    };
 
     const durationConfig = {
       short: { words: '220–300', minutes: 'about 2', sections: 2 },
       standard: { words: '450–550', minutes: 'about 4', sections: 3 },
       long: { words: '900–1,100', minutes: 'about 8', sections: 6 },
     }[duration];
-    const ctx = passages.map(p => `[${p.n}] (${p.source} — ${p.loc})\n${p.text.slice(0, 1800)}`).join('\n\n');
-    const call = createResponsesCall(req, { apiKey, effort: 'low', instructions: `You write spoken podcast episodes for ${who.name} about their own chart.\n${who.context}\n${personal ? `What ${who.name} chose to share (context only; never overrides chart facts):\n${personal}\n` : ''}Write a single-host script of ${durationConfig.words} words (${durationConfig.minutes} minutes spoken). Speak directly to ${who.name} as "you". Open with a one-line hook, use ${durationConfig.sections} short spoken sections, and end with one practical takeaway. Base every factual claim on the supplied passages; never invent placements or use general astrology knowledge. Naturally name the source when useful (for example, "Your Masterbook describes..."). End each source-grounded paragraph with one or more matching citation numbers like [1] or [2][4]. Plain spoken prose only: no headings, no bullet points, no stage directions, no emoji. ${SPOKEN_STYLE}` },
-      [{ role: 'user', content: `Episode topic: ${topic}\n${brief ? `Focus: ${brief}\n` : ''}\nPassages:\n\n${ctx}` }]);
-    const script = (await call.result.text).trim();
-    if (!script) return json({ error: 'The script came back empty. Please try again.' }, 502);
+    const ctx = passageBlock(passages, 1800);
+    const script = await withProvider(admin, adm.id, async () => {
+      const call = createResponsesCall(req, { apiKey, effort: 'low', instructions: `You write spoken podcast episodes for ${who.name} about their own chart.\n${who.context}\n${sourceTruthRules(sources.scope)}\n${personal ? `What ${who.name} chose to share (context only; never overrides chart facts):\n${personal}\n` : ''}Write a single-host script of ${durationConfig.words} words (${durationConfig.minutes} minutes spoken). Speak directly to ${who.name} as "you". Open with a one-line hook, use ${durationConfig.sections} short spoken sections, and end with one practical takeaway. Base every factual claim on the supplied passages; never invent placements or use general astrology knowledge. Naturally name the source when useful (for example, "Your Masterbook describes..."). End each source-grounded paragraph with one or more matching citation numbers like [1] or [2][4]. Plain spoken prose only: no headings, no bullet points, no stage directions, no emoji. ${SPOKEN_STYLE}` },
+        [{ role: 'user', content: `Episode topic: ${topic}\n${brief ? `Focus: ${brief}\n` : ''}\nPassages:\n\n${ctx}` }]);
+      return (await call.result.text).trim();
+    });
+    if (!script) { await undo?.('empty output', 'failed'); return json({ error: 'The script came back empty. You were not charged. Please try again.' }, 502); }
+    // Checked before paying for the voice and again before saving, so a stale or revoked request is never published.
+    const early = await checkpoint();
+    if (early) { await undo?.('stale before voice'); return json({ error: early }, 409); }
 
     const parts = chunk(script);
     // Citations remain in the transcript but are not read aloud.
-    const joined = await speakAll(apiKey, parts.map(p => p.replace(/\[\d+\]/g, '')), voice);
+    const joined = await withProvider(admin, adm.id, () => speakAll(apiKey, parts.map(p => p.replace(/\[\d+\]/g, '')), voice));
     const file = wav(joined);
+    const late = await checkpoint();
+    if (late) { await undo?.('stale before save'); return json({ error: late }, 409); }
 
     const name = `${topic.replace(/[^\w]+/g, '_').slice(0, 60)}.wav`;
     const path = `${u.user.id}/podcast/${Date.now()}-${name}`;
     const up = await admin.storage.from('library').upload(path, file, { contentType: 'audio/wav' });
-    if (up.error) return json({ error: 'Could not save the audio.' }, 500);
+    if (up.error) { await undo?.('storage failed'); return json({ error: 'Could not save the audio. You were not charged.' }, 500); }
     const coverPath = `${u.user.id}/podcast/${Date.now()}-${name.replace(/\.wav$/i, '')}-cover.svg`;
     const cover = new TextEncoder().encode(podcastCover(topic, `${who.name}’s chart`));
     const coverUp = await admin.storage.from('library').upload(coverPath, cover, { contentType: 'image/svg+xml' });
-    if (coverUp.error) { await admin.storage.from('library').remove([path]); return json({ error: 'Could not save the episode cover.' }, 500); }
+    if (coverUp.error) { await admin.storage.from('library').remove([path]); await undo?.('storage failed'); return json({ error: 'Could not save the episode cover. You were not charged.' }, 500); }
     const citations = passages.map(p => ({ title: p.source, text: p.text, loc: p.loc, href: p.href ?? '', n: p.n }));
     const ins = await admin.from('library_items').insert({ kind: 'podcast', title: topic, description: script.split(/(?<=[.!?])\s/).slice(0, 2).join(' '), category: 'Created episodes', file_path: path, cover_path: coverPath, shared_with_space: shared, file_name: name, mime_type: 'audio/wav', size_bytes: file.length, owner_id: u.user.id, sections: [{ title: 'Episode transcript', text: script }, ...citations] }).select('id').single();
-    if (ins.error) { await admin.storage.from('library').remove([path, coverPath]); return json({ error: 'Could not list the episode.' }, 500); }
-    await admin.from('ai_usage').insert({ user_id: u.user.id, feature: 'creator-podcast' });
+    if (ins.error || !ins.data) { await admin.storage.from('library').remove([path, coverPath]); await undo?.('save failed'); return json({ error: 'Could not list the episode. You were not charged.' }, 500); }
+    // Charge only against the saved episode; if the charge cannot be recorded, the episode and its files are removed.
+    const done = await settleAi(admin, adm.id, ins.data.id); undo = null;
+    if (!settled(done)) {
+      await admin.from('library_items').delete().eq('id', ins.data.id).eq('owner_id', u.user.id);
+      await admin.storage.from('library').remove([path, coverPath]);
+      return json({ error: 'The episode could not be finalised. You were not charged. Please try again.' }, 500);
+    }
     return json({ id: ins.data.id, script, seconds: Math.round(joined.length / 48000) });
   } catch (e) {
+    await undo?.(req.signal.aborted ? 'cancelled' : 'error', endedAs(req, e));
     if (req.signal.aborted) return new Response(null, { status: 499, headers: corsHeaders });
-    console.error(e);
+    console.error(e instanceof Error ? e.name : 'error');
     const { status, message } = gatewayError(e);
     return json({ error: message }, status);
   }

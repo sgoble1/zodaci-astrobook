@@ -3,6 +3,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { createOpenAI } from 'npm:@ai-sdk/openai@4.0.83';
 import { streamText } from 'npm:ai@7.0.127';
 import { CHAT_MODEL, GATEWAY_URL, gatewayError } from '../_shared/responses.ts';
+import { admitAi, beginProvider, releaseAi, requestKey, settleAi } from '../_shared/ai-admission.ts';
 
 // Corrects chart placements in Shane's private Masterbook against his computed chart.
 // Only the edition owner (or the developer) may run it. The original edition is backed up once before the first save.
@@ -151,6 +152,16 @@ Deno.serve(async (req) => {
   const id = String(body.id ?? '');
   const original = edition[id];
   if (!original || id.endsWith('.json')) return json({ error: 'Unknown chapter.' }, 404);
+  // Privileged correction work is not charged to anyone, but it still passes admission: a daily budget is held
+  // before each provider call and the call is recorded against the signed-in owner or developer.
+  const { data: caller } = await user.auth.getUser();
+  const admitCorrection = async (mode: string): Promise<{ deny: Response } | { id: string }> => {
+    if (!caller?.user) return { deny: json({ error: 'Please sign in.' }, 401) };
+    const adm = await admitAi(admin, { userId: caller.user.id, feature: 'edition-correct', mode: 'included', key: await requestKey(req, null), snapshot: { chapter: id, mode, dryRun: !!body.dryRun } });
+    if (!adm.ok) return { deny: json({ error: adm.error }, adm.status) };
+    await beginProvider(admin, adm.id);
+    return { id: adm.id };
+  };
 
 
   // Patch mode: send only the flagged paragraphs (and the paragraph after each), apply exact find/replace edits.
@@ -162,6 +173,8 @@ Deno.serve(async (req) => {
     const key = Deno.env.get('LOVABLE_API_KEY')!;
     const prov = createOpenAI({ baseURL: GATEWAY_URL, apiKey: key, headers: { 'Lovable-API-Key': key, 'X-Lovable-AIG-SDK': 'vercel-ai-sdk' } });
     let out = '';
+    const held = await admitCorrection('patch');
+    if ('deny' in held) return held.deny;
     try {
       const r = streamText({
         model: prov.responses(CHAT_MODEL), instructions: PATCH_INSTRUCTIONS, maxRetries: 1, maxOutputTokens: 6000,
@@ -169,7 +182,10 @@ Deno.serve(async (req) => {
         providerOptions: { openai: { store: false, forceReasoning: true, reasoningEffort: 'low', reasoningSummary: 'auto', include: ['reasoning.encrypted_content'] } },
       });
       for await (const part of r.textStream) out += part;
-    } catch (e) { const g = gatewayError(e); return json({ error: g.message }, g.status); }
+    } catch (e) { await releaseAi(admin, held.id, 'provider failed', 'failed'); const g = gatewayError(e); return json({ error: g.message }, g.status); }
+    // The SDK ends a failed stream quietly, so an empty answer is recorded as a failed provider call, never as a result.
+    if (!out.trim()) { await releaseAi(admin, held.id, 'empty output', 'failed'); return json({ error: 'The correction came back empty; the chapter was not changed.', id }, 502); }
+    await settleAi(admin, held.id, `${id}:patch`);
     let text = original; let applied = 0; const missed: string[] = []; const edits: { find: string; replace: string }[] = [];
     for (const m of out.matchAll(/@@FIND\n([\s\S]*?)\n@@REPLACE\n([\s\S]*?)\n@@END/g)) {
       const find = m[1].trim(), repl = m[2].trim();
@@ -192,6 +208,8 @@ Deno.serve(async (req) => {
   const apiKey = Deno.env.get('LOVABLE_API_KEY')!;
   const provider = createOpenAI({ baseURL: GATEWAY_URL, apiKey, headers: { 'Lovable-API-Key': apiKey, 'X-Lovable-AIG-SDK': 'vercel-ai-sdk' } });
   let text = '';
+  const held = await admitCorrection('rewrite');
+  if ('deny' in held) return held.deny;
   try {
     const result = streamText({
       model: provider.responses(CHAT_MODEL), instructions: INSTRUCTIONS, maxRetries: 1, maxOutputTokens: 32000,
@@ -199,8 +217,10 @@ Deno.serve(async (req) => {
       providerOptions: { openai: { store: false, forceReasoning: true, reasoningEffort: 'low', reasoningSummary: 'auto', include: ['reasoning.encrypted_content'] } },
     });
     for await (const part of result.textStream) text += part;
-  } catch (e) { const g = gatewayError(e); return json({ error: g.message }, g.status); }
+  } catch (e) { await releaseAi(admin, held.id, 'provider failed', 'failed'); const g = gatewayError(e); return json({ error: g.message }, g.status); }
   text = text.trim();
+  if (!text) { await releaseAi(admin, held.id, 'empty output', 'failed'); return json({ error: 'The rewrite came back empty; original kept.', id }, 502); }
+  await settleAi(admin, held.id, `${id}:rewrite`);
   // Refuse truncated or empty rewrites so a failed call never replaces real content.
   if (text.length < original.length * 0.7) return json({ error: 'Rewrite looked incomplete; original kept.', id, before: original.length, after: text.length }, 422);
 
@@ -214,7 +234,7 @@ Deno.serve(async (req) => {
       const backup = await bucket.upload('shane/edition.original.json', new Blob([JSON.stringify(edition)], { type: 'application/json' }), { upsert: false });
       if (backup.error && !/exists/i.test(backup.error.message)) return json({ error: 'Backup failed; nothing saved.' }, 500);
     }
-    const fresh = (await load('shane/edition.json')) ?? edition; // re-read so earlier saves are kept
+    const fresh = (await load('shane/edition.json')) ?? edition!; // re-read so earlier saves are kept (edition was checked above)
     fresh[id] = text;
     const saved = await bucket.upload('shane/edition.json', new Blob([JSON.stringify(fresh)], { type: 'application/json' }), { upsert: true });
     if (saved.error) return json({ error: saved.error.message }, 500);

@@ -51,7 +51,7 @@ export default function CreatePage() {
     window.dispatchEvent(new Event(CUSTOM_PAGES_CHANGED));
     try {
       const corpus = await loadCorpus().catch(() => []);
-      const passages = rank(corpus, `${title} ${brief}`, 14).map((p, i) => ({ n: i + 1, source: p.source, loc: p.loc, text: p.text }));
+      const passages = rank(corpus, `${title} ${brief}`, 14).map((p, i) => ({ n: i + 1, source: p.source, loc: p.loc, text: p.text, href: p.href }));
       const { data, error: fnErr } = await supabase.functions.invoke('generate-page', { body: { title: title.trim(), brief: brief.trim(), passages } });
       if (fnErr || !data?.content) throw new Error(data?.error ?? 'The page could not be written right now.');
       await supabase.from('custom_pages').update({ content: data.content, status: 'ready', updated_at: new Date().toISOString() }).eq('id', row.id);

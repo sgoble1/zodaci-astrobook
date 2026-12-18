@@ -32,8 +32,10 @@ export function PodcastMaker({ onCreated }: { onCreated: () => void }) {
       const { data, error } = await supabase.functions.invoke('make-podcast', { body: { topic: topic.trim(), brief, voice, duration, shared, passages } });
       clearTimeout(t);
       if (error || data?.error) { let msg = data?.error; try { msg ??= (await (error as { context?: Response }).context?.json())?.error; } catch { /* ignore */ } throw new Error(msg || 'The episode could not be made.'); }
-      setStep(3); setScript(data.script); onCreated();
-      toast.success(`“${topic}” is ready — about ${Math.max(1, Math.round(data.seconds / 60))} min`);
+      setStep(3); onCreated();
+      // A repeated request returns the episode that was already made, without a second charge.
+      if (data.replay) toast.success(`“${topic}” was already made. It is in your episode list.`);
+      else { setScript(data.script); toast.success(`“${topic}” is ready — about ${Math.max(1, Math.round(data.seconds / 60))} min`); }
       setTopic(''); setBrief('');
     } catch (err) { toast.error((err as Error).message); }
     setStep(-1);

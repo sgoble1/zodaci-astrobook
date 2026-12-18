@@ -34,7 +34,7 @@ export function RelSourceSection({ e }: { e: MbEntry }) {
         <Link to={`/ask?doc=${e.doc ?? 'masterbook'}`} className="underline self-center">Ask about this</Link>
       </div>
       {open && (text === null ? <p className="text-sm text-muted-foreground mt-3">Opening…</p> : <>
-        <SummarisePanel title={e.title} passages={toPassages(text, srcName, `${e.label} · ${e.title}`)} prompt={`Summarise what "${e.title}" says about love, partnership and relationships for April, in short headed sections. Use only the passages and cite them.`} />
+        <SummarisePanel title={e.title} passages={toPassages(text, srcName, `${e.label} · ${e.title}`, `/masterbook/${e.id}`)} prompt={`Summarise what "${e.title}" says about love, partnership and relationships for April, in short headed sections. Use only the passages and cite them.`} />
         {pages.length > 0 && src && <div className="text-xs mb-3"><span className="font-label tracking-[0.14em] text-primary">Source pages:</span> {pages.map(p => <Link key={p} to={`/masterbook/pdf/${encodeURIComponent(src.id)}?page=${p}`} className="underline mr-2">p. {p}</Link>)}</div>}
         <div className="mb-prose text-sm max-h-[60vh] overflow-auto pr-2">
           <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h6: ({ children }) => <h6 className="font-label text-[10px] tracking-[0.14em] text-primary border-t border-border pt-3 mt-6">{children}</h6> }}>{body}</ReactMarkdown>
