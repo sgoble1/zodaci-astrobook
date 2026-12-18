@@ -806,3 +806,12 @@ Records: docs/audit/A0-baseline-2026-12-13.md, A0-routes.md, A0-functions.md, C0
 - [ ] Deploy the changed functions after approval.
 - [ ] A1: lint gate (18 Dec: 135 errors, 124 of them in backend function code) — separate cleanup; decide whether the app's lint should cover backend functions.
 - [ ] Pending evidence: staging recovery drill; founder, shared-space, investor, paid and admin account walkthroughs.
+
+## Dec 18 — Chart facts and first visitor journey (plan items 05, 06, 11, 12)
+- [x] Draft restored on top of main a35c9fb1 after the refresh (71 draft-only files put back exactly; roadmap, Companion, SocialIntegration and generated types kept from the draft, which already held main's edits).
+- [x] 05: aspect direction calculated (applying / separating / undetermined); Vedic minutes round down; chart fact register and feature-to-fact map in src/lib/chartFacts.ts; sample text prints its degrees from the calculated chart (Sun 12°28′, Mercury 7°48′). 174 suites / 1,443 tests, type check pass.
+- [~] 11: "All results and tools" searchable list on Explore, from the menu registry and its audience rule. Not yet opened in a browser.
+- [ ] 05 remaining: register shown on a page and in exports; boundary-date and house-system fixtures beyond the ones in chartFacts.test.ts; independent reference values for direction.
+- [ ] 06: provenance labels, stale marking after a birth edit, archive correction notes.
+- [ ] 11 remaining: shared visual pieces (starfield, engraved art, teal controls, vermilion action), back/reload state, mobile and visual baselines.
+- [ ] 12: "Explore sample results" first on prelaunch and /welcome; demo opening on Rosalind's passage with "What this draws on", highlighted points, Focused view / Full wheel / Positions; returning-member resume.

@@ -453,6 +453,16 @@ export function memberDestinations(ctx: NavContext = {}) {
   return [...seen.values()];
 }
 
+export type ResultsIndexItem = ReturnType<typeof memberDestinations>[number];
+/** "All results and tools": every destination this person may open, once each. Uses the same audience rule as the menus. */
+export const allResultsIndex = (ctx: NavContext = {}): ResultsIndexItem[] => memberDestinations(ctx);
+/** Filters that list by every typed word, across names, descriptions and section names. An empty search returns the whole list. */
+export function searchResultsIndex(list: ResultsIndexItem[], query: string): ResultsIndexItem[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return list;
+  return list.filter(i => { const hay = `${i.label} ${i.description} ${i.group}`.toLowerCase(); return words.every(w => hay.includes(w)); });
+}
+
 type Placement = { domain: DomainId | 'account' | 'public' | 'april' | 'admin'; level: 'primary' | 'secondary' | 'tertiary' | 'utility' | 'duplicate'; note?: string };
 const P = (domain: Placement['domain'], level: Placement['level'], note?: string): Placement => ({ domain, level, note });
 /**

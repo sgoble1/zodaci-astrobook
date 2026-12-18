@@ -21,9 +21,11 @@ describe('aspect direction (05 · 02A)', () => {
     expect(timed.aspects.some(a => a.direction === 'applying')).toBe(true);
     expect(timed.aspects.some(a => a.direction === 'separating')).toBe(true);
   });
-  it('agrees with an independent recalculation one hour later', () => {
+  // Twenty minutes, not an hour: a fast aspect within a few hundredths of a degree can pass exact inside an hour and read wider again.
+  it('agrees with an independent recalculation twenty minutes later', () => {
     const [h, m] = SAMPLE_READER_INPUT.time!.split(':').map(Number);
-    const later = computeChart({ ...SAMPLE_READER_INPUT, time: `${String(h + 1).padStart(2, '0')}:${String(m).padStart(2, '0')}` });
+    const t = h * 60 + m + 20;
+    const later = computeChart({ ...SAMPLE_READER_INPUT, time: `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` });
     const lon = (c: typeof timed, name: string) => c.bodies.find(b => b.name === name)!.lon;
     const sep = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
     let checked = 0;

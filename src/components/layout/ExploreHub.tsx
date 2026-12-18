@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Lock } from 'lucide-react';
 import { BoxArt } from '@/components/common/BoxArt';
 import { PLAN_LABEL } from '@/components/common/PlanLock';
 import { SYSTEM_READINGS } from '@/lib/topicReadings';
+import { allResultsIndex, searchResultsIndex } from '@/content/memberNav';
 import { useNavState } from './MemberNav';
 
 type Card = { to: string; title: string; body: string };
@@ -44,6 +45,37 @@ const SYSTEM_BLURB: Record<string, string> = {
   '/other-systems/mayan-tzolkin': 'Your day sign and tone',
   '/other-systems/nine-star-ki': 'Your Japanese year star',
 };
+
+/** Searchable list of everything this account can open, from the same registry and audience rule as the menus. */
+function AllResults() {
+  const { shane, shared, lock } = useNavState();
+  const [query, setQuery] = useState('');
+  const all = useMemo(() => allResultsIndex({ shane, shared }), [shane, shared]);
+  const shown = useMemo(() => searchResultsIndex(all, query), [all, query]);
+  return (
+    <section aria-labelledby="explore-all" className="space-y-4">
+      <div><h2 id="explore-all" className="font-display text-3xl">All results and tools</h2><p className="mt-1 text-sm text-muted-foreground">Every page you can open, in one list. Type a word to narrow it.</p></div>
+      <div className="max-w-md">
+        <label htmlFor="explore-all-search" className="text-sm font-medium">Search results and tools</label>
+        <input id="explore-all-search" type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="e.g. houses, retrograde, timeline" autoComplete="off"
+          className="mt-1 h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+      </div>
+      <p role="status" className="text-sm text-muted-foreground">{shown.length === all.length ? `${all.length} pages` : `${shown.length} of ${all.length} pages`}</p>
+      {shown.length === 0
+        ? <p className="rounded-xl border border-border p-4 text-sm">Nothing matches “{query.trim()}”. Try a shorter word, or <button type="button" onClick={() => setQuery('')} className="text-primary underline underline-offset-4">show everything</button>.</p>
+        : <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+            {shown.map(i => { const need = lock(i.to); return (
+              <li key={i.to} className="border-b border-border">
+                <Link to={i.to} className="flex min-h-11 flex-col justify-center py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <span className="flex flex-wrap items-center gap-2 font-medium">{i.label}{need && <span className="inline-flex items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground"><Lock className="h-2.5 w-2.5" aria-hidden="true" />{PLAN_LABEL[need]}</span>}</span>
+                  <span className="text-sm text-muted-foreground">{i.description} · {i.group}</span>
+                </Link>
+              </li>
+            ); })}
+          </ul>}
+    </section>
+  );
+}
 
 /** Explore hub (Section 4): timing, relationships, other systems and community in four rows. */
 export function MemberExploreHub() {
@@ -91,6 +123,8 @@ export function MemberExploreHub() {
           <HubCard card={{ to: '/counselors', title: 'Work with a counselor', body: 'Chart-informed counselors with private, saved sessions.' }} />
         </div>
       </Row>
+
+      <AllResults />
     </div>
   );
 }

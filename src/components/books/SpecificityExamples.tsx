@@ -1,4 +1,4 @@
-import { SAMPLE_EDITION } from '@/content/sampleEdition';
+import { SAMPLE_EDITION, samplePoint } from '@/content/sampleEdition';
 
 /**
  * "A sign-only summary says / Your chapter says": concrete depth taken from the public sample edition
@@ -6,6 +6,7 @@ import { SAMPLE_EDITION } from '@/content/sampleEdition';
  * text is used; the context example is labelled as an illustration of the feature.
  */
 const [rising, twelfth] = SAMPLE_EDITION.pages;
+const at = (key: string) => samplePoint(key)?.short ?? '';
 const fact = (page: typeof rising, label: string) => page.facts.find(f => f.label === label)?.value ?? '';
 
 export const SPECIFICITY_ROWS: { generic: string; specific: string; facts: string; use: string }[] = [
@@ -23,7 +24,7 @@ export const SPECIFICITY_ROWS: { generic: string; specific: string; facts: strin
   },
   {
     generic: 'Taurus people are practical, not imaginative.',
-    specific: 'You may need to put an idea on paper before you can explain why it matters. Mercury at 7°49′ Taurus trines Neptune at 7°51′ Capricorn, with a measured orb of 0.04°. This is a particularly close link between concrete thinking and imagination. Mercury also sits in the 12th house: the idea may benefit from a private draft before a public conversation. That is a proposed working method, not a claim that you are secretly an artist. Sketch the room, write the conversation, build a small version. Then ask another person what they understood and check whether the real thing matches the feeling. A close aspect gives the reading focus; it doesn’t certify a talent you haven’t observed, or make your first impression immune to correction.',
+    specific: `You may need to put an idea on paper before you can explain why it matters. Mercury at ${at('mercury')} Taurus trines Neptune at ${at('neptune')} Capricorn, with a measured orb of 0.04°. This is a particularly close link between concrete thinking and imagination. Mercury also sits in the 12th house: the idea may benefit from a private draft before a public conversation. That is a proposed working method, not a claim that you are secretly an artist. Sketch the room, write the conversation, build a small version. Then ask another person what they understood and check whether the real thing matches the feeling. A close aspect gives the reading focus; it doesn’t certify a talent you haven’t observed, or make your first impression immune to correction.`,
     facts: fact(twelfth, 'Tightest aspect'),
     use: 'A practical experiment for creative work, grounded in a precise connection rather than praise that could fit anyone.',
   },
