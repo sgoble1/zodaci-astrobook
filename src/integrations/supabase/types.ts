@@ -2028,6 +2028,7 @@ export type Database = {
           id: string
           lat: number | null
           lon: number | null
+          node_mode: string
           onboarded_at: string | null
           place_label: string
           reading_tone: string
@@ -2046,6 +2047,7 @@ export type Database = {
           id: string
           lat?: number | null
           lon?: number | null
+          node_mode?: string
           onboarded_at?: string | null
           place_label?: string
           reading_tone?: string
@@ -2064,6 +2066,7 @@ export type Database = {
           id?: string
           lat?: number | null
           lon?: number | null
+          node_mode?: string
           onboarded_at?: string | null
           place_label?: string
           reading_tone?: string

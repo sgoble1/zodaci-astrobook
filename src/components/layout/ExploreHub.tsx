@@ -6,11 +6,12 @@ import { PLAN_LABEL } from '@/components/common/PlanLock';
 import { SYSTEM_READINGS } from '@/lib/topicReadings';
 import { allResultsIndex, searchResultsIndex } from '@/content/memberNav';
 import { useNavState } from './MemberNav';
+import { ChartBadge } from '@/components/common/ChartBadge';
 
 type Card = { to: string; title: string; body: string };
 
 function HubCard({ card, size = 'md' }: { card: Card; size?: 'lg' | 'md' | 'sm' }) {
-  const { lock } = useNavState();
+  const { lock, needsChart } = useNavState();
   const need = lock(card.to);
   return (
     <Link to={card.to} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card/60 backdrop-blur-md transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -19,6 +20,7 @@ function HubCard({ card, size = 'md' }: { card: Card; size?: 'lg' | 'md' | 'sm' 
         <span className="flex flex-wrap items-center gap-2">
           <span className={`font-display leading-tight ${size === 'lg' ? 'text-2xl' : 'text-lg'}`}>{card.title}</span>
           {need && <span className="inline-flex items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground"><Lock className="h-2.5 w-2.5" aria-hidden="true" />{PLAN_LABEL[need]}</span>}
+          <ChartBadge show={needsChart(card.to)} />
         </span>
         <span className="text-sm text-muted-foreground">{card.body}</span>
         <span className="mt-auto inline-flex items-center gap-1 pt-1 text-xs text-primary">Open<ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" aria-hidden="true" /></span>
@@ -48,7 +50,7 @@ const SYSTEM_BLURB: Record<string, string> = {
 
 /** Searchable list of everything this account can open, from the same registry and audience rule as the menus. */
 function AllResults() {
-  const { shane, shared, lock } = useNavState();
+  const { shane, shared, lock, needsChart } = useNavState();
   // The search word lives in the address so Back and reload restore the same list.
   const [params, setParams] = useSearchParams();
   const query = params.get('q') ?? '';
@@ -70,7 +72,7 @@ function AllResults() {
             {shown.map(i => { const need = lock(i.to); return (
               <li key={i.to} className="border-b border-border">
                 <Link to={i.to} className="flex min-h-11 flex-col justify-center py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  <span className="flex flex-wrap items-center gap-2 font-medium">{i.label}{need && <span className="inline-flex items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground"><Lock className="h-2.5 w-2.5" aria-hidden="true" />{PLAN_LABEL[need]}</span>}</span>
+                  <span className="flex flex-wrap items-center gap-2 font-medium">{i.label}{need && <span className="inline-flex items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground"><Lock className="h-2.5 w-2.5" aria-hidden="true" />{PLAN_LABEL[need]}</span>}<ChartBadge show={needsChart(i.to)} /></span>
                   <span className="text-sm text-muted-foreground">{i.description} · {i.group}</span>
                 </Link>
               </li>

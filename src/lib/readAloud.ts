@@ -51,7 +51,8 @@ export function speechSections(md: string, title: string): { title: string; text
   for (const line of md.split('\n')) {
     if (/^\s{0,3}(`{3,}|~{3,})/.test(line)) fence = !fence;
     const h = !fence && line.match(/^ {0,3}##\s+(.+?)\s*#*$/);
-    if (h) parts.push({ title: h[1].replace(/[*_`]/g, '').trim(), lines: [line] }); else parts[parts.length - 1].lines.push(line);
+    // The heading is the part's title (spoken once by the player), so it is not repeated in the text.
+    if (h) parts.push({ title: h[1].replace(/[*_`]/g, '').trim(), lines: [] }); else parts[parts.length - 1].lines.push(line);
   }
   return parts.map(p => ({ title: p.title, text: spokenText(p.lines.join('\n')) })).filter(p => p.text);
 }

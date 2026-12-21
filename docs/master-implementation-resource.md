@@ -87,7 +87,7 @@ Each slice is finished, tested and checked in the browser before the next one st
 | 6 AI spending | Partial | Daily limits and reconciliation done; cost per call needs live provider answers |
 | 7 Growth numbers | Done | Admin Growth: 12 months of recurring revenue and retention at 1/3/6/12 months; investor page unchanged |
 | 8 Launch checklist | Done | Download added; no automated content check |
-| 9, 10, 12, 14, 17 | Done | Node choice is per page, not saved per member |
+| 9, 10, 12, 14, 17 | Done | Node choice saved per member (display only, mean by default) since 21 Dec |
 | 11 Reading refresh | Partial | Older-chart marker done; tone and text-library changes not tracked |
 | 13 Cheaper generation | Partial | Placement blocks and limits done; routing and text review wait on the owner |
 | 15, 18, 19, 20 | Waiting | Founder text, paid generation, real names |

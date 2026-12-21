@@ -6,6 +6,7 @@ import { BoxArt } from '@/components/common/BoxArt';
 import { PLAN_LABEL } from '@/components/common/PlanLock';
 import { MEMBER_DOMAINS, breadcrumbsFor, domainById, domainFor, nextStepsFor, type MemberNavItem } from '@/content/memberNav';
 import { useNavState } from './MemberNav';
+import { ChartBadge } from '@/components/common/ChartBadge';
 import { recommendFor } from '@/lib/recommend';
 import { StartLink } from '@/components/common/StartLink';
 import { useCurrentPageTitle } from '@/hooks/useCurrentPageTitle';
@@ -40,7 +41,7 @@ function DomainTabs({ path }: { path: string }) {
             {tabs.map(to => {
               const need = s.lock(to);
               return <li key={to}><NavLink to={to} end className={({ isActive }) => `inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isActive ? 'border-primary bg-primary/15 text-foreground' : 'border-border text-muted-foreground hover:bg-muted/60 hover:text-foreground'}`}>
-                {tabLabel(to)}{need && <Lock className="h-3 w-3" aria-label={`${PLAN_LABEL[need]} plan`} />}
+                {tabLabel(to)}{need && <Lock className="h-3 w-3" aria-label={`${PLAN_LABEL[need]} plan`} />}<ChartBadge compact show={s.needsChart(to)} />
               </NavLink></li>;
             })}
           </ul>
@@ -114,6 +115,7 @@ export function NextStepPanel() {
                 <span className="flex flex-wrap items-center gap-2">
                   {step.badge && <span className="rounded-full bg-gold/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-widest text-gold">{step.badge}</span>}
                   {need && <span className="inline-flex items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground"><Lock className="h-2.5 w-2.5" aria-hidden="true" />{PLAN_LABEL[need]}</span>}
+                  <ChartBadge show={s.needsChart(step.to)} />
                 </span>
                 <span className="font-display text-lg leading-tight">{step.label}</span>
                 <span className="text-sm text-muted-foreground">{step.description}</span>

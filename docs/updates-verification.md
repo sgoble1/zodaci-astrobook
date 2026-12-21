@@ -64,3 +64,11 @@ owner decisions (retrograde calendar tone set, pen-name handle with placement ba
 page growth figures, lesson address move, keeping earlier reading versions), paid or live-provider work (cost per AI
 call, reading refresh on tone/library change, content and artwork, Shane sm-29), outside material (founder documents,
 bylines, video lessons, Famous Charts data), and one approved test purchase (gift order walk-through).
+
+## Fourth pass (21 Dec, late): the two partly done items closed
+"Needs your chart" badges are on every menu surface, marked from what each page actually shows without birth details,
+and the mean/true node choice is saved per member (display only, mean by default; migration 0107). The three checks
+left unverified in the third pass (Archive over 300 readings, Growth with subscriptions, read-aloud on a long reading)
+were run with made-up records and one defect was fixed (section headings were read twice). One testing mistake caused
+five real AI calls (about 0.71 credits) for a throwaway test member; it is recorded with the fix in
+`docs/audit/part30-later-slices-2026-12-21.md` under "Follow-up, same day".

@@ -750,6 +750,13 @@
       "when": 1797893832557,
       "tag": "0106_admin_growth_monthly_and_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1797895235778,
+      "tag": "0107_profile_node_mode",
+      "breakpoints": true
     }
   ]
 }

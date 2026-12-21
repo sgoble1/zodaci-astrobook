@@ -21,7 +21,9 @@ describe('read-aloud text preparation', () => {
   it('gives one part per heading, with text before the first heading as an opening part', () => {
     const parts = speechSections('Opening words.\n\n## First\nOne.\n\n### Detail\nMore.\n\n## Second\nTwo.', 'My chapter');
     expect(parts.map(p => p.title)).toEqual(['My chapter', 'First', 'Second']);
-    expect(parts[1].text).toBe('First. One. Detail. More.');
+    // The heading is the part's title, read once by the player, so the text must not start with it again.
+    expect(parts[1].text).toBe('One. Detail. More.');
+    for (const p of parts.slice(1)) expect(p.text.startsWith(p.title)).toBe(false);
     expect(speechSections('', 'Empty')).toEqual([]);
   });
   it('uses only a voice that runs on this device, preferring the page language', () => {

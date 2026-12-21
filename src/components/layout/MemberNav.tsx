@@ -13,7 +13,7 @@ import { computeChart } from '@/lib/astro';
 import { readingVisitKey, type ReadingVisit } from '@/lib/readingExperience';
 import type { Plan } from '@/content/navigation';
 import {
-  ADMIN_MENU, ADMIN_PATHS, accountSections, MEMBER_DOMAINS, MOBILE_TABS, domainById, domainFor, domainForMenuGroup, itemLock, memberDestinations, visibleColumns, withSharedEditions,
+  ADMIN_MENU, ADMIN_PATHS, accountSections, chartBadgeFor, MEMBER_DOMAINS, MOBILE_TABS, domainById, domainFor, domainForMenuGroup, itemLock, memberDestinations, visibleColumns, withSharedEditions,
   type DomainId, type MemberDomain, type MemberNavColumn, type MemberNavItem,
 } from '@/content/memberNav';
 import { ZodaciLogo } from '@/components/brand/ZodaciLogo';
@@ -21,6 +21,7 @@ import { AccountButton, AccountSummary, useAccountMenu } from '@/components/comm
 import { BookmarkButton } from '@/components/common/BookmarkButton';
 import { ChatAboutButton } from '@/components/common/ChatAboutButton';
 import { PLAN_LABEL } from '@/components/common/PlanLock';
+import { ChartBadge } from '@/components/common/ChartBadge';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 
@@ -32,6 +33,8 @@ type NavState = {
   sheet: DomainId | 'account' | null; setSheet: (id: DomainId | 'account' | null) => void;
   newPageId: string | null;
   lock: (to: string) => Plan | null;
+  /** True when this menu address should carry the "Needs your chart" badge for this account. */
+  needsChart: (to: string) => boolean;
 };
 const NavStateContext = createContext<NavState | null>(null);
 export function useNavState() {
@@ -75,7 +78,9 @@ export function MemberNavProvider({ children }: { children: ReactNode }) {
     if (id && pathname === `/p/${id}`) { sessionStorage.removeItem(NEW_PAGE_HIGHLIGHT_KEY); setNewPageId(null); }
   }, [custom, pathname]);
   const lock = useCallback((to: string) => planLoading ? null : itemLock(plan, to), [plan, planLoading]);
-  const value: NavState = { plan, planLoading, admin, shane, shared, signedIn: !!session, birth, moonSign, rels: rels as Rel[], custom, lastVisit, sharedEditions, openMenu, setOpenMenu, sheet, setSheet, newPageId, lock };
+  const signedIn = !!session;
+  const needsChart = useCallback((to: string) => chartBadgeFor(to, { signedIn, birth }), [signedIn, birth]);
+  const value: NavState = { plan, planLoading, admin, shane, shared, signedIn: !!session, birth, moonSign, rels: rels as Rel[], custom, lastVisit, sharedEditions, openMenu, setOpenMenu, sheet, setSheet, newPageId, lock, needsChart };
   useMenuTitleFallback(useMemo(() => [...memberDestinations({ shane, shared }), ...custom.map(c => ({ to: `/p/${c.id}`, label: c.title }))], [shane, shared, custom]));
   return <NavStateContext.Provider value={value}>{children}</NavStateContext.Provider>;
 }
@@ -121,7 +126,7 @@ function useDomainColumns(domain: MemberDomain): MemberNavColumn[] {
 }
 
 function MenuItemLink({ item, onNavigate, dense }: { item: MemberNavItem; onNavigate?: () => void; dense?: boolean }) {
-  const { lock, newPageId } = useNavState();
+  const { lock, newPageId, needsChart } = useNavState();
   const Icon = item.icon;
   const glowing = !!newPageId && item.to === `/p/${newPageId}`;
   return (
@@ -130,7 +135,7 @@ function MenuItemLink({ item, onNavigate, dense }: { item: MemberNavItem; onNavi
       {({ isActive }) => <>
         <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-md border border-border bg-card/70 text-gold"><Icon className="h-4 w-4" aria-hidden="true" /></span>
         <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-foreground">{item.label}<ItemBadge badge={item.badge} /><LockBadge need={lock(item.to)} />{isActive && <span className="sr-only">(current page)</span>}</span>
+          <span className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-foreground">{item.label}<ItemBadge badge={item.badge} /><LockBadge need={lock(item.to)} /><ChartBadge show={needsChart(item.to)} />{isActive && <span className="sr-only">(current page)</span>}</span>
           <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{item.description}</span>
         </span>
       </>}

@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import { memberDestinations } from '@/content/memberNav';
+import { chartBadgeFor, memberDestinations } from '@/content/memberNav';
+import { ChartBadge } from '@/components/common/ChartBadge';
+import { useSession } from '@/hooks/useLibrary';
 import { useCustomPages } from '@/hooks/useCustomPages';
 import { useShaneAccount } from '@/hooks/useShaneAccount';
 import { useSharedSpaceMember } from '@/hooks/useSharedSpaceMember';
@@ -21,6 +23,7 @@ export function MemberSearch() {
   const shared = useSharedSpaceMember() === true;
   const editions = useSharedEditions();
   const birth = useMyBirth();
+  const signedIn = !!useSession();
   const placements = useMemo(() => {
     if (!open || !birth) return [];
     try {
@@ -50,7 +53,7 @@ export function MemberSearch() {
           <CommandGroup key={group} heading={group}>
             {items.map(item => (
               <CommandItem key={item.to} value={`${item.label} ${item.description} ${item.group}`} onSelect={() => { setOpen(false); navigate(item.to); }}>
-                <div className="flex w-full flex-col gap-0.5"><span>{item.label}</span><span className="text-[11px] text-muted-foreground">{item.group} · {item.description}</span></div>
+                <div className="flex w-full flex-col gap-0.5"><span className="flex flex-wrap items-center gap-2">{item.label}<ChartBadge show={chartBadgeFor(item.to, { signedIn, birth })} /></span><span className="text-[11px] text-muted-foreground">{item.group} · {item.description}</span></div>
               </CommandItem>
             ))}
           </CommandGroup>

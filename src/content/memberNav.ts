@@ -263,6 +263,33 @@ export function itemLock(plan: Plan, to: string): Plan | null {
 }
 
 const pathOnly = (to: string) => to.split('#')[0].split('?')[0];
+
+/**
+ * Menu pages that show only a request for birth details until a chart is saved (checked page by page as a member
+ * with none). Pages that still show something useful without one are deliberately absent: the sample book and demo,
+ * the public forecast, Moon Calendar, Retrograde Guide, shop, lessons, Dream Ledger, dashboard and library.
+ */
+export const CHART_REQUIRED = [
+  '/my-chart', '/planets', '/houses', '/aspects', '/star-map', '/results', '/findings', '/chart-elements', '/chart-dynamics', '/chart-calculator',
+  '/my-readings', '/investigations', '/museum', '/siblings', '/our-charts',
+  '/workbook', '/workbook/check-in', '/workbook/reframe', '/workbook/journal',
+  '/transits', '/profection', '/solar-return', '/progressions', '/timeline',
+  '/other-systems', '/chinese', '/bazi', '/numerology', '/purpose',
+];
+/** Every page under these is written or calculated from the member's chart (topic readings, other-system readings). */
+export const CHART_REQUIRED_UNDER = ['/my-readings/topic', '/other-systems'];
+/** True when the page at this menu address cannot show anything of the member's until birth details are saved. */
+export function needsChart(to: string): boolean {
+  const p = pathOnly(to);
+  return CHART_REQUIRED.includes(p) || CHART_REQUIRED_UNDER.some(base => p.startsWith(`${base}/`));
+}
+/**
+ * Whether to draw the "Needs your chart" badge. Only for a signed-in member whose birth details are known to be
+ * missing: never while they are still loading, never signed out, so public and sample pages look the same as before.
+ */
+export function chartBadgeFor(to: string, who: { signedIn: boolean; birth: unknown }): boolean {
+  return who.signedIn && who.birth === null && needsChart(to);
+}
 const under = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
 
 /** Which domain a path belongs to; 'account' for account utilities, null for pages outside the member menu. */

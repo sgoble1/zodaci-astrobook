@@ -59,3 +59,5 @@
 - lessonProgress derives finished Academy lessons from the member's own reading_progress rows under /academy/<slug>; nothing is saved signed out.
 - growthMonthly prices subscriber counts from plans.ts only; a price without a listed amount is counted as a subscriber with no dollars, and retention is null (not 0) when no account is old enough.
 - Admin downloads (launchReportCsv, activityCountsCsv) carry states and totals only: no member names, emails, single-action times or typed text.
+- nodePreference/useNodeMode hold a member's mean/true node choice (profiles.node_mode, mean by default, device copy keyed by account). It changes chart display only: saveMyBirth, saved charts, readings, books and chart ids always use the mean node.
+- "Needs your chart" badges come from needsChart/chartBadgeFor in content/memberNav.ts: mark a page only when it shows nothing without saved birth details, and never for signed-out or still-loading states; chartRequired.test.ts checks each marked page against its own code.

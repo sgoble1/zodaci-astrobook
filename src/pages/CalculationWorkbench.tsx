@@ -18,13 +18,14 @@ import { ChartWheel } from '@/components/chart/ChartWheel';
 import { ProgressedChart } from '@/components/chart/ProgressedChart';
 import { solarReturn } from '@/lib/solarReturn';
 import { jonesShape } from '@/lib/jonesShapes';
-import type { NodeMode } from '@/lib/lunarNodes';
+import { useNodeMode } from '@/hooks/useNodeMode';
+import { nodePreferenceNote } from '@/lib/nodePreference';
 
 export type WorkbenchMode = 'profection' | 'eastern' | 'solar' | 'dynamics' | 'progressed';
 const TITLES: Record<WorkbenchMode, string> = { profection: 'Annual Profections', eastern: 'Four Pillars & Lo Shu', solar: 'Solar Return', dynamics: 'Chart Shapes & Motion', progressed: 'Secondary Progressions' };
 export default function CalculationWorkbench({ mode }: { mode: WorkbenchMode }) {
   const { birth, error, retry } = useMyBirthState();
-  const [nodeMode, setNodeMode] = useState<NodeMode>('mean');
+  const { mode: nodeMode, setMode: setNodeMode, kept: nodeKept, failed } = useNodeMode();
   const build = useCallback(() => birth ? computeChart({ ...toChartInput(birth), nodeMode }) : null, [birth, nodeMode]);
   const prepared = usePreparedPreview(birth === undefined ? null : build);
   usePageMeta(`${TITLES[mode]} · Zodaci`, 'Calculated from your saved chart, with transparent methods and no AI credit use.');
@@ -34,7 +35,7 @@ export default function CalculationWorkbench({ mode }: { mode: WorkbenchMode }) 
       {mode === 'eastern' && <><BaZiGrid chart={prepared.value} /><LoShuMatrix date={prepared.value.input.date} /></>}
       {mode === 'solar' && <ReturnCalculator key={prepared.value.utc.toISOString()} natal={prepared.value} />}
       {mode === 'progressed' && <ProgressedChart key={prepared.value.utc.toISOString()} natal={prepared.value} />}
-      {mode === 'dynamics' && <><div role="radiogroup" aria-label="Lunar node calculation" className="flex flex-wrap gap-3">{(['mean', 'true'] as const).map(value => <Button key={value} role="radio" aria-checked={nodeMode === value} variant={nodeMode === value ? 'default' : 'outline'} onClick={() => setNodeMode(value)}>{value === 'mean' ? 'Mean Node' : 'True Node'}</Button>)}</div><ShapeView chart={prepared.value} /><ChartWheel r={prepared.value} /><PlanetarySpeedsTable /></>}
+      {mode === 'dynamics' && <><div role="radiogroup" aria-label="Lunar node calculation" className="flex flex-wrap gap-3">{(['mean', 'true'] as const).map(value => <Button key={value} role="radio" aria-checked={nodeMode === value} variant={nodeMode === value ? 'default' : 'outline'} onClick={() => setNodeMode(value)}>{value === 'mean' ? 'Mean Node' : 'True Node'}</Button>)}</div><p role={failed ? 'alert' : undefined} className="text-xs text-muted-foreground">{nodePreferenceNote(nodeKept, failed)}</p><ShapeView chart={prepared.value} /><ChartWheel r={prepared.value} /><PlanetarySpeedsTable /></>}
     </>}
     <nav className="flex flex-wrap gap-3 border-t border-border pt-6 text-sm"><Link className="underline underline-offset-4" to="/my-chart">My chart</Link><Link className="underline underline-offset-4" to="/solar-return">Solar Return</Link><Link className="underline underline-offset-4" to="/progressions">Progressions</Link><Link className="underline underline-offset-4" to="/profection">Profections</Link><Link className="underline underline-offset-4" to="/bazi">Four Pillars & Lo Shu</Link><Link className="underline underline-offset-4" to="/chart-dynamics">Shapes & motion</Link></nav>
   </article>;
