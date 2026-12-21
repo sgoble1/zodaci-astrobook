@@ -1,12 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, BookOpen, Headphones, Lock, RotateCcw } from 'lucide-react';
+import { ArrowRight, Headphones, Lock, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import { ClassicFrame } from '@/components/layout/ClassicFrame';
 import { ZodaciLogo } from '@/components/brand/ZodaciLogo';
-import { ChartWheel } from '@/components/chart/ChartWheel';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useReadingTone } from '@/hooks/useReadingTone';
 import { TONES } from '@/lib/perception';
@@ -18,6 +17,7 @@ import { PreviewFeedback } from '@/components/books/PreviewFeedback';
 import { SAMPLE_EDITION } from '@/content/sampleEdition';
 import { DEMO_TABS, demoAllows, demoChapter, type DemoTab } from '@/content/demoSession';
 import { SpecificityExamples } from '@/components/books/SpecificityExamples';
+import { SampleResult, SAMPLE_VIEWS, type SampleView } from '@/components/sample/SampleResult';
 import episode from '@/assets/rosalind-emotional-world.mp3.asset.json';
 import { resolveBookArtwork } from '@/content/bookArtwork';
 import { bookPlateSpec, renderBookPlate } from '@/lib/bookPlate';
@@ -42,7 +42,11 @@ export default function Demo() {
   const [tier, setTier] = useState<Tier>('free');
   const [tone, setTone] = useReadingTone({ demo: true });
   const [comparison, setComparison] = useState(false);
-  const [chapter, setChapter] = useState(0);
+  // The open chapter and chart view live in the address, so Back and reload return to the same reading state.
+  const chapter = Math.min(Math.max(Number.parseInt(params.get('chapter') ?? '0', 10) || 0, 0), SAMPLE_EDITION.pages.length - 1);
+  const view: SampleView = SAMPLE_VIEWS.find(v => v.id === params.get('view'))?.id ?? 'focused';
+  const patch = (changes: Record<string, string | null>, push = false) => setParams(prev => { const next = new URLSearchParams(prev); for (const [k, v] of Object.entries(changes)) { if (v === null) next.delete(k); else next.set(k, v); } return next; }, { replace: !push });
+  const setChapter = (i: number) => patch({ chapter: i ? String(i) : null });
   const [audioError, setAudioError] = useState(false);
   const [audioAttempt, setAudioAttempt] = useState(0);
   const chart = useMemo(sampleReaderChart, []);
@@ -54,7 +58,7 @@ export default function Demo() {
   const book = usePreparedPreview(tab === 'edition' && tier !== 'free' ? buildBook : null);
   const paragraphs = demoChapter(page, effectiveTone);
   const pro = () => setTier('full');
-  const select = (id: string) => { const next = new URLSearchParams(params); next.set('tab', id); setParams(next, { replace: true }); };
+  const select = (id: string) => patch({ tab: id });
   useEffect(() => { document.getElementById('demo-heading')?.focus({ preventScroll: true }); }, [tab]);
   const big3 = chart.bodies.filter(b => ['sun', 'moon'].includes(b.key)).map(b => ({ label: b.name, value: fmtLon(b.lon).text }));
   if (chart.asc !== null) big3.push({ label: 'Rising', value: fmtLon(chart.asc).text });
@@ -71,7 +75,7 @@ export default function Demo() {
       <div className="mx-auto max-w-5xl space-y-7 px-4 py-6 sm:px-8 sm:py-10 lg:py-12">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div><p className="font-label text-sm text-primary">Your chart · Classic view</p><h1 id="demo-heading" tabIndex={-1} className="text-3xl outline-none sm:text-4xl">Rosalind’s observatory</h1><p className="mt-2 text-sm text-muted-foreground">{SAMPLE_READER.printed.born} · Placidus houses</p></div>
-          <Button variant="ghost" size="sm" onClick={() => { setTier('free'); setTone('oracle'); setChapter(0); setComparison(false); select('wheel'); }}><RotateCcw className="h-4 w-4" />Reset demo</Button>
+          <Button variant="ghost" size="sm" onClick={() => { setTier('free'); setTone('oracle'); setComparison(false); patch({ tab: 'wheel', chapter: null, view: null }); }}><RotateCcw className="h-4 w-4" />Reset demo</Button>
         </div>
         <Tabs value={tab} onValueChange={select} className="space-y-6">
           <TabsList aria-label="Classic member sections" className="flex h-auto w-full flex-wrap justify-start gap-1 bg-muted p-1">
@@ -83,16 +87,16 @@ export default function Demo() {
           </div>
           {comparison && <SpecificityExamples />}
           <TabsContent value="wheel" className="space-y-7">
-            <ul className="grid gap-3 sm:grid-cols-3">{big3.map(b => <li key={b.label} className="border border-border bg-card p-4"><p className="font-label text-sm text-primary">{b.label}</p><p className="text-xl">{b.value}</p></li>)}</ul>
-            <ChartWheel r={chart} presentation="paper" />
-            <section className="space-y-3 border-t border-border pt-6"><h2 className="text-2xl">The Garden Gate</h2><p className="leading-relaxed">{demoChapter(SAMPLE_EDITION.pages[0], effectiveTone)[tier === 'free' ? 0 : 1]}</p><Button variant="outline" onClick={() => select('edition')}><BookOpen className="h-4 w-4" />Continue reading</Button></section>
+            <SampleResult chart={chart} page={SAMPLE_EDITION.pages[0]} paragraphs={demoChapter(SAMPLE_EDITION.pages[0], effectiveTone).slice(0, 2)} view={view} onView={v => patch({ view: v === 'focused' ? null : v })} onContinue={() => { patch({ tab: 'edition', chapter: null }, true); requestAnimationFrame(() => document.getElementById('demo-chapter')?.scrollIntoView({ block: 'start' })); }} />
+            <section aria-labelledby="demo-big3" className="space-y-3"><h2 id="demo-big3" className="text-2xl">Rosalind’s three anchors</h2><ul className="grid gap-3 sm:grid-cols-3">{big3.map(b => <li key={b.label} className="border border-border bg-card p-4"><p className="font-label text-sm text-primary">{b.label}</p><p className="text-xl">{b.value}</p></li>)}</ul>
+              <p className="text-sm text-muted-foreground">Calculated for her fictional birth minute. Every tab above uses this same chart.</p></section>
           </TabsContent>
           <TabsContent value="placements"><Suspense fallback={<p role="status">Opening placements…</p>}><PlacementsTab chart={chart} timeKnown plan={tier} loading={false} /></Suspense></TabsContent>
           <TabsContent value="transits">{gated('transits', 'Daily transits and deeper timing', <Suspense fallback={<p role="status">Calculating transits…</p>}><DemoTiming chart={chart} tone={effectiveTone} /></Suspense>)}</TabsContent>
           <TabsContent value="edition" className="space-y-8">
             <header><h2 className="text-2xl">The Masterbook · {SAMPLE_EDITION.owner}</h2><p className="mt-2 text-sm text-muted-foreground">Shane’s narrative approach, demonstrated with Rosalind’s public sample—not Shane’s private edition.</p></header>
             <div role="group" aria-label="Sample chapters" className="flex flex-wrap gap-2">{SAMPLE_EDITION.pages.map((p, i) => <Button key={p.n} variant={chapter === i ? 'default' : 'outline'} aria-pressed={chapter === i} onClick={() => setChapter(i)}>{p.title}{tier === 'free' && i > 0 && <Lock className="h-3 w-3" />}</Button>)}</div>
-            {tier === 'free' && chapter > 0 ? <Locked title={page.title} onPreview={pro} /> : <article className="grid items-start gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
+            {tier === 'free' && chapter > 0 ? <Locked title={page.title} onPreview={pro} /> : <article id="demo-chapter" className="grid scroll-mt-24 items-start gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
               <img src={chapterArt} alt={`Calculated ${art.sign} Sun and ${art.element} planetary engraving for this chapter; symbolic illustration`} width={900} height={1100} loading="lazy" className="mx-auto w-full max-w-64 object-contain" />
               <div className="min-w-0 space-y-4"><p className="font-label text-sm text-primary">{page.volume}</p><h3 className="text-2xl">{page.title}</h3><p className="text-sm text-accent">{page.placement}</p>
                 <dl className="space-y-2 border-y border-border py-4 text-sm">{page.facts.map(f => <div key={f.label}><dt className="font-medium">{f.label}</dt><dd className="text-muted-foreground">{f.value}</dd></div>)}</dl>

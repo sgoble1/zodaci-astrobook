@@ -91,7 +91,7 @@ export default function BrandLanding() {
   const slides = [
     {
       id: 'map', label: 'Map the stars',
-      content: <VoyagerOpening title={<>Zodaci.<br />Your whole sky.</>} script="Map the stars. Understand yourself." text="See how your whole birth chart fits together, through thoughtful readings, illustrated books and tools you can explore." primary={{ to: '/start', label: 'Generate your birth chart' }} secondary={{ to: '/demo', label: 'See a sample edition' }} />,
+      content: <VoyagerOpening title={<>Zodaci.<br />Your whole sky.</>} script="Map the stars. Understand yourself." text="See how your whole birth chart fits together, through thoughtful readings, illustrated books and tools you can explore." primary={{ to: '/demo', label: 'Explore sample results' }} secondary={{ to: '/start', label: 'Generate your birth chart' }} />,
     },
     {
       id: 'look-up', label: 'Look up',

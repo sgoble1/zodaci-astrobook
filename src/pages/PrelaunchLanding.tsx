@@ -147,7 +147,8 @@ export default function PrelaunchLanding({ onUnlock, openAccess = false }: { onU
             <p className="voyager-subtitle">Map the stars. Understand yourself.</p>
             <p className="voyager-intro">You are more than a Sun sign. See how your whole birth chart fits together, through thoughtful readings, illustrated books and tools you can actually explore.</p>
             <div className="voyager-actions">
-              <Button asChild variant="primary" className="voyager-cta"><a href="#join">Keep me posted <ArrowRight aria-hidden /></a></Button>
+              <Button asChild variant="primary" className="voyager-cta"><a href="/demo">Explore sample results <ArrowRight aria-hidden /></a></Button>
+              <Button asChild variant="outline" className="voyager-cta"><a href="#join">Keep me posted</a></Button>
               <Button variant="outline" className="voyager-cta" onClick={() => setPortalOpen(v => !v)} aria-expanded={portalOpen} aria-controls="voyager-portal">{portalOpen ? 'Close the field notes' : 'Look a little closer'} <Orbit aria-hidden /></Button>
             </div>
             <p className="voyager-footnote">Built around calculated placements. Written in ordinary language.</p>

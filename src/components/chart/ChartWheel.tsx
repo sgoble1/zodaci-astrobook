@@ -33,8 +33,18 @@ const ASPECT_TONE: Record<string, string> = { Conjunction: 'hsl(var(--chart-ink)
  * Computed natal wheel: zodiac ring, houses, planets, aspect lines and an outer Ba Zi ring.
  * Every element is clickable and opens a detail panel with its confidence badge and source citation.
  */
-export function ChartWheel({ r, sourcesFor, device = 'projector', presentation }: { r: ChartResult; sourcesFor?: (key: string) => { label: string; href: string }[]; device?: ChartDevice; presentation?: ChartLook }) {
+export function ChartWheel({ r, sourcesFor, device = 'projector', presentation, highlight, focus = false }: {
+  r: ChartResult; sourcesFor?: (key: string) => { label: string; href: string }[]; device?: ChartDevice; presentation?: ChartLook;
+  /** Point keys (planet keys, 'asc', 'mc') to ring on the wheel. Marks only; positions are never moved. */
+  highlight?: string[];
+  /** With a highlight, fade every other planet and every aspect that does not join two highlighted points. */
+  focus?: boolean;
+}) {
   const [sel, setSel] = useState<Sel>(null);
+  const lit = useMemo(() => new Set(highlight ?? []), [highlight]);
+  const dimming = focus && lit.size > 0;
+  const litNames = useMemo(() => new Set([...r.bodies.filter(b => lit.has(b.key)).map(b => b.name), ...(lit.has('asc') ? ['Ascendant'] : []), ...(lit.has('mc') ? ['Midheaven'] : [])]), [r, lit]);
+  const mark = (key: string) => ({ 'data-point': key, ...(lit.has(key) ? { 'data-highlight': 'true' } : dimming ? { 'data-dim': 'true', opacity: 0.28 } : {}) });
   const asc = r.asc ?? 0;
   const S = 440, C = S / 2;
   // Place the Ascendant on the left (9 o'clock), zodiac running counter-clockwise.
@@ -107,13 +117,13 @@ export function ChartWheel({ r, sourcesFor, device = 'projector', presentation }
           {r.cusps?.map((c, i) => { const [x1, y1] = xy(c, 95), [x2, y2] = xy(c, 155), [tx, ty] = xy(c + 4, 102); const angle = i % 3 === 0;
             return <g key={i}><line x1={x1} y1={y1} x2={x2} y2={y2} stroke={angle ? 'hsl(var(--chart-ink))' : 'hsl(var(--chart-line) / .55)'} strokeWidth={angle ? 1.6 : 0.6} strokeDasharray={angle ? undefined : '2 3'} /><text x={tx} y={ty + 3} fontSize="8" textAnchor="middle" fill="hsl(var(--chart-line) / .8)">{i + 1}</text></g>; })}
           {r.aspects.map((a, i) => { const A = r.bodies.find(b => b.name === a.a), B = r.bodies.find(b => b.name === a.b); if (!A || !B) return null; const [x1, y1] = xy(A.lon, 92), [x2, y2] = xy(B.lon, 92); const on = is({ kind: 'aspect', id: String(i) });
-            return <g key={i} {...press({ kind: 'aspect', id: String(i) })} aria-label={`${a.a} ${a.type} ${a.b}`}><line x1={x1} y1={y1} x2={x2} y2={y2} stroke="transparent" strokeWidth={10} /><line x1={x1} y1={y1} x2={x2} y2={y2} stroke={ASPECT_TONE[a.type] ?? 'hsl(var(--muted-foreground))'} strokeOpacity={on ? 1 : 0.5} strokeWidth={on ? 3 : 1.2} /><title>{a.a} {a.type} {a.b}</title></g>; })}
+            return <g key={i} {...press({ kind: 'aspect', id: String(i) })} {...(dimming && !(litNames.has(a.a) && litNames.has(a.b)) ? { 'data-dim': 'true', opacity: 0.18 } : {})} aria-label={`${a.a} ${a.type} ${a.b}`}><line x1={x1} y1={y1} x2={x2} y2={y2} stroke="transparent" strokeWidth={10} /><line x1={x1} y1={y1} x2={x2} y2={y2} stroke={ASPECT_TONE[a.type] ?? 'hsl(var(--muted-foreground))'} strokeOpacity={on ? 1 : 0.5} strokeWidth={on ? 3 : 1.2} /><title>{a.a} {a.type} {a.b}</title></g>; })}
           {placed.map(({ b, shown }) => { const [x, y] = xy(shown, 130), [dx, dy] = xy(b.lon, 155); const on = is({ kind: 'body', id: b.key }); const sure = b.confidence === 'confirmed' || b.confidence === 'derived';
-            return <g key={b.key} {...press({ kind: 'body', id: b.key })} aria-label={`${b.name} in ${b.sign} ${b.deg} degrees`}><line x1={dx} y1={dy} x2={x} y2={y} stroke="hsl(var(--chart-ink) / .45)" strokeWidth={0.6} /><circle cx={x} cy={y} r={17} fill="transparent" /><circle className="hit" cx={x} cy={y} r={12} fill={on ? 'hsl(var(--chart-select))' : `url(#orb-${uid})`} stroke={sure ? 'hsl(var(--chart-ink) / .8)' : 'hsl(var(--destructive))'} strokeWidth={on ? 1.8 : 1} /><text x={x} y={y + 5} textAnchor="middle" fontSize="14" fill="hsl(var(--chart-ink))">{b.glyph}</text><title>{b.name} {b.sign} {b.deg}°</title></g>; })}
+            return <g key={b.key} {...press({ kind: 'body', id: b.key })} {...mark(b.key)} aria-label={`${b.name} in ${b.sign} ${b.deg} degrees`}>{lit.has(b.key) && <circle className="focus-ring" cx={x} cy={y} r={16} fill="none" stroke="hsl(var(--chart-focus, var(--ring)))" strokeWidth={2.4} />}<line x1={dx} y1={dy} x2={x} y2={y} stroke="hsl(var(--chart-ink) / .45)" strokeWidth={0.6} /><circle cx={x} cy={y} r={17} fill="transparent" /><circle className="hit" cx={x} cy={y} r={12} fill={on ? 'hsl(var(--chart-select))' : `url(#orb-${uid})`} stroke={sure ? 'hsl(var(--chart-ink) / .8)' : 'hsl(var(--destructive))'} strokeWidth={on ? 1.8 : 1} /><text x={x} y={y + 5} textAnchor="middle" fontSize="14" fill="hsl(var(--chart-ink))">{b.glyph}</text><title>{b.name} {b.sign} {b.deg}°</title></g>; })}
           {stars.map((s, i) => { const l = parseLon(s.star.degree)!; const [x, y] = xy(l, 190);
             return <g key={i} {...press({ kind: 'star', id: String(i) })} aria-label={`Fixed star ${s.star.name}`}><circle cx={x} cy={y} r={9} fill="transparent" /><text x={x} y={y + 4} textAnchor="middle" fontSize="12" fill="hsl(var(--chart-signal))">★</text><title>{s.star.name}</title></g>; })}
           {r.asc != null && [['Ascendant', r.asc, 'AC'], ['Midheaven', r.mc!, 'MC']].map(([n, l, t]) => { const [x, y] = xy(l as number, 70);
-            return <g key={n as string} {...press({ kind: 'angle', id: n as string })} aria-label={n as string}><circle cx={x} cy={y - 1} r={12} fill="transparent" /><text x={x} y={y + 4} textAnchor="middle" fontSize="11" fontWeight={700} fill="hsl(var(--chart-ink))">{t as string}</text></g>; })}
+            const key = n === 'Ascendant' ? 'asc' : 'mc'; return <g key={n as string} {...press({ kind: 'angle', id: n as string })} {...mark(key)} aria-label={n as string}>{lit.has(key) && <circle className="focus-ring" cx={x} cy={y - 1} r={14} fill="none" stroke="hsl(var(--chart-focus, var(--ring)))" strokeWidth={2.4} />}<circle cx={x} cy={y - 1} r={12} fill="transparent" /><text x={x} y={y + 4} textAnchor="middle" fontSize="11" fontWeight={700} fill="hsl(var(--chart-ink))">{t as string}</text></g>; })}
         </g>
       </svg>
       </ChartProjection>

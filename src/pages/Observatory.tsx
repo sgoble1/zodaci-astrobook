@@ -12,6 +12,7 @@ import { chapterFrom } from '@/lib/currentChapter';
 import { observatoryLines, OBSERVATORY_STARTERS, parseSources, type ConsultSource } from '@/lib/observatoryConsult';
 import { sourceResponse } from '@/components/common/sourceResponse';
 import { PageHead } from '@/components/observatory/PageHead';
+import { readingVisitKey, type ReadingVisit } from '@/lib/readingExperience';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -34,6 +35,9 @@ export default function Observatory() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const abort = useRef<AbortController | null>(null);
+  // Where this account last stopped reading, kept on this device only and keyed by account.
+  const [visit, setVisit] = useState<ReadingVisit | null>(null);
+  useEffect(() => { if (!session) { setVisit(null); return; } try { setVisit(JSON.parse(localStorage.getItem(readingVisitKey(session.user.id)) ?? 'null')); } catch { setVisit(null); } }, [session?.user.id]);
   useEffect(() => () => abort.current?.abort(), []);
   // A different account must never see the previous account's answer.
   useEffect(() => { abort.current?.abort(); setAnswer(''); setAsked(''); setSources([]); setError(null); }, [session?.user.id]);
@@ -112,6 +116,11 @@ export default function Observatory() {
             )}
           </section>
           <aside className="space-y-4 text-sm" aria-label="What the Observatory reads">
+            {visit?.path.startsWith('/') && !visit.path.startsWith('//') && <div className="obs-panel space-y-2 p-4">
+              <p className="font-label text-xs tracking-[0.16em] text-primary">Pick up where you left off</p>
+              <p className="font-semibold">{visit.title}</p>
+              <Link to={`${visit.path}${visit.section ? `#${visit.section}` : ''}`} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Continue reading →</Link>
+            </div>}
             <div className="obs-panel space-y-2 p-4">
               <p className="font-label text-xs tracking-[0.16em] text-primary">Current Chapter</p>
               <p className="font-semibold">{chapter.title}</p>

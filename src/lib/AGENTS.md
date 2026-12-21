@@ -43,3 +43,4 @@
 - Visual math uses civil birthdays, exact-UTC returns (untimed angles null), mean-default nodes and explicit speed/Jones/BaZi/Lo Shu conventions.
 - investmentScenarios holds the illustrative investor stake math (ownership = amount / post-money, dilution then exit multiple); investor asset counts come only from the founder audit via investor_asset_counts(), never typed figures.
 - synthesis.ts (paradoxes, Western×BaZi cross-check, ledger) is deterministic; vignettes are possibility-framed and Moon/house content is dropped for untimed charts.
+- chartFacts is the one register of printed chart values (method, source, version, certainty) and provenance resolves what a passage draws on from it; pages, the wheel highlight and the fact-sheet download read these, never hand-typed degrees, so the same fact cannot print two ways.

@@ -810,8 +810,11 @@ Records: docs/audit/A0-baseline-2026-12-13.md, A0-routes.md, A0-functions.md, C0
 ## Dec 18 — Chart facts and first visitor journey (plan items 05, 06, 11, 12)
 - [x] Draft restored on top of main a35c9fb1 after the refresh (71 draft-only files put back exactly; roadmap, Companion, SocialIntegration and generated types kept from the draft, which already held main's edits).
 - [x] 05: aspect direction calculated (applying / separating / undetermined); Vedic minutes round down; chart fact register and feature-to-fact map in src/lib/chartFacts.ts; sample text prints its degrees from the calculated chart (Sun 12°28′, Mercury 7°48′). 174 suites / 1,443 tests, type check pass.
-- [~] 11: "All results and tools" searchable list on Explore, from the menu registry and its audience rule. Not yet opened in a browser.
-- [ ] 05 remaining: register shown on a page and in exports; boundary-date and house-system fixtures beyond the ones in chartFacts.test.ts; independent reference values for direction.
-- [ ] 06: provenance labels, stale marking after a birth edit, archive correction notes.
-- [ ] 11 remaining: shared visual pieces (starfield, engraved art, teal controls, vermilion action), back/reload state, mobile and visual baselines.
-- [ ] 12: "Explore sample results" first on prelaunch and /welcome; demo opening on Rosalind's passage with "What this draws on", highlighted points, Focused view / Full wheel / Positions; returning-member resume.
+- [x] 11: "All results and tools" on Explore, checked in a browser; its search word, and the demo's tab, chapter and chart view, live in the address so Back and reload restore them. Shared starfield header, paper body, teal inspection controls and vermilion action.
+- [x] 12 (21 Dec): "Explore sample results" first on the pre-launch page and /welcome; /demo opens on Rosalind's illustrated passage with "What this draws on", ringed chart points, Focused view / Full wheel / Positions, and "Continue this chapter"; resume panel on Consult the Observatory. Record: docs/audit/05-12-chart-facts-visitor-journey-2026-12-21.md. 176 suites / 1,459 tests.
+- [x] 05: fact sheet with method, source and certainty on Placements & Houses (members and demo), with a download; wheel, chapter and download print the same minute.
+- [~] 06: source rules, statement kinds, chart-id comparison and archive correction notes built and tested in src/lib/provenance.ts.
+- [ ] 06 remaining: save the chart id with each generated reading (additive column plus function change, needs deployment approval); owner screen for archive correction notes; mark older readings in lists.
+- [ ] 05 remaining: independent reference values for aspect direction; more boundary-date, high-latitude and house-system fixtures.
+- [ ] 11 remaining: staging flag for the public results path; visual baselines against the concepts.
+- [ ] 12 remaining: Connection Atlas, ruler network and tradition-specific diagrams as shared pieces.

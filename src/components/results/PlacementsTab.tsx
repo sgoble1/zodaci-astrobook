@@ -1,3 +1,4 @@
+import { ChartFactRegister } from '@/components/chart/ChartFactRegister';
 import { PlanetOrb } from '@/components/chart/PlanetOrb';
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
@@ -51,6 +52,11 @@ export function PlacementsTab({ chart, timeKnown, plan, loading }: { chart: Char
         <h2 id="pl-houses" className="font-display text-2xl">Your twelve houses</h2>
         <p className="mt-1 text-sm text-muted-foreground">Each house is one area of life. Open one to see which planets live there and where its ruler leads.</p>
         <div className="mt-3"><TierGate plan={plan} loading={loading} need="full" title="House Explorer"><HouseExplorer chart={chart} /></TierGate></div>
+      </section>
+      <section aria-labelledby="pl-method">
+        <h2 id="pl-method" className="font-display text-2xl">How each value was calculated</h2>
+        <p className="mt-1 text-sm text-muted-foreground">The method, source and certainty behind every position on this page{timeKnown ? '' : '. Without a birth time, houses and the Rising sign are not calculated and the Moon is shown only as far as it holds for the whole day'}.</p>
+        <details className="mt-3 rounded-lg border border-border bg-card p-4"><summary className="min-h-11 cursor-pointer content-center font-medium">Open the fact sheet</summary><div className="mt-3"><ChartFactRegister chart={chart} /></div></details>
       </section>
     </div>
   );

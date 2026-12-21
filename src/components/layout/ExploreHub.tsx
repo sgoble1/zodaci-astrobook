@@ -1,5 +1,5 @@
-import { useMemo, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { useMemo, type ReactNode } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Lock } from 'lucide-react';
 import { BoxArt } from '@/components/common/BoxArt';
 import { PLAN_LABEL } from '@/components/common/PlanLock';
@@ -49,7 +49,10 @@ const SYSTEM_BLURB: Record<string, string> = {
 /** Searchable list of everything this account can open, from the same registry and audience rule as the menus. */
 function AllResults() {
   const { shane, shared, lock } = useNavState();
-  const [query, setQuery] = useState('');
+  // The search word lives in the address so Back and reload restore the same list.
+  const [params, setParams] = useSearchParams();
+  const query = params.get('q') ?? '';
+  const setQuery = (q: string) => setParams(prev => { const next = new URLSearchParams(prev); if (q) next.set('q', q); else next.delete('q'); return next; }, { replace: true });
   const all = useMemo(() => allResultsIndex({ shane, shared }), [shane, shared]);
   const shown = useMemo(() => searchResultsIndex(all, query), [all, query]);
   return (

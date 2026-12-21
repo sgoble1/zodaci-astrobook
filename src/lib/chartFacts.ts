@@ -141,3 +141,10 @@ export const FEATURE_FACTS: FeatureFact[] = [
   missing('progressions', 'Secondary progressions', 'Western', DTP, 'Not calculated; no progressed chart is shown or advertised'),
   missing('other-lots', 'Other Hermetic lots', 'Hellenistic', DTP, 'Only the Lot of Fortune is calculated; Spirit and the others are not'),
 ];
+
+const cell = (s: string) => /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+/** The register as a spreadsheet file. The first line carries the chart id, so a printed proof can be matched to its chart. */
+export function factsCsv(facts: ChartFact[], snapshot: string): string {
+  return [`Zodaci chart fact sheet,${snapshot}`, 'Value,Reads,Certainty,How it was calculated,Source,Method version',
+    ...facts.map(f => [f.label, f.value, f.certainty, f.method, f.source, f.version].map(cell).join(','))].join('\n');
+}
