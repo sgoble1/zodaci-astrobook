@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { StartLink } from '@/components/common/StartLink';
 import { Link } from 'react-router-dom';
 import { PageHead } from '@/components/observatory/PageHead';
 import { Button } from '@/components/ui/button';
@@ -48,7 +49,7 @@ export default function MoonCalendar() {
         <section className="obs-paper space-y-3 p-5">
           <h2 className="font-display text-2xl">Add your birth details to make it personal</h2>
           <p className="text-foreground/80">With your chart saved, each Moon shows which of your houses it lands in and any planet of yours it touches.</p>
-          <Button asChild size="sm"><Link to="/start">Add birth details</Link></Button>
+          <Button asChild size="sm"><StartLink>Add birth details</StartLink></Button>
         </section>
       )}
       {calc instanceof Error ? (

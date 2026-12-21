@@ -263,7 +263,7 @@ export function AppShell() {
   // Signed-out visitors never see the member menu: open pages get the public header, everything else asks to sign in first.
   if (!signedIn) {
     if (location.pathname === '/') return <Navigate to="/welcome" replace />;
-    if (!SIGNED_OUT_PATHS.includes(location.pathname)) return <Navigate to={`/auth?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
+    if (!SIGNED_OUT_PATHS.includes(location.pathname)) return <Navigate to={`/auth?next=${encodeURIComponent(location.pathname + location.search + location.hash)}`} replace />;
     return (
       <div className="public-experience min-h-screen bg-background text-foreground">
         <PublicHeader />

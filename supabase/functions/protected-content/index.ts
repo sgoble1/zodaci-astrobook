@@ -123,7 +123,8 @@ Deno.serve(async (req) => {
       return json({ content: await blob.text() });
     }
 
-    const source = area === 'shane' || area === 'zac' ? await loadStored(area) : (await loadArchive())[area as 'masterbook' | 'library'];
+    // The archive is read only after the caller's access is decided, so a refusal never depends on the files being readable.
+    const loadSource = async () => area === 'shane' || area === 'zac' ? await loadStored(area) : (await loadArchive())[area as 'masterbook' | 'library'];
 
     if (file === 'index.json') {
       // Whole-edition readers get every title; chapter-share readers get only the chapters shared with them.
@@ -135,7 +136,7 @@ Deno.serve(async (req) => {
         allowedIds = new Set(((shared ?? []) as unknown as string[]).map(String));
         if (!allowedIds.size) return json({ error: NO_ACCESS, code: 'NO_ACCESS', edition }, 403);
       }
-      const raw = source[file];
+      const raw = (await loadSource())[file];
       if (typeof raw !== 'string') return json({ error: 'Document not found.' }, 404);
       if (area === 'library') return json({ content: raw, access: 'edition' });
       const entries = JSON.parse(raw) as { id: string; title: string; sections?: string[]; excerpt?: string }[];
@@ -149,7 +150,7 @@ Deno.serve(async (req) => {
       if (chapterError) throw chapterError;
       if (chapter !== true) return json({ error: NO_ACCESS, code: 'NO_ACCESS', edition }, 403);
     }
-    const content = source[file];
+    const content = (await loadSource())[file];
     if (typeof content !== 'string') return json({ error: 'Document not found.' }, 404);
     return json({ content });
   } catch (error) {

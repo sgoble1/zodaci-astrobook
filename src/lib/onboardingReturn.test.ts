@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { onboardingDestination, startLinkFrom } from './onboardingReturn';
+import { onboardingDestination, signInLinkFrom, startLinkFrom } from './onboardingReturn';
 
 describe('onboardingDestination', () => {
   it('opens My Chart when no page sent the member', () => {
@@ -30,5 +30,17 @@ describe('startLinkFrom', () => {
   it('drops looping or unsafe pages', () => {
     expect(startLinkFrom('/start')).toBe('/start');
     expect(startLinkFrom('//evil.example')).toBe('/start');
+  });
+});
+
+describe('signInLinkFrom', () => {
+  it('carries the page, its query and its position', () => {
+    expect(signInLinkFrom('/community/abc')).toBe('/auth?next=%2Fcommunity%2Fabc');
+    expect(signInLinkFrom('/wonderings?w=1#latest')).toBe('/auth?next=%2Fwonderings%3Fw%3D1%23latest');
+    expect(signInLinkFrom('/my-chart', 'signup')).toBe('/auth?mode=signup&next=%2Fmy-chart');
+  });
+  it('drops looping or unsafe pages', () => {
+    for (const from of ['/auth', '/auth?next=/x', '/start', '', '//evil.example', 'https://evil.example', '/a\\b']) expect(signInLinkFrom(from), from).toBe('/auth');
+    expect(signInLinkFrom('//evil.example', 'signup')).toBe('/auth?mode=signup');
   });
 });

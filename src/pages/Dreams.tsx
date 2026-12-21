@@ -1,4 +1,5 @@
 import { confirmAction } from '@/components/common/ConfirmHost';
+import { StartLink } from '@/components/common/StartLink';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -113,7 +114,7 @@ export default function Dreams() {
     if (error) toast.error('Could not delete.'); else void load();
   };
 
-  if (birth === null) return <div className="mx-auto max-w-2xl space-y-3"><h1 className="font-display">Dream Ledger</h1><p>Add your birth details first so we can compare the sky that night with your chart.</p><Button asChild><Link to="/start">Add birth details</Link></Button></div>;
+  if (birth === null) return <div className="mx-auto max-w-2xl space-y-3"><h1 className="font-display">Dream Ledger</h1><p>Add your birth details first so we can compare the sky that night with your chart.</p><Button asChild><StartLink>Add birth details</StartLink></Button></div>;
 
   return (
     <div className="mx-auto max-w-4xl space-y-10">

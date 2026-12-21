@@ -9,7 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "btn-quiet text-foreground",
+        default: "btn-quiet",
         primary: "bg-primary font-label tracking-wider text-primary-foreground shadow-[var(--shadow-print)] hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline: "border border-foreground/15 bg-transparent text-foreground hover:border-foreground/30 hover:bg-foreground/5",

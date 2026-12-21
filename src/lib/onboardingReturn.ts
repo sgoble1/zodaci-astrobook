@@ -19,3 +19,10 @@ export function startLinkFrom(from: string): string {
   const dest = internalDestination(from, '');
   return dest && !LOOPING.test(dest) ? `/start?next=${encodeURIComponent(dest)}` : '/start';
 }
+
+/** Build a sign-in link that returns to `from` afterwards. Looping or unsafe pages fall back to plain sign-in. */
+export function signInLinkFrom(from: string, mode?: 'signup'): string {
+  const dest = internalDestination(from, '');
+  const q = [mode ? `mode=${mode}` : '', dest && !LOOPING.test(dest) ? `next=${encodeURIComponent(dest)}` : ''].filter(Boolean).join('&');
+  return q ? `/auth?${q}` : '/auth';
+}

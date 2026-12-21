@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { StartLink } from '@/components/common/StartLink';
 import { Link } from 'react-router-dom';
 import { OpenBook } from '@/components/books/OpenBook';
 import { ComicDigest } from '@/components/comic/ComicDigest';
@@ -53,7 +54,7 @@ export function OpenAstroBook({ layout = 'side', next = '/astrobook#full-edition
     </div>
   ) : (
     <p className="mt-4 text-center text-sm text-muted-foreground">
-      {session ? <><Link to="/start" className="text-primary underline underline-offset-4">Add your birth details</Link> to open one built from your own chart.</> : <><Link to={`/auth?mode=signup&next=${encodeURIComponent(next)}`} className="text-primary underline underline-offset-4">Sign in</Link> to open one built from your own chart.</>}
+      {session ? <><StartLink className="text-primary underline underline-offset-4">Add your birth details</StartLink> to open one built from your own chart.</> : <><Link to={`/auth?mode=signup&next=${encodeURIComponent(next)}`} className="text-primary underline underline-offset-4">Sign in</Link> to open one built from your own chart.</>}
     </p>
   );
   const note = own
@@ -82,7 +83,7 @@ export function OpenComicDigest({ layout = 'stacked', next = '/astrocomic#previe
     </div>
   ) : (
     <p className="mt-4 text-center text-sm text-muted-foreground">
-      {session ? <><Link to="/start" className="text-primary underline underline-offset-4">Add your birth details</Link> to open an issue built from your own chart.</> : <><Link to={`/auth?mode=signup&next=${encodeURIComponent(next)}`} className="text-primary underline underline-offset-4">Sign in</Link> to open an issue built from your own chart.</>}
+      {session ? <><StartLink className="text-primary underline underline-offset-4">Add your birth details</StartLink> to open an issue built from your own chart.</> : <><Link to={`/auth?mode=signup&next=${encodeURIComponent(next)}`} className="text-primary underline underline-offset-4">Sign in</Link> to open an issue built from your own chart.</>}
     </p>
   );
   const note = own

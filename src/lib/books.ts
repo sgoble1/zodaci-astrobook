@@ -28,6 +28,8 @@ export const BOOK_VERSIONS: BookVersion[] = [
 ];
 export const versionOf = (edition: string): BookVersion | undefined => BOOK_VERSIONS.find(v => v.id === edition);
 export const isEdition = (e: string): e is Edition => BOOK_VERSIONS.some(v => v.id === e);
+/** The book version named in a page address; anything else opens the Classic. */
+export const editionFromAddress = (value: string | null | undefined): Edition => (value && isEdition(value) ? value : 'classic');
 
 /** Legacy editions (orders placed before the five-version launch). */
 export const LEGACY_PRICES: Record<LegacyEdition, number> = { standard: 5900, expanded: 8900 };

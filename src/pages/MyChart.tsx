@@ -1,4 +1,5 @@
 import { ChartSignatures } from '@/components/chart/ChartSignatures';
+import { SignInLink } from '@/components/common/StartLink';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Printer, Share2 } from 'lucide-react';
@@ -52,7 +53,7 @@ export default function MyChart() {
     <article className="space-y-10">
       {deviceOnly && (
         <div role="note" className="rounded border border-gold/40 bg-card p-4 text-sm">
-          Your chart is saved on this device only. <Link to="/auth" className="text-primary underline underline-offset-2">Create a free account</Link> to keep it safe, sync it everywhere and unlock your personal readings.
+          Your chart is saved on this device only. <SignInLink mode="signup" className="text-primary underline underline-offset-2">Create a free account</SignInLink> to keep it safe, sync it everywhere and unlock your personal readings.
         </div>
       )}
       <header>

@@ -18,7 +18,7 @@ import { usePlan } from '@/hooks/usePlan';
 import { toChartInput, useMyBirth } from '@/lib/myBirth';
 import { chartSnapshotId } from '@/lib/chartFacts';
 import { streamImage } from '@/lib/streamImage';
-import { BOOK_SECTIONS, BOOK_VERSIONS, CHAPTER_TABS, COVER_STYLES, EXTRA_SECTION_PRICE, bookPriceList, bookTotal, isEdition, money, versionOf, type Edition } from '@/lib/books';
+import { BOOK_SECTIONS, BOOK_VERSIONS, CHAPTER_TABS, COVER_STYLES, EXTRA_SECTION_PRICE, bookPriceList, bookTotal, editionFromAddress, money, versionOf, type Edition } from '@/lib/books';
 import { validateBookOrder } from '@/lib/bookOrder';
 import { ProductArtworkGallery } from '@/components/books/ProductArtworkGallery';
 import { COVER_DESIGNS } from '@/content/coverDesigns';
@@ -43,9 +43,10 @@ function CoverThumb({ spec, alt, blur = false }: { spec: CoverSpec; alt: string;
 export default function Books() {
   usePageMeta('AstroBook · Your personal astrology book in five versions', `Order AstroBook, written from your own birth chart: ${bookPriceList()}. Free US shipping.`);
   const sub = useSubscription(); const birth = useMyBirth(); const nav = useNavigate();
-  const [params] = useSearchParams();
-  const initial = params.get('version');
-  const [edition, setEdition] = useState<Edition>(initial && isEdition(initial) ? initial : 'classic');
+  const [params, setParams] = useSearchParams();
+  // The chosen version lives in the address, so refresh, Back and a shared link keep it.
+  const edition: Edition = editionFromAddress(params.get('version'));
+  const setEdition = (id: Edition) => setParams(prev => { const next = new URLSearchParams(prev); next.set('version', id); return next; }, { replace: true });
   const version = versionOf(edition)!;
   const digital = version.format === 'digital';
   const [orderId] = useState(() => crypto.randomUUID());

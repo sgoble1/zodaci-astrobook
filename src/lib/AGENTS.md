@@ -53,3 +53,4 @@
 - sampleJourney matches a sample chapter to a drawn sample-comic page (same title, else most shared chart points) and builds both addresses, so the public chapter→comic→back path never guesses a page or loses the chapter it came from.
 - chartTimeline is the one twelve-month track (retrogrades, New/Full Moons, slow-planet transits, solar return, profection year); time-dependent marks are omitted for untimed charts and every mark is also listed as text.
 - editionIdentity decides founder-edition ownership from the backend's is_own answer and returns that edition's saved birth details; correction notes for Shane/Zac never use the viewer's profile.
+- Links to sign-in or birth entry from a page use SignInLink/StartLink (signInLinkFrom/startLinkFrom) so the visitor returns to that page; a bare /auth or /start link is only for marketing entry points.

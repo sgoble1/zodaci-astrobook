@@ -1,4 +1,5 @@
 import { confirmAction } from '@/components/common/ConfirmHost';
+import { SignInLink } from '@/components/common/StartLink';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Plus, Trash2, Sparkles } from 'lucide-react';
@@ -26,7 +27,7 @@ export default function Wonderings() {
   }, [space, session?.user.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { void load(); const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void load(); }, 10000); return () => window.clearInterval(timer); }, [load]);
   useEffect(() => { setTarget(''); }, [space]);
-  if (!session) return <article className="space-y-4"><h1 className="text-4xl">Wonderings</h1><Button asChild><Link to="/auth">Sign in</Link></Button></article>;
+  if (!session) return <article className="space-y-4"><h1 className="text-4xl">Wonderings</h1><Button asChild><SignInLink>Sign in</SignInLink></Button></article>;
   return <article className="space-y-8"><header><p className="text-xs text-gold font-smallcaps">Connection & curiosity</p><h1 className="text-4xl mt-2">Wonderings</h1><p className="mt-3 text-muted-foreground">Questions for invited people, and private reflections about people you have added. A suggestion is an invitation to ask, not a claim about someone.</p></header>
     <div className="grid gap-6 md:grid-cols-2"><section className="space-y-4"><div><Label htmlFor="wonder-space">Workspace</Label><select id="wonder-space" value={space} onChange={e => setSpace(e.target.value)} className="w-full rounded border border-input bg-background p-3"><option value="">Private reflection only</option>{spaces.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div><div><Label htmlFor="wonder-person">Who are you wondering about?</Label><select id="wonder-person" value={target} onChange={e => setTarget(e.target.value)} className="w-full rounded border border-input bg-background p-3"><option value="">Choose a person</option>{members.filter(m => m.user_id !== session.user.id).map(m => <option key={m.user_id} value={m.user_id}>{m.display_name} · workspace member</option>)}{people.map(p => <option key={p.id} value={`person:${p.id}`}>{p.name} · your relationship</option>)}</select></div>
     <Textarea aria-label="Your wondering" rows={5} value={body} maxLength={10000} onChange={e => setBody(e.target.value)} placeholder="Something I would like to understand…" />

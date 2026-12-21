@@ -17,7 +17,7 @@ import MemberFengShui from '@/pages/MemberFengShui';
 import MemberDataQuality from '@/pages/MemberDataQuality';
 import { kuaSex, toChartInput } from '@/lib/myBirth';
 import { useZacAccount } from '@/hooks/useZacAccount';
-import { StartLink } from '@/components/common/StartLink';
+import { StartLink, SignInLink } from '@/components/common/StartLink';
 const MyChart = lazy(() => import('@/pages/MyChart'));
 const MyReadings = lazy(() => import('@/pages/MyReadings'));
 const MyTopicReading = lazy(() => import('@/pages/MyTopicReading'));
@@ -54,7 +54,7 @@ function FallbackRoutes() {
       <p className="text-muted-foreground">Add your birth date, time and place, and this page will show your own placements and recommendations.</p>
       <div className="flex flex-wrap justify-center gap-3">
         <Button asChild><StartLink>Enter my birth details</StartLink></Button>
-        <Button asChild variant="outline"><Link to="/auth">Create a free account</Link></Button>
+        <Button asChild variant="outline"><SignInLink mode="signup">Create a free account</SignInLink></Button>
       </div>
     </article>
   );

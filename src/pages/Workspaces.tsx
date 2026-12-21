@@ -1,4 +1,5 @@
 import { confirmAction } from '@/components/common/ConfirmHost';
+import { SignInLink } from '@/components/common/StartLink';
 import { PageHead } from '@/components/observatory/PageHead';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -34,7 +35,7 @@ export default function Workspaces() {
       </PageHead>
       {!session ? (
         <Button asChild>
-          <Link to="/auth">Sign in</Link>
+          <SignInLink>Sign in</SignInLink>
         </Button>
       ) : (
         <>

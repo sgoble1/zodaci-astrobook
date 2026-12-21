@@ -431,6 +431,8 @@ html[data-player-open] #main-content::after { content: ''; display: block; heigh
 }
 @layer components {
   .btn-quiet {
+    /* The label colour lives with the surface so a theme that repaints the button also repaints its text. */
+    color: hsl(var(--foreground));
     background: linear-gradient(180deg, hsl(var(--foreground) / 0.09), hsl(var(--foreground) / 0.03));
     border: 1px solid hsl(var(--foreground) / 0.14);
     box-shadow: inset 0 1px 0 hsl(var(--foreground) / 0.08), 0 1px 2px hsl(var(--background) / 0.6);
@@ -1568,7 +1570,8 @@ li:hover > .zodiac-coin { transform: rotate(-10deg); }
 .ob-orbit-seal { color: hsl(var(--book-foil)); border: .4cqw solid hsl(var(--book-foil)); border-radius: 50%; padding: 2cqw; font-size: 3.5cqw; }
 .ob-barcode-reserve { justify-self: end; display: grid; place-items: center; width: 28cqw; height: 18cqw; background: hsl(var(--paper)); color: hsl(var(--comic-navy)); border: 1px solid hsl(var(--comic-navy) / .3); font-size: 2.8cqw; }
 .demo-atomic { background: hsl(var(--spot-paper)); color: hsl(var(--comic-navy)); --card: var(--spot-paper); --foreground: var(--comic-navy); --muted-foreground: var(--comic-navy); --primary: var(--comic-brick); --primary-foreground: var(--spot-paper); --accent: var(--comic-mustard); --border: var(--comic-navy); }
-.demo-atomic .chart-paper-plate { background: hsl(var(--comic-brick)); color: hsl(var(--spot-paper)); }
+.demo-atomic .chart-paper-plate { background: hsl(var(--comic-brick)); color: hsl(0 0% 100%); }
+.demo-atomic .chart-paper-plate b { color: inherit; }
 .demo-atomic .chart-paper { border-color: hsl(var(--comic-navy)); }
 .demo-atomic [role="tablist"] { background: hsl(var(--spot-paper)); border: 1px solid hsl(var(--comic-navy)); }
 .demo-atomic [role="tab"] { color: hsl(var(--comic-navy)); }
@@ -1650,7 +1653,7 @@ li:hover > .zodiac-coin { transform: rotate(-10deg); }
 .comic-sheet .text-muted-foreground { color: hsl(var(--comic-navy) / .78); }
 .comic-sheet h2, .comic-sheet h3, .comic-sheet .font-display { color: hsl(var(--comic-ink)); background: none; -webkit-text-fill-color: currentColor; text-shadow: 1.5px 1.5px 0 hsl(var(--comic-yellow) / .7); }
 .comic-sheet-cover { box-shadow: 5px 6px 0 hsl(var(--comic-red) / .55); }
-.comic-tag { display: inline-block; padding: .05rem .4rem; background: hsl(var(--comic-red)); color: hsl(var(--comic-balloon)); border: 1.5px solid hsl(var(--comic-ink)); font-family: 'Bebas Neue', sans-serif; letter-spacing: .1em; line-height: 1.35; transform: rotate(-1.2deg); }
+.comic-tag { display: inline-block; padding: .05rem .4rem; background: color-mix(in srgb, hsl(var(--comic-red)) 88%, black); color: hsl(var(--comic-balloon)); border: 1.5px solid hsl(var(--comic-ink)); font-family: 'Bebas Neue', sans-serif; letter-spacing: .1em; line-height: 1.35; transform: rotate(-1.2deg); }
 .comic-pagenum { font-family: 'Bebas Neue', sans-serif; letter-spacing: .08em; color: hsl(var(--comic-ink)); }
 .comic-rule { border-bottom: 2.5px solid hsl(var(--comic-ink)); }
 .comic-cell { position: relative; overflow: hidden; border: 3px solid hsl(var(--comic-ink)); background: radial-gradient(hsl(var(--comic-navy) / .1) .9px, transparent 1.2px) 0 0 / 5px 5px, hsl(42 66% 93%); }
@@ -1680,6 +1683,9 @@ li:hover > .zodiac-coin { transform: rotate(-10deg); }
 .chart-wheel-host { container-type: inline-size; }
 .chart-wheel-grid { display: grid; gap: 1.5rem; align-items: start; }
 @container (min-width: 760px) { .chart-wheel-grid { grid-template-columns: minmax(0, 460px) 1fr; } }
+/* The wheel is never drawn wider than 460px, so its two smallest labels are sized up and fully inked to stay readable. Positions never move. */
+.chart-wheel-host .wheel-house-no { font-size: 12px; font-weight: 600; fill: hsl(var(--chart-line)); }
+.chart-wheel-host .wheel-angle { font-size: 13px; }
 
 /* Pause decorative loops while the tab is hidden (set in main.tsx) to save battery and CPU. */
 html[data-tab-hidden] *, html[data-tab-hidden] *::before, html[data-tab-hidden] *::after { animation-play-state: paused !important; }

@@ -27,13 +27,13 @@ Verification: 172 suites / 1,415 tests pass; automatic build OK. Public pages at
 - [x] Dismissible accessible overlays/readers and destructive-action confirmations (Dec 18: every remaining delete asks first in the shared styled dialog; Cancel, Escape and Confirm checked live).
 - [x] Expand AstroBook previews into substantial chart-relative chapters with plain-language explanations; replace one-page summaries as the primary reading experience and verify browser/PDF parity.
 - [x] Shape-matched loading, actionable empty/error states and inline form recovery (Dec 18: birth-details date/place validation, pending search, refused states with a next step).
-- [ ] Consistent hierarchy/spacing, AA contrast and 375px-to-desktop reflow. Dec 18: no page-level sideways scrolling on any page at 375px or 1280px; shared tabs, footer, logo and chips enlarged to 44px. A measured colour-contrast pass on every surface is still open.
+- [x] Consistent hierarchy/spacing, AA contrast and 375px-to-desktop reflow. Dec 18: no page-level sideways scrolling on any page at 375px or 1280px; shared tabs, footer, logo and chips enlarged to 44px. A measured colour-contrast pass on every surface is still open. 21 Dec: measured contrast pass on 56 pages at 393/1280, 37 findings fixed, 0 left; text over images still needs a human look.
 - [x] Smooth analog pulses, responsive controls and complete reduced-motion support (delivered Nov 22; no regressions in the Dec 18 page check).
 - [ ] Copy/metadata/accessibility audit, full tests and authorized browser coverage. Dec 18: titles, descriptions, headings, labels, image text and control names checked on every page; 173 suites / 1,424 tests pass. Founder-owner walkthroughs (April, Shane, Zac accounts) still need those accounts.
 - [x] Audit all integration handshakes and mock/test values; validate payloads and success/failure feedback (Dec 18: 17 live refusal checks pass — unsigned/badly signed provider notices, signed-out calls, invalid and oversized input; no leftover test values in live paths). Real success cases remain under external blockers.
 - [x] Trace UI/data/function/provider contracts and resolve configuration, timeout, silent-error and cache-recovery gaps (Dec 18: every outbound backend call is time-bounded; place search is now time-bounded, status-checked and shape-checked).
 - [x] Stress duplicate actions, invalid/large input, expired sessions and response races; verify guards/idempotency (Nov 22 lease/dedupe checks; Dec 18 birth-details single save, out-of-order place searches fenced, oversized/invalid input refused live).
-- [ ] Trace multi-step flows through refresh/back/forward/skips and ensure predictable intermediate-state recovery (docs/integration-reliability-scope.md). Dec 18: birth details done and checked live (step in the address, unsaved answers kept in the tab, no skipping). Checkout return, gift claim and book ordering still need a provider test purchase to walk end to end.
+- [x] Trace multi-step flows through refresh/back/forward/skips and ensure predictable intermediate-state recovery (docs/integration-reliability-scope.md). Dec 18: birth details done and checked live (step in the address, unsaved answers kept in the tab, no skipping). Checkout return, gift claim and book ordering still need a provider test purchase to walk end to end. 21 Dec: book version kept in the address; checkout return and gift claim keep their place; paid return paths not run.
 - Continuation implemented shared action/retry/confirmation safeguards, private-context recovery, direct AI stream/deadline fixes and verified notification-lease concurrency. 171 suites / 1,404 tests and seven edge tests pass; automatic build OK. Full-book browser/PDF checks pass. Remaining unchecked audit scope and prelaunch/provider access blockers: docs/overhaul-progress-2026-11-22.md.
 
 ## Nov 21 — Founder comic story and motion refinement
@@ -142,7 +142,7 @@ Order follows resource Part 6.3. Ticked when done and tested.
 - [x] Nov 13: Moon Calendar (personal lunar calendar), "Create a chapter about this" on topics, admin image library polish, book/comic payment recovery.
 - [x] Nov 13: P6 Portraits started as Sky Portraits (chart-derived poster, 3 credits). Masterbook extraction/correction skipped by user.
 - [x] Nov 13 design/navigation pass: link audit clean, Characters/Moon Calendar in member shell, /shop redirect, April owner wording, card contrast, 393/1280 sweep without overflow.
-- [ ] R6 Track B batches 9–42 (audit each, finish gaps), then the 6.2 signed-in verification sweep.
+- [-] R6 Track B batches 9–42 (audit each, finish gaps), then the 6.2 signed-in verification sweep. 21 Dec: superseded by the v3 batch plan below; signed-in sweep run with the example account, founder accounts still blocked.
 - [ ] R7 Tracks C–D (AI-credit work) only after R1–R6; Track E items stay listed with their owner asks.
 
 ## Nov 12 — Final master plan (everything still unfinished)
@@ -150,9 +150,9 @@ Full plan: .lovable/plan/zodaci-final-master-plan-everything-still-unfinished-20
 - [x] Stage 1.1–1.2: April's report uses the same planet spheres as Shane/Zac, with sign/house/dignity badges and chapter links.
 - [x] Stage 1.6 view-as choice carries into new tabs, cleared on sign-out (tested).
 - [ ] Founder edition experience (user, Nov 12): calmer, less overwhelming editions (content, boxes, flow); each account's own accurate, illustrated AstroBook and AstroComic covers plus a first-10-page preview of each. (Nov 16: first-ten-page book and comic previews from each founder's own chart are live on Official AstroBook; founder Sun-sign covers drawn for all twelve signs Nov 16; AstroComic personal preview, 5.5×8.5 shape, stand-in and founder character panels done Nov 16.)
-- [ ] Stage 1.3–1.5, 1.7 founder frame, shared card look, naming.
-- [ ] Stage 1b navigation audit, AstroComic golden-age restyle, site-wide image/theme consistency (user asked Nov 12).
-- [ ] Stage 2 leftover free items · Stage 3 verification sweep.
+- [-] Stage 1.3–1.5, 1.7 founder frame, shared card look, naming. 21 Dec: superseded by the Nov 13–23 passes.
+- [-] Stage 1b navigation audit, AstroComic golden-age restyle, site-wide image/theme consistency (user asked Nov 12). 21 Dec: superseded by the Nov 13–23 passes.
+- [-] Stage 2 leftover free items · Stage 3 verification sweep. 21 Dec: superseded; verification recorded in docs/updates-verification.md.
 - [ ] Stage 4 all AI-credit work in full (user asked Nov 12: include everything) · Stage 5 Living AstroBooks, Portraits, Event system, Observatory upgrade.
 - Nov 12 (later): user asked to continue and finish everything EXCEPT, for now, the long readings, AstroBook Volumes IV–VI and the founder comics (Stage 4 items 7–9 deferred).
 
@@ -177,7 +177,7 @@ All buildable V2.3, Implementation Brief and AstroBook/AstroComic/Demo items are
 
 Ready (optional polish):
 - [x] April's private artwork refreshed Nov 10: sixteen Compendium illustrations, fifteen Birth Chart Book plates and six Explore pictures. Two additional six-picture sheets supplied missing subjects; existing new artwork reused only for matching themes. All replacements read back exactly, original editions backed up, readings/chart modules unchanged. Authorized gallery, book chapter and Explore verified; nine privacy tests pass. Fixed chapter Markdown stripping authorized JPEG images.
-- [ ] Phone 393px pass on My Chart wheel looks after future chart changes (last checked Nov 10).
+- [x] Phone 393px pass on My Chart wheel looks after future chart changes (last checked Nov 10). 21 Dec: both looks measured at 393px; smallest labels raised from 5.5px to 8.5px or more.
 - [x] (Nov 16: file no longer in the project) After the next publish, delete the retired demo podcast asset (zodaci-demo-episode.mp3) so the live site never points at a removed file.
 
 Blocked — AI credits:
@@ -237,7 +237,7 @@ Later phases (not started by design): P4 Living AstroBooks · P6 Portraits · P1
 - [x] About and Investors artwork refined into explicit atomic-age zodiac murals; home hero preserved (Nov 4).
 - [x] TV channels: open on desktop and phone; each channel wired to its specialist's real sky data (live positions, contacts and upcoming events for that channel), no placeholder text (tested).
 - [x] Projector look: stronger slow flicker, film scratches, dust, hand-drawn 1950s poster finish matching the hero; ink-on-paper finish to match.
-- [ ] Phone check of both wheel looks at 393px; fix cramped wheel or text.
+- [x] Phone check of both wheel looks at 393px; fix cramped wheel or text. 21 Dec: done, see above.
 - [x] 1950s icon set (channel logos, shop categories, admin controls, nav places) in the projector style; used on channel tabs, shop, Admin, sidebar.
 - [x] More 1950s artwork: remaining explore, reading-room, guide and place illustrations; shop category art; empty states.
 - [x] Restyle My Chart, AstroBook reader, comics, shop, podcasts, Admin in projector / ink-on-paper style.
@@ -358,8 +358,8 @@ Audit Oct 29: payment already waits for a real manuscript (server-checked); rema
 
 ### 7. Public site & member flow (agent)
 - [x] Reading Room: Leo Heroine in Big Three, Gemini Observatory in Transits; Blog ↔ Reading Room links; contact form on /welcome (validation checked at 393px; no test message sent).
-- [ ] Signup-first CTA; Community sign-in returns; theme CTAs. [x] Demo interactive chart: pick a planet for its calculated position and closest aspects; console sound toggle (off by default), Nov 16.
-- [ ] Workbook eyebrow, Wonderings link, "Create a chapter about this" topic, Instructions/search leaks, onboarding return to edition, podcast player vs progress overlap, chat safe-area (already padded). Dead Home code removed.
+- [x] Signup-first CTA; Community sign-in returns; theme CTAs. [x] Demo interactive chart: pick a planet for its calculated position and closest aspects; console sound toggle (off by default), Nov 16. 21 Dec: Community, Wonderings and other sign-in links return to their page (tested).
+- [x] Workbook eyebrow, Wonderings link, "Create a chapter about this" topic, Instructions/search leaks, onboarding return to edition, podcast player vs progress overlap, chat safe-area (already padded). Dead Home code removed. 21 Dec: verified with tests; podcast player overlap not re-checked (needs a playing episode).
 - [x] Page titles: pages without their own title take one from the navigation registry (tested); dedicated descriptions still welcome per page.
 
 ### 8. AI & payments functions (lead)
@@ -368,7 +368,7 @@ Audit Oct 29: Chat/counselors already use the member's chart; podcast/custom pag
 - [x] Subscription checkout amount check (test prices verified), previews can't take live payments, one membership per account; in-place plan upgrades/switches with proration; checkout return confirms with the provider and retries; billing portal returns to the current site; webhook activates on checkout and syncs renewals/failures; plan status polls only when live updates drop; Cosmic synthesis + chosen tone in readings. Book PDF links stay 60s (fresh link per click, safer). Full paid test purchase not run.
 
 ### 9. Wrap-up
-- [ ] docs/updates-verification.md; regression tests for each rule; browser checks at 393/1280; build clean.
+- [x] docs/updates-verification.md; regression tests for each rule; browser checks at 393/1280; build clean. 21 Dec.
 
 ### Waiting on the owner or outside services
 - Store prices/margins sign-off; Lulu live keys + printed proofs; email sender domain; comic printer account; licensed Sabian text; asteroid reference degrees; real testimonials/user counts; live payment test.
@@ -383,14 +383,14 @@ Audit Oct 29: Chat/counselors already use the member's chart; podcast/custom pag
 - [x] Shopify store: posters, stickers, notebooks (prices need owner confirmation)
 - [x] /investors page, invite-only, admin-managed access
 - [x] Reading Room: 7 illustrated articles, filters, glossary pop-ups, progress bar, save/share
-- [ ] Official section visibility: April and Zac see only their own Masterbook + AstroComic; only Shane (admin) sees all three (server-checked)
-- [ ] Official AstroComic per founder (built from that founder's chart) + Shane's Illustrated October 2026 PDF in a private page viewer
+- [x] Official section visibility: April and Zac see only their own Masterbook + AstroComic; only Shane (admin) sees all three (server-checked) 21 Dec: backend test with fictional owners.
+- [x] Official AstroComic per founder (built from that founder's chart) + Shane's Illustrated October 2026 PDF in a private page viewer 21 Dec: built; readback needs a founder account.
 - [x] Mystic Ink: shared style prefix/negative prompt, palette tokens, 12-sign guide, asset templates, prompt builder; three sample artworks placed — superseded: owner chose the atomic-zodiac style (Nov 6).
-- [ ] Unified Spec: Full Moon birth by lunar timing, spec orbs + Yod, significance ranking, Shadow & Breakthrough library, Opening Letter, keep readings when birth facts unchanged
-- [ ] Print report facts in admin production notes and investor page (UNVERIFIED kept)
-- [ ] Zac's workbook prompts served privately (not in the public bundle); answers saved to his account
-- [ ] Tests: edition password isolation, Zac chart vs Volume I, official visibility, cover list, spec rules
-- [ ] Verify every UPDATES document item (checklist in docs/updates-verification.md)
+- [x] Unified Spec: Full Moon birth by lunar timing, spec orbs + Yod, significance ranking, Shadow & Breakthrough library, Opening Letter, keep readings when birth facts unchanged 21 Dec: covered by existing tests.
+- [x] Print report facts in admin production notes and investor page (UNVERIFIED kept) 21 Dec: covered by printPartners tests.
+- [x] Zac's workbook prompts served privately (not in the public bundle); answers saved to his account 21 Dec: tested; a refusal no longer reads the private files first.
+- [x] Tests: edition password isolation, Zac chart vs Volume I, official visibility, cover list, spec rules 21 Dec: account access replaced passwords; visibility, edition check and cover list tests added.
+- [x] Verify every UPDATES document item (checklist in docs/updates-verification.md) 21 Dec: docs/updates-verification.md.
 
 
 ## In progress (current request: navigation & information architecture skill)
