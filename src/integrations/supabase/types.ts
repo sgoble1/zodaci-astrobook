@@ -1468,6 +1468,7 @@ export type Database = {
       }
       generated_pages: {
         Row: {
+          chart_snapshot: string | null
           content: string
           created_at: string
           id: string
@@ -1481,6 +1482,7 @@ export type Database = {
           version: number
         }
         Insert: {
+          chart_snapshot?: string | null
           content?: string
           created_at?: string
           id?: string
@@ -1494,6 +1496,7 @@ export type Database = {
           version?: number
         }
         Update: {
+          chart_snapshot?: string | null
           content?: string
           created_at?: string
           id?: string

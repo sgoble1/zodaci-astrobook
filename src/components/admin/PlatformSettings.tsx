@@ -23,6 +23,7 @@ const FLAG_INFO: Record<keyof SiteFlags, [string, string]> = {
   academy: ['Academy', 'Public learning lessons'],
   compatibility: ['Compatibility', 'Public compatibility score'],
   community: ['Community', 'Public community board'],
+  sampleResults: ['Sample results first', 'Opening pages lead with “Explore sample results”; off puts the earlier first action back. The sample itself stays open'],
 };
 const general = z.object({ display_name: z.string().trim().min(1, 'Add a display name').max(60), tagline: z.string().trim().max(120), support_email: z.union([z.literal(''), z.string().trim().email('Use a valid support email').max(254)]) });
 type Admin = { user_id: string; email: string; display_name: string; joined: string };

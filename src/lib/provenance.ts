@@ -64,3 +64,13 @@ export function reconcileArchive(claims: readonly ArchiveClaim[], chart: ChartRe
       : { ...base, computed, status: 'agrees' as const, note: 'Matches the calculated chart.' };
   });
 }
+
+const WRITTEN_POINT: Record<string, string> = { sun: 'sun', moon: 'moon', mercury: 'mercury', venus: 'venus', mars: 'mars', jupiter: 'jupiter', saturn: 'saturn', uranus: 'uranus', neptune: 'neptune', pluto: 'pluto', chiron: 'chiron', 'north node': 'northNode', 'south node': 'southNode', ascendant: 'asc', rising: 'asc', midheaven: 'mc', mc: 'mc', lilith: 'lilith', 'part of fortune': 'fortune' };
+/** "Moon in Capricorn" as written in a chapter (see readingInsights) becomes a claim that can be checked; the wording is kept. */
+export function claimsFromPlacements(written: readonly string[]): ArchiveClaim[] {
+  return written.flatMap((text, i) => {
+    const m = /^(.+?) in (\w+)$/.exec(text.trim());
+    const point = m && WRITTEN_POINT[m[1].toLowerCase()];
+    return m && point ? [{ anchor: `placement-${i + 1}`, text, kind: 'placement' as const, point, sign: m[2] }] : [];
+  });
+}

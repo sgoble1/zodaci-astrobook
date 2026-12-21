@@ -1,3 +1,4 @@
+import { useSiteSettings } from '@/hooks/useSiteSettings';
 import { Link } from 'react-router-dom';
 import { VoyagerOpening } from '@/components/observatory/VoyagerOpening';
 import discovery from '@/assets/voyager/discovery-observatory.png.asset.json';
@@ -81,6 +82,7 @@ const STATIONS = [
 ] as const;
 
 export default function BrandLanding() {
+  const sampleFirst = useSiteSettings().flags.sampleResults;
   usePageMeta('Zodaci — Astral Research Authority', 'Zodaci is a personal observatory: your birth chart calculated with astronomical precision, readings written for you, forecasts, and AstroBooks. Free to begin, private by default.');
   const fromBook = Math.min(...BOOK_VERSIONS.map(v => v.price));
   const plans = [
@@ -91,7 +93,7 @@ export default function BrandLanding() {
   const slides = [
     {
       id: 'map', label: 'Map the stars',
-      content: <VoyagerOpening title={<>Zodaci.<br />Your whole sky.</>} script="Map the stars. Understand yourself." text="See how your whole birth chart fits together, through thoughtful readings, illustrated books and tools you can explore." primary={{ to: '/demo', label: 'Explore sample results' }} secondary={{ to: '/start', label: 'Generate your birth chart' }} />,
+      content: <VoyagerOpening title={<>Zodaci.<br />Your whole sky.</>} script="Map the stars. Understand yourself." text="See how your whole birth chart fits together, through thoughtful readings, illustrated books and tools you can explore." primary={sampleFirst ? { to: '/demo', label: 'Explore sample results' } : { to: '/start', label: 'Generate your birth chart' }} secondary={sampleFirst ? { to: '/start', label: 'Generate your birth chart' } : { to: '/demo', label: 'See a sample edition' }} />,
     },
     {
       id: 'look-up', label: 'Look up',

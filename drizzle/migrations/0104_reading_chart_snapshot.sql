@@ -1,0 +1,2 @@
+ALTER TABLE public.generated_pages ADD COLUMN IF NOT EXISTS chart_snapshot text;
+COMMENT ON COLUMN public.generated_pages.chart_snapshot IS 'Id of the birth details and calculation version this text was written from (see chartSnapshotId). NULL for text saved before chart ids existed.';

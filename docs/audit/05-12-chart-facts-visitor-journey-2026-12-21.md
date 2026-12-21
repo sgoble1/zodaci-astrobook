@@ -36,3 +36,15 @@ Existing demo deep links (`?tab=`) and all five demo tabs are unchanged; the six
 - 05: independent reference values for aspect direction; more boundary-date, high-latitude and house-system fixtures.
 - 11: staging flag for the public results path; visual baselines.
 - 12 · 05B: Connection Atlas, ruler network and tradition-specific diagrams as shared components; the layered 20–50 / 150–300 / 600–1200 word lengths are only applied to the sample passage.
+
+## Follow-up, 21 Dec (second pass)
+
+Built and checked:
+- Diagrams: `src/lib/chartDiagrams.ts`, `src/components/chart/ChartConnections.tsx` (balance, ruler network, Connection Atlas), mounted in `PlacementsTab`. Browser, 1280 and 390 wide: 33 connections, Square filter 6, Square + Moon 3, filter survives reload, no sideways scroll.
+- Boundaries: `src/lib/chartBoundaries.test.ts` (10 tests). New `clockTimeIssue` in `astro.ts` flags skipped and repeated clock times; `chartFacts` marks the moment, angles and houses provisional.
+- Chart id with readings: migration 0104 (`generated_pages.chart_snapshot`, optional), `_shared/chart-snapshot.ts`, `topic-readings` writes it after a verified finish, `readingStaleness` in `readingExperience.ts`. Parity test `src/lib/chartSnapshot.test.ts`. Browser: a reading with another chart id is marked; one with the current id and an older date is not.
+- Correction notes: `src/components/readings/CorrectionNotes.tsx`, owner-only on `MasterbookChapter`. Unit-tested with fictional text only; not opened as April.
+- Switch: `sampleResults` in `site.flags` (already on the public allow-list, no database change). Browser: on and off, pre-launch and /welcome.
+- Results: 181 suites / 1,484 tests pass; build OK. Backend function tests not run; nothing deployed.
+
+Not verified: correction notes with a founder account; `topic-readings` end to end (no generation allowed); comparison with concept images.

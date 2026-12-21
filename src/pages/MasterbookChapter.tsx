@@ -1,6 +1,6 @@
 import { LoadFailed } from '@/components/common/LoadFailed';
 import { withPlates } from '@/content/plates';
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import { privateImage } from '@/content/privateAssets';
@@ -15,12 +15,17 @@ import { loadProtectedText } from '@/lib/protectedContent';
 import { useOwnsEdition } from '@/lib/editionSharing';
 import { ShareChapterButton, SharedByNote } from '@/components/sharing/EditionSharing';
 import { ReadingInsights } from '@/components/readings/ReadingInsights';
+import { useMyBirth } from '@/lib/myBirth';
+
+// Owner-only, so the chart engine loads only for the owner.
+const CorrectionNotes = lazy(() => import('@/components/readings/CorrectionNotes'));
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 
 export default function MasterbookChapter() {
   const { id = '' } = useParams();
   const owns = useOwnsEdition('april');
+  const birth = useMyBirth();
   const [entries, setEntries] = useState<MbEntry[]>([]);
   const [text, setText] = useState<string | null>(null);
   useEffect(() => { loadIndex().then(setEntries).catch(() => setEntries([])); }, []);
@@ -71,6 +76,7 @@ export default function MasterbookChapter() {
           </div>
         )}
         {text && <ReadingInsights content={text} sections={toc.length} className="mt-10 2xl:hidden" />}
+        {text && owns === true && birth && <Suspense fallback={<p role="status" className="mt-6 text-sm text-muted-foreground">Comparing with your calculated chart…</p>}><CorrectionNotes content={text} birth={birth} className="mt-6" /></Suspense>}
         {src && <div className="parchment p-4 mt-10 text-xs text-muted-foreground">
           <span className="font-label tracking-[0.14em] text-primary">Source</span> · {src.title}{e ? ` — ${e.label}: ${e.title}` : ''} · transcribed verbatim. {e?.doc && src ? <Link to={`/masterbook/pdf/${encodeURIComponent(src.id)}?page=${e.page ?? 1}`} className="underline">Open the PDF in the app</Link> : <Link to="/sources" className="underline">View or download the original</Link>} · <Link to={`/ask${e?.doc ? `?doc=${e.doc}` : '?doc=masterbook'}`} className="underline">Ask about this document</Link>
         </div>}

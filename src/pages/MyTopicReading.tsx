@@ -7,7 +7,10 @@ import { loadMyTopicReadings, TOPIC_READINGS, CORE_THEMES, writeTopicReading, ty
 import { ThemeArt } from '@/components/common/ThemeArt';
 import { supabase } from '@/integrations/supabase/client';
 import { useSession } from '@/hooks/useLibrary';
-import { readingIsOlder, readingVisitKey } from '@/lib/readingExperience';
+import { readingStaleness, readingVisitKey } from '@/lib/readingExperience';
+import { useMyBirth, toChartInput } from '@/lib/myBirth';
+import { chartSnapshotId } from '@/lib/chartFacts';
+import { viewingSharedEdition } from '@/hooks/useAprilSpace';
 import { useOnDemandReading } from '@/hooks/useOnDemandReading';
 import { FounderSourcePanel } from '@/components/readings/FounderSourcePanel';
 import { RelatedPanel } from '@/components/readings/RelatedPanel';
@@ -21,6 +24,9 @@ export default function MyTopicReading({ slugOverride }: { slugOverride?: string
   const { row, setRow, writing, error, locked, preview, retry } = useOnDemandReading(slug);
   const session = useSession();
   const [birthSavedAt, setBirthSavedAt] = useState<string | null>(null);
+  const birth = useMyBirth();
+  // When another person's shared edition is open, the birth details on hand are theirs, so only the save date is used.
+  const currentChart = birth && !viewingSharedEdition() ? chartSnapshotId(toChartInput(birth)) : null;
   useEffect(() => { if (session) void supabase.from('profiles').select('onboarded_at').eq('id', session.user.id).maybeSingle().then(({ data }) => setBirthSavedAt(data?.onboarded_at ?? null)); }, [session?.user.id]);
   useEffect(() => {
     if (!session || !row || !slug) return;
@@ -68,7 +74,7 @@ export default function MyTopicReading({ slugOverride }: { slugOverride?: string
         </div>
         {row && !preview && <Button variant="outline" size="sm" onClick={rewrite} disabled={busy}>{busy ? 'Rewriting…' : 'Rewrite this reading'}</Button>}
       </header>
-      {row && !preview && readingIsOlder(row.updated_at, birthSavedAt) && <aside className="border-l-2 border-accent pl-4 text-sm text-muted-foreground">Your birth details changed after this reading was saved. Rewrite it to use your current chart; generation limits apply.</aside>}
+      {row && !preview && readingStaleness(row, birthSavedAt, currentChart) === 'older' && <aside className="border-l-2 border-accent pl-4 text-sm text-muted-foreground">Your birth details changed after this reading was saved. Rewrite it to use your current chart; generation limits apply.</aside>}
       {row ? <div>
         <div><NavigatedProse content={shown} path={`/my-readings/topic/${slug}`} title={meta?.title ?? row.title} insights />
         {preview && <div className="relative mt-8">

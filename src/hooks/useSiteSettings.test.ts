@@ -13,4 +13,9 @@ describe('site settings', () => {
     expect(s.maintenance.enabled).toBe(false);
     expect(Object.values(s.flags).every(Boolean)).toBe(true);
   });
+  it('keeps the sample results path on unless it is switched off', () => {
+    expect(parseSiteSettings([]).flags.sampleResults).toBe(true);
+    expect(parseSiteSettings([{ key: 'site.flags', value: { sampleResults: false } }]).flags.sampleResults).toBe(false);
+    expect(parseSiteSettings([{ key: 'site.flags', value: { sampleResults: 'no' } }]).flags.sampleResults).toBe(true);
+  });
 });

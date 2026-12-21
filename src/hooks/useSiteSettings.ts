@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
 /** Public site settings (allowlisted by the database): maintenance notice and feature switches. */
-export type SiteFlags = { astrocomic: boolean; referrals: boolean; academy: boolean; compatibility: boolean; community: boolean };
+export type SiteFlags = { astrocomic: boolean; referrals: boolean; academy: boolean; compatibility: boolean; community: boolean; sampleResults: boolean };
 export type SiteSettings = { loaded: boolean; maintenance: { enabled: boolean; message: string }; flags: SiteFlags; general: { display_name: string; tagline: string; support_email: string }; shopOrder: string[] };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   loaded: false,
   maintenance: { enabled: false, message: '' },
-  flags: { astrocomic: true, referrals: true, academy: true, compatibility: true, community: true },
+  flags: { astrocomic: true, referrals: true, academy: true, compatibility: true, community: true, sampleResults: true },
   general: { display_name: 'Zodaci', tagline: 'Your sky. Your story.', support_email: '' },
   shopOrder: [],
 };
@@ -22,7 +22,7 @@ export function parseSiteSettings(rows: { key: string; value: unknown }[]): Site
   return {
     loaded: true,
     maintenance: { enabled: m.enabled === true, message: str(m.message, '') },
-    flags: { astrocomic: flag('astrocomic'), referrals: flag('referrals'), academy: flag('academy'), compatibility: flag('compatibility'), community: flag('community') },
+    flags: { astrocomic: flag('astrocomic'), referrals: flag('referrals'), academy: flag('academy'), compatibility: flag('compatibility'), community: flag('community'), sampleResults: flag('sampleResults') },
     general: { display_name: str(g.display_name, 'Zodaci'), tagline: str(g.tagline, DEFAULT_SETTINGS.general.tagline), support_email: str(g.support_email, '') },
     shopOrder: Array.isArray(sl.departments) ? (sl.departments as unknown[]).filter((x): x is string => typeof x === 'string').slice(0, 20) : [],
   };

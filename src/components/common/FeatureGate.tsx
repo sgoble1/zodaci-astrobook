@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useSiteSettings, type SiteFlags } from '@/hooks/useSiteSettings';
 import { useIsAdmin, useSession } from '@/hooks/useLibrary';
 
-const NAME: Record<keyof SiteFlags, string> = { astrocomic: 'AstroComic', referrals: 'Invitations', academy: 'Zodaci Academy', compatibility: 'Compatibility', community: 'Community' };
+const NAME: Record<keyof SiteFlags, string> = { astrocomic: 'AstroComic', referrals: 'Invitations', academy: 'Zodaci Academy', compatibility: 'Compatibility', community: 'Community', sampleResults: 'Sample results first' };
 
 /** Hides a feature an admin has switched off. Admins still see it, with a reminder that it is off for everyone else. */
 export function FeatureGate({ flag, children }: { flag: keyof SiteFlags; children: ReactNode }) {

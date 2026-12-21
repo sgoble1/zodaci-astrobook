@@ -68,6 +68,20 @@ function tzOffsetMin(d: Date, tz: string) {
   return (Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second) - d.getTime()) / 60000;
 }
 
+/**
+ * Whether a local clock time fell in a daylight-saving change: 'skipped' (the clocks jumped past it, so it never
+ * existed) or 'repeated' (the clocks went back, so it happened twice). Checked against the zone's own history.
+ */
+export function clockTimeIssue(date: string, time: string, tz: string): 'skipped' | 'repeated' | null {
+  const [y, m, d] = date.split('-').map(Number); const [hh, mm] = time.split(':').map(Number);
+  const wall = Date.UTC(y, m - 1, d, hh, mm);
+  const offsets = [...new Set([-1440, 1440].map(step => tzOffsetMin(new Date(wall + step * 60000), tz)))];
+  if (offsets.length < 2) return null;
+  // An instant is a real reading of this clock time when converting it back gives the same wall time.
+  const real = offsets.filter(off => { const t = wall - off * 60000; return tzOffsetMin(new Date(t), tz) === off; });
+  return real.length === 0 ? 'skipped' : real.length === 2 ? 'repeated' : null;
+}
+
 export function localToUtc(date: string, time: string, tz: string) {
   const [y, m, d] = date.split('-').map(Number); const [hh, mm] = time.split(':').map(Number);
   const guess = Date.UTC(y, m - 1, d, hh, mm);
@@ -207,6 +221,9 @@ export function computeChart(input: ChartInput, exactUtc?: Date): ChartResult {
   const utc = exactUtc ?? converted.utc;
   const offset = exactUtc ? tzOffsetMin(exactUtc, input.tz) : converted.offset;
   if (!timeKnown) flags.push({ level: 'ambiguous', topic: 'Birth time', note: 'No time given — noon used. Moon may be off by ±6.5°, Ascendant, Midheaven, houses and Hour pillar are not computed.' });
+  const clock = timeKnown && !exactUtc ? clockTimeIssue(input.date, input.time!, input.tz) : null;
+  if (clock === 'skipped') flags.push({ level: 'ambiguous', topic: 'Clock time', note: 'This clock time did not exist: the clocks went forward over it that night. The chart uses the moment one hour on; check the recorded time.' });
+  if (clock === 'repeated') flags.push({ level: 'ambiguous', topic: 'Clock time', note: 'This clock time happened twice: the clocks went back that night. The chart uses one of the two moments, an hour apart; the Ascendant, Midheaven and houses could differ for the other.' });
   if (input.placeSource === 'manual') flags.push({ level: 'approximate', topic: 'Place', note: 'Coordinates and time zone entered manually — verify the zone applied the correct historical daylight-saving rule.' });
   const [yr] = input.date.split('-').map(Number);
   if (yr < 1900 || yr > 2100) flags.push({ level: 'approximate', topic: 'Ephemeris range', note: 'Outside 1900–2100 the ephemeris precision and historical time-zone data degrade.' });

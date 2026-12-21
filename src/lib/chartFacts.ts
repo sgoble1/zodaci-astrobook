@@ -32,7 +32,7 @@ const NEEDS_TIME = new Set(['fortune', 'vertex']);
 
 /** Short id for the exact calculation inputs. The name and the place wording are not part of it. */
 export function chartSnapshotId(input: ChartInput): string {
-  const text = `${birthFingerprint({ ...input, houseSystem: input.houseSystem ?? 'placidus' })}|${input.nodeMode ?? 'mean'}`;
+  const text = `${birthFingerprint({ ...input, time: input.time ? input.time.slice(0, 5) : null, lat: Number(input.lat), lon: Number(input.lon), houseSystem: input.houseSystem ?? 'placidus' })}|${input.nodeMode ?? 'mean'}`;
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); }
   return `c${(h >>> 0).toString(16).padStart(8, '0')}-${CALC_VERSION}`;
@@ -47,11 +47,14 @@ function moonSignsThatDay(input: ChartInput): string[] {
 export function chartFacts(chart: ChartResult): ChartFact[] {
   const timed = !!chart.input.time;
   const version = CALC_VERSION;
+  // A clock time inside a daylight-saving change leaves the minute of birth uncertain by an hour.
+  const clock = chart.flags.find(f => f.topic === 'Clock time');
+  const timeCertainty: FactCertainty = clock ? 'provisional' : 'calculated';
   const facts: ChartFact[] = [{
     id: 'instant', label: 'Moment used', version, dependsOn: timed ? ['date', 'time', 'place'] : ['date', 'place'],
     value: `${chart.utc.toISOString().slice(0, 16).replace('T', ' ')} UTC${timed ? '' : ' (local noon, because no birth time was given)'}`,
     method: 'Local clock time converted with the historical time-zone and daylight-saving rule for the birthplace',
-    source: 'IANA time-zone database', certainty: timed ? 'calculated' : 'provisional',
+    source: 'IANA time-zone database', certainty: timed ? timeCertainty : 'provisional', note: clock?.note,
   }];
   for (const b of chart.bodies) {
     const [method, source] = SOURCE[b.key] ?? ['Apparent geocentric ecliptic longitude for the stated instant, tropical zodiac', ENGINE];
@@ -71,12 +74,12 @@ export function chartFacts(chart: ChartResult): ChartFact[] {
   for (const [id, label, lon] of [['asc', 'Ascendant', chart.asc], ['mc', 'Midheaven', chart.mc]] as const) {
     facts.push(lon == null
       ? { id, label, version, dependsOn: ['date', 'time', 'place'], certainty: 'unavailable', value: 'Not calculated without a birth time', method: 'Needs the minute of birth: this point moves about one degree every four minutes', source: 'Sidereal time and birth latitude' }
-      : { id, label, version, dependsOn: ['date', 'time', 'place'], certainty: 'calculated', value: fmtLon(lon).text, method: 'From Greenwich apparent sidereal time, birth longitude and latitude', source: 'Sidereal time and birth latitude' });
+      : { id, label, version, dependsOn: ['date', 'time', 'place'], certainty: timeCertainty, value: fmtLon(lon).text, method: 'From Greenwich apparent sidereal time, birth longitude and latitude', source: 'Sidereal time and birth latitude', note: clock?.note });
   }
   const system = chart.input.houseSystem ?? 'placidus';
   const fallback = chart.flags.find(f => f.topic === 'Houses');
   facts.push(chart.cusps
-    ? { id: 'houses', label: 'House system', version, dependsOn: ['date', 'time', 'place'], certainty: 'calculated', value: fallback ? 'Porphyry (Placidus has no solution at this latitude and moment)' : system[0].toUpperCase() + system.slice(1), method: 'Twelve cusps from the Ascendant, Midheaven, sidereal time and latitude', source: 'Sidereal time and birth latitude', note: fallback?.note }
+    ? { id: 'houses', label: 'House system', version, dependsOn: ['date', 'time', 'place'], certainty: timeCertainty, value: fallback ? 'Porphyry (Placidus has no solution at this latitude and moment)' : system[0].toUpperCase() + system.slice(1), method: 'Twelve cusps from the Ascendant, Midheaven, sidereal time and latitude', source: 'Sidereal time and birth latitude', note: fallback?.note ?? clock?.note }
     : { id: 'houses', label: 'House system', version, dependsOn: ['date', 'time', 'place'], certainty: 'unavailable', value: 'Not calculated without a birth time', method: 'Needs the minute of birth; no cusps are estimated', source: 'Sidereal time and birth latitude' });
   for (const a of chart.aspects) facts.push({
     id: `aspect:${a.a}|${a.type}|${a.b}`, label: `${a.a} ${a.type.toLowerCase()} ${a.b}`, version, dependsOn: timed ? ['date', 'time', 'place'] : ['date', 'place'], certainty: timed ? 'calculated' : 'provisional',

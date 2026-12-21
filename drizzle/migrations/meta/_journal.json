@@ -729,6 +729,13 @@
       "when": 1797125023738,
       "tag": "0103_ai_budget_edition_correct_owner_cap",
       "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1797885321270,
+      "tag": "0104_reading_chart_snapshot",
+      "breakpoints": true
     }
   ]
 }

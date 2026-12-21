@@ -23,7 +23,7 @@ export const SYSTEM_READINGS: { slug: string; title: string; route: string }[] =
 export const CORE_THEMES: { slug: string; title: string }[] = [{ slug: 'core-personality', title: 'Personality & Strengths' }, { slug: 'core-emotions', title: 'Emotional World' }, { slug: 'core-friendship', title: 'Friendship & Community' }, { slug: 'core-creativity', title: 'Creativity & Self-Expression' }, { slug: 'core-work-style', title: 'Work Style & Daily Habits' }, { slug: 'core-leadership', title: 'Leadership & Ambition' }, { slug: 'core-self-worth', title: 'Self-Worth & Confidence' }, { slug: 'core-resilience', title: 'Stress & Resilience' }, { slug: 'core-learning', title: 'Learning & Wisdom' }, { slug: 'core-beliefs-travel', title: 'Beliefs, Travel & Adventure' }, { slug: 'core-freedom-change', title: 'Freedom & Change' }, { slug: 'core-legacy', title: 'Legacy & Life Direction' }];
 /** Everything the writing queue produces for each member, in server order. */
 export const ALL_READINGS = [...TOPIC_READINGS, ...SYSTEM_READINGS, ...CORE_THEMES];
-export type TopicRow = { id: string; page_key: string; title: string; content: string; status: string; updated_at: string };
+export type TopicRow = { id: string; page_key: string; title: string; content: string; status: string; updated_at: string; chart_snapshot?: string | null };
 
 /** Readings the free plan writes automatically; everything else needs a paid plan. */
 export const FREE_READINGS = ['big-three', 'core-personality'];
@@ -36,7 +36,7 @@ export async function loadMyTopicReadings(): Promise<TopicRow[]> {
   const { data: s } = await supabase.auth.getSession();
   const uid = s.session?.user.id;
   if (!uid) return [];
-  const { data, error } = await supabase.from('generated_pages').select('id,page_key,title,content,status,updated_at').eq('section', 'Topic Reading').eq('owner_id', uid);
+  const { data, error } = await supabase.from('generated_pages').select('id,page_key,title,content,status,updated_at,chart_snapshot').eq('section', 'Topic Reading').eq('owner_id', uid);
   if (error) throw new Error('Your readings could not load. Please try again.');
   return (data ?? []) as TopicRow[];
 }

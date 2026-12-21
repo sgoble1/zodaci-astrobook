@@ -1,4 +1,5 @@
 import { readingJobIsCurrent } from '../_shared/reading-job-rules.ts';
+import { profileSnapshotId } from '../_shared/chart-snapshot.ts';
 import { admitAi, beginProvider, releaseAi, requestKey, settleAi, settled } from '../_shared/ai-admission.ts';
 import { ATTRIBUTION_RULE, attributionNote, unattributedClaims } from '../_shared/attribution.ts';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
@@ -201,6 +202,9 @@ Deno.serve(async req => {
         const finished = await admin.rpc('finish_topic_reading_job', { p_owner_id: ownerId, p_page_key: page_key, p_token: claimed.job_id, p_content: content, p_status: teaser ? 'preview' : have?.status === 'hidden' ? 'hidden' : 'ready', p_birth_saved_at: profile.onboarded_at });
         if (finished.error) throw finished.error;
         if (!finished.data) { await releaseAi(admin, adm.id, 'chart changed or writing stopped'); return; }
+        // Record which birth details this text was written from. Best effort: an older reading without it falls back to its save date.
+        const snapshot = profileSnapshotId(profile);
+        if (snapshot) { const marked = await admin.from('generated_pages').update({ chart_snapshot: snapshot }).eq('owner_id', ownerId).eq('page_key', page_key).in('status', ['ready', 'preview', 'hidden']); if (marked.error) console.error('topic chart id', marked.error.message); }
         const done = await settleAi(admin, adm.id, page_key);
         if (!settled(done)) console.error('topic settlement', done);
       } catch (e) {

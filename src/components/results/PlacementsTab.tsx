@@ -1,4 +1,5 @@
 import { ChartFactRegister } from '@/components/chart/ChartFactRegister';
+import { ChartConnections } from '@/components/chart/ChartConnections';
 import { PlanetOrb } from '@/components/chart/PlanetOrb';
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
@@ -52,6 +53,11 @@ export function PlacementsTab({ chart, timeKnown, plan, loading }: { chart: Char
         <h2 id="pl-houses" className="font-display text-2xl">Your twelve houses</h2>
         <p className="mt-1 text-sm text-muted-foreground">Each house is one area of life. Open one to see which planets live there and where its ruler leads.</p>
         <div className="mt-3"><TierGate plan={plan} loading={loading} need="full" title="House Explorer"><HouseExplorer chart={chart} /></TierGate></div>
+      </section>
+      <section aria-labelledby="pl-connections">
+        <h2 id="pl-connections" className="font-display text-2xl">How this chart connects</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Balance, rulers and aspects, drawn from the calculated positions above.</p>
+        <div className="mt-4"><TierGate plan={plan} loading={loading} need="full" title="Balance, ruler network and connection atlas"><ChartConnections chart={chart} /></TierGate></div>
       </section>
       <section aria-labelledby="pl-method">
         <h2 id="pl-method" className="font-display text-2xl">How each value was calculated</h2>
