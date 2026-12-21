@@ -380,6 +380,7 @@ export default function App() {
             <Route path="/star-map" element={<StarMap />} />
             <Route path="/profection" element={<Profection />} />
             <Route path="/solar-return" element={<CalculationWorkbench mode="solar" />} />
+            <Route path="/progressions" element={<CalculationWorkbench mode="progressed" />} />
             <Route path="/bazi" element={<CalculationWorkbench mode="eastern" />} />
             <Route path="/chart-dynamics" element={<CalculationWorkbench mode="dynamics" />} />
             <Route path="/numerology" element={<Numerology />} />

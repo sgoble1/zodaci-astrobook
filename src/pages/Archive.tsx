@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Archive as ArchiveIcon } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useSession } from '@/hooks/useLibrary';
@@ -8,7 +8,7 @@ import { viewingSharedEdition } from '@/hooks/useAprilSpace';
 import { PageHead } from '@/components/observatory/PageHead';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ARCHIVE_FILTERS, KIND_LABEL, filterEntries, groupByMonth, toArchiveEntries, type ArchiveEntry, type ArchiveRaw } from '@/lib/archive';
+import { ARCHIVE_FILTERS, KIND_LABEL, MAX_ARCHIVE_STEPS, archiveCaps, archiveStep, cappedSources, filterEntries, groupByMonth, toArchiveEntries, type ArchiveEntry, type ArchiveRaw, type ArchiveSource } from '@/lib/archive';
 
 type FilterId = (typeof ARCHIVE_FILTERS)[number]['id'];
 const when = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -20,18 +20,22 @@ export default function Archive() {
   const [entries, setEntries] = useState<ArchiveEntry[] | null>(null);
   const [failed, setFailed] = useState<string[]>([]);
   const [filter, setFilter] = useState<FilterId>('all');
+  const [params, setParams] = useSearchParams();
+  const step = archiveStep(params.get('older'));
+  const [capped, setCapped] = useState<ArchiveSource[]>([]);
 
   const load = useCallback(async () => {
     if (!uid) { setEntries([]); return; }
+    const cap = archiveCaps(step);
     const [generated, custom, library, orders, issues, observations, bookmarks, workbook] = await Promise.all([
-      supabase.from('generated_pages').select('id,page_key,section,title,status,version,updated_at').eq('owner_id', uid).order('updated_at', { ascending: false }).limit(300),
-      supabase.from('custom_pages').select('id,title,status,updated_at').eq('owner_id', uid).order('updated_at', { ascending: false }).limit(200),
-      supabase.from('library_items').select('id,kind,title,created_at').eq('owner_id', uid).order('created_at', { ascending: false }).limit(200),
-      supabase.from('book_orders').select('id,edition,format,status,created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(50),
-      supabase.from('comic_issues').select('id,issue_number,title,status,issue_month').eq('user_id', uid).order('issue_month', { ascending: false }).limit(50),
-      supabase.from('observation_log').select('id,observed_at,location,notes').eq('owner_id', uid).order('observed_at', { ascending: false }).limit(200),
-      supabase.from('bookmarks').select('id,path,title,created_at').eq('owner_id', uid).order('created_at', { ascending: false }).limit(200),
-      supabase.from('workbook_entries').select('id,module,question,updated_at').eq('owner_id', uid).order('updated_at', { ascending: false }).limit(200),
+      supabase.from('generated_pages').select('id,page_key,section,title,status,version,updated_at').eq('owner_id', uid).order('updated_at', { ascending: false }).limit(cap.generated),
+      supabase.from('custom_pages').select('id,title,status,updated_at').eq('owner_id', uid).order('updated_at', { ascending: false }).limit(cap.custom),
+      supabase.from('library_items').select('id,kind,title,created_at').eq('owner_id', uid).order('created_at', { ascending: false }).limit(cap.library),
+      supabase.from('book_orders').select('id,edition,format,status,created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(cap.orders),
+      supabase.from('comic_issues').select('id,issue_number,title,status,issue_month').eq('user_id', uid).order('issue_month', { ascending: false }).limit(cap.issues),
+      supabase.from('observation_log').select('id,observed_at,location,notes').eq('owner_id', uid).order('observed_at', { ascending: false }).limit(cap.observations),
+      supabase.from('bookmarks').select('id,path,title,created_at').eq('owner_id', uid).order('created_at', { ascending: false }).limit(cap.bookmarks),
+      supabase.from('workbook_entries').select('id,module,question,updated_at').eq('owner_id', uid).order('updated_at', { ascending: false }).limit(cap.workbook),
     ]);
     // Never show one account's records to another after a switch mid-load.
     const current = await supabase.auth.getSession();
@@ -42,9 +46,10 @@ export default function Archive() {
       generated: generated.data ?? [], custom: custom.data ?? [], library: library.data ?? [], orders: orders.data ?? [],
       issues: issues.data ?? [], observations: observations.data ?? [], bookmarks: bookmarks.data ?? [], workbook: workbook.data ?? [],
     };
+    setCapped(cappedSources(raw, step));
     setEntries(toArchiveEntries(raw));
-  }, [uid]);
-  useEffect(() => { setEntries(null); setFailed([]); void load(); }, [load]);
+  }, [uid, step]);
+  useEffect(() => { setEntries(prev => (step > 1 ? prev : null)); setFailed([]); void load(); }, [load, step]);
 
   const shown = useMemo(() => groupByMonth(filterEntries(entries ?? [], filter)), [entries, filter]);
   const counts = useMemo(() => Object.fromEntries(ARCHIVE_FILTERS.map(f => [f.id, filterEntries(entries ?? [], f.id).length])), [entries]);
@@ -89,6 +94,14 @@ export default function Archive() {
             ))}
           </div>
         )}
+      {entries !== null && capped.length > 0 && (
+        <div className="obs-paper flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
+          <p>This list shows your most recent records. Older ones may exist beyond it.</p>
+          {step < MAX_ARCHIVE_STEPS
+            ? <Button variant="outline" onClick={() => setParams(prev => { const next = new URLSearchParams(prev); next.set('older', String(step + 1)); return next; }, { replace: true, preventScrollReset: true })}>Show older records</Button>
+            : <p className="text-muted-foreground">The Archive lists up to {archiveCaps(MAX_ARCHIVE_STEPS).generated.toLocaleString()} readings at once; open My Readings for anything older.</p>}
+        </div>
+      )}
     </article>
   );
 }

@@ -3588,6 +3588,14 @@ export type Database = {
         }
         Returns: string
       }
+      admin_growth_monthly: {
+        Args: { _months?: number }
+        Returns: {
+          active: number
+          month: string
+          price_id: string
+        }[]
+      }
       admin_growth_stats: {
         Args: { _days?: number }
         Returns: {
@@ -3661,6 +3669,14 @@ export type Database = {
           _user_daily_cap: number
         }
         Returns: undefined
+      }
+      admin_signup_retention: {
+        Args: never
+        Returns: {
+          eligible: number
+          months: number
+          retained: number
+        }[]
       }
       admin_upgrade_funnel: {
         Args: { _days?: number }

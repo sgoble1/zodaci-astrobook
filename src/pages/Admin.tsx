@@ -25,6 +25,7 @@ import { MarketingPages } from '@/components/admin/MarketingPages';
 import { PrintOrders } from '@/components/admin/PrintOrders';
 import { DigitalOrders } from '@/components/admin/DigitalOrders';
 import { GrowthStats } from '@/components/admin/GrowthStats';
+import { GrowthMonthly } from '@/components/admin/GrowthMonthly';
 import { RevenueRail } from '@/components/admin/RevenueRail';
 import { FounderAudit } from '@/components/admin/FounderAudit';
 import { UpgradeFunnel } from '@/components/admin/UpgradeFunnel';
@@ -100,7 +101,7 @@ export default function Admin() {
           {isAdmin && <>
             {tab === 'index' && <IndexPanel />}
             {tab === 'marketing' && <MarketingPages />}
-            {tab === 'growth' && <div className="space-y-8"><GrowthStats /><UpgradeFunnel /></div>}
+            {tab === 'growth' && <div className="space-y-8"><GrowthStats /><GrowthMonthly /><UpgradeFunnel /></div>}
             {tab === 'activity' && <ActivityFeed />}
             {tab === 'charts' && <MemberCharts />}
             {tab === 'orders' && <div className="space-y-8"><PrintOrders /><DigitalOrders /></div>}

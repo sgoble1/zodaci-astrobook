@@ -4,10 +4,11 @@ import { CheckCircle2, CircleAlert, Clock, HelpCircle, RefreshCw } from 'lucide-
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { parseSiteSettings } from '@/hooks/useSiteSettings';
-import { launchChecks, parseProofs, proofCheck, PROOFS, type Check, type CheckState, type ProofRecord, type Signals } from '@/lib/launchReadiness';
+import { launchChecks, launchReportCsv, parseProofs, proofCheck, PROOFS, type Check, type CheckState, type ProofRecord, type Signals } from '@/lib/launchReadiness';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
+import { downloadText } from '@/lib/bookFulfillment';
 
 const LOOK: Record<CheckState, { label: string; icon: typeof CheckCircle2; cls: string }> = {
   ready: { label: 'Ready', icon: CheckCircle2, cls: 'text-primary' },
@@ -47,7 +48,10 @@ export function LaunchChecklist() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><h2 className="font-display text-2xl">Launch readiness</h2><p className="text-sm text-muted-foreground">{checks ? `${ready} of ${checks.length} ready, checked live just now.` : 'Checking the live systems…'}</p></div>
-        <Button size="sm" variant="outline" onClick={() => void load()} disabled={loading}><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />Check again</Button>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" disabled={!checks || !proofs} title={!proofs ? 'Available once the checks and saved proofs have loaded' : undefined} onClick={() => { if (checks && proofs) downloadText(`zodaci-launch-checklist-${new Date().toISOString().slice(0, 10)}.csv`, launchReportCsv(checks, proofs)); }}>Download checklist</Button>
+          <Button size="sm" variant="outline" onClick={() => void load()} disabled={loading}><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />Check again</Button>
+        </div>
       </div>
       <ul className="divide-y divide-border rounded-2xl border border-border bg-card/60">
         {(checks ?? []).map(c => {

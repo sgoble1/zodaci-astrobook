@@ -31,3 +31,4 @@
 - Saved pieces carry chart_snapshot from _shared/chart-snapshot (episodes, Sky Portraits); book orders and comic issues get it from the app at creation. It is a label, never an access check.
 - ESLint covers this folder except no-explicit-any (Deno code with untyped rows); function tests exclude the two hosted files and now include book-order-pdf/retrieval_test.ts (frozen file returned byte for byte).
 - protected-content decides access before it reads any private file, so a refusal never depends on (or touches) the archive; _shared/edition-visibility_test.ts covers visibility and workbook isolation with fictional owners and needs the draft's empty edition list.
+- Admin growth reports are database functions (admin_growth_monthly, admin_signup_retention): has_role-checked, live subscriptions only, counts only; _shared/growth-reports_test.ts covers refusal and month counting with fictional rows.

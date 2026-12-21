@@ -62,3 +62,17 @@ export function parseProofs(value: unknown): Record<string, ProofRecord> {
   }
   return out;
 }
+
+/** The checklist as a dated spreadsheet: every live check and every recorded proof, with its state in words. */
+export function launchReportCsv(checks: Check[], proofs: Record<string, ProofRecord>, now = new Date()): string {
+  const WORD: Record<CheckState, string> = { ready: 'Ready', action: 'Needs action', external: 'Waiting on you', unknown: 'Could not check' };
+  const cell = (v: unknown) => { let s = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; return `"${s.replace(/"/g, '""')}"`; };
+  const rows: unknown[][] = [['Section', 'Item', 'State', 'Detail', 'Date done', 'Note', 'Checked at (UTC)']];
+  const at = now.toISOString();
+  for (const c of checks) rows.push(['Live check', c.label, WORD[c.state], c.detail, '', '', at]);
+  for (const def of PROOFS) {
+    const c = proofCheck(def, proofs[def.id], now.getTime());
+    rows.push(['Proven end to end', def.label, c.state === 'external' ? 'Not proven yet' : WORD[c.state], c.detail, c.state === 'external' ? '' : proofs[def.id]?.date ?? '', c.state === 'external' ? '' : proofs[def.id]?.note ?? '', at]);
+  }
+  return rows.map(r => r.map(cell).join(',')).join('\r\n');
+}

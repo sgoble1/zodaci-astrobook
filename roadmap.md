@@ -359,7 +359,7 @@ Audit Oct 29: payment already waits for a real manuscript (server-checked); rema
 ### 7. Public site & member flow (agent)
 - [x] Reading Room: Leo Heroine in Big Three, Gemini Observatory in Transits; Blog ↔ Reading Room links; contact form on /welcome (validation checked at 393px; no test message sent).
 - [x] Signup-first CTA; Community sign-in returns; theme CTAs. [x] Demo interactive chart: pick a planet for its calculated position and closest aspects; console sound toggle (off by default), Nov 16. 21 Dec: Community, Wonderings and other sign-in links return to their page (tested).
-- [x] Workbook eyebrow, Wonderings link, "Create a chapter about this" topic, Instructions/search leaks, onboarding return to edition, podcast player vs progress overlap, chat safe-area (already padded). Dead Home code removed. 21 Dec: verified with tests; podcast player overlap not re-checked (needs a playing episode).
+- [x] Workbook eyebrow, Wonderings link, "Create a chapter about this" topic, Instructions/search leaks, onboarding return to edition, podcast player vs progress overlap, chat safe-area (already padded). Dead Home code removed. 21 Dec: verified with tests; podcast player covered the writing notice, fixed and checked with a local test episode.
 - [x] Page titles: pages without their own title take one from the navigation registry (tested); dedicated descriptions still welcome per page.
 
 ### 8. AI & payments functions (lead)
@@ -706,8 +706,8 @@ Audit Oct 29: Chat/counselors already use the member's chart; podcast/custom pag
 - [ ] Step 2 follow-up: signed-out visitors to /ephemeris and /chinese are sometimes sent to sign-in (needs a decision: public or member-only)
 - [x] Step 3: five-spread AstroBook showcase; demo polish (done as T1.2; My AstroComic issue picker remembers the open issue in the link, Nov 16)
 - [ ] Step 4: variant paging, admin shop layout, order fields — Shopify order history blocked (admin app), emails blocked (sending domain)
-- [ ] Step 5: product descriptions (needs Shopify approval), "How we calculate" copy, site-wide feature copy
-- [ ] Step 7: overnight items
+- [x] Step 5: "How we calculate" copy (T1.4) and feature copy checked against the register (21 Dec); product descriptions are written by the owner in Shopify
+- [~] Step 7: overnight items — 21 Dec: built ones recorded in docs/audit/part30-later-slices-2026-12-21.md; "overnight list", "explainer" and "uncertainty helper" have no written spec
 
 ## Nov 14 — Finish Part 28, investor readiness first (approved)
 - [x] T1.1 Investor page: needs list from register blockers, revenue by product
@@ -719,7 +719,7 @@ Audit Oct 29: Chat/counselors already use the member's chart; podcast/custom pag
 - [x] T2 Contact trap field, variant paging, shop-order note, 11 unbatched pages checked
 - [ ] T2b Shopify orders on My Orders — blocked: store-owned Shopify admin app
 - [x] T3 Part 28 final, reference v2 + PDF, instructions text
-- [ ] T4 Later items (overnight list, explainer, uncertainty helper, Forecast TV, stamps, windowing, founder-doc check, pen names)
+- [~] T4 Later items — 21 Dec: Forecast TV, stamps and windowing done; founder-doc check (needs founder documents) and pen-name handle (owner decision) open; three items without a written spec
 
 ## Nov 14 — Part 29 navigation audit, live data, UX states (approved)
 - [x] Audit table, overlaps, route map in master resource Part 29 and reference v3
@@ -733,8 +733,8 @@ Audit Oct 29: Chat/counselors already use the member's chart; podcast/custom pag
 Full ordered list: docs/master-implementation-resource.md Part 30.
 - [x] Slice 0 documents (Part 30, reference v4)
 - [x] Slice 1 Compatibility cards, option A
-- [ ] Slices 2–8 Tier 1 (locked previews, teaser, gifting, 15-point tests, AI spend, growth, launch checklist)
-- [ ] Slices 9–17 Tier 2, 18–21 Tier 3, 22–30 Tier 4
+- [~] Slices 2–8 Tier 1 — 21 Dec: 2, 3, 5, 7 (monthly recurring revenue + retention), 8 (export) done; 4 waits on an approved test purchase; 6 cost per call needs live provider answers
+- [~] Slices 9–17 Tier 2, 18–21 Tier 3, 22–30 Tier 4 — 21 Dec: item-by-item status in docs/audit/part30-later-slices-2026-12-21.md
 - [ ] Waiting: email domain, Lulu production, comic decision, Shopify admin app, licensing, real testimonials
 
 - [x] Part 30 step 2: locked Pro sections show a clear line from the member's own chart (signs/counts only)
@@ -742,9 +742,9 @@ Full ordered list: docs/master-implementation-resource.md Part 30.
 - [~] Slice 4 gift an AstroBook written from the recipient's birth details: built (recipient picker, dedication page, gift notice email, recipient download, locks); browser walk-through of a full gift order still to do
 - [x] Slice 5 15-point accuracy suite: 13 public Swiss Ephemeris moments + both founders, Part of Fortune, polar Porphyry notice, southern hemisphere; public /accuracy page reruns it live
 - [~] Slice 6 admin AI spending: Admin → AI spending shows uses by feature/day, month-end projection, last month (Nov 16). Tokens/dollar cost not recorded per call; budget alert open
-- [ ] Slice 26 Solar Return · 27 progressions · 28 Academy progress · 29 read-aloud · 30 ephemeris page
-- [ ] Slices 22–25 archive paging, activity export, misc polish, newsletter extras
-- [ ] Documents: Part 30 progress in master resource, reference v5, feature register, developer log
+- [x] Slice 26 Solar Return · 27 progressions (/progressions, Swiss Ephemeris references) · 28 Academy progress · 29 read-aloud (device voice only) · 30 ephemeris page (21 Dec; video lessons and Famous Charts stay blocked)
+- [~] Slices 22–25 — 21 Dec: archive paging, activity counts export, case stamps, newsletter unsaved-changes/copy/15-minute rule done; past versions, test send, typed SEND and reports wait on a storage decision and the sender domain
+- [x] Documents: Part 30 progress in master resource, feature register, developer log (21 Dec); owner reference v5 not regenerated (no v4 copy in Files)
 
 ## Nov 18 — Book/comic presentation and About completion
 - [x] Consolidate AstroBook into one live sample/member reader; remove cramped duplicate previews and place the sample beside its introduction.

@@ -6,6 +6,13 @@ import { ACADEMY, ALL_LESSONS, lessonBySlug } from '@/content/academy';
 import { PUBLIC_ARTICLES } from '@/content/publicArticles';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useJsonLd } from '@/hooks/useJsonLd';
+import { useMemo } from 'react';
+import { toast } from 'sonner';
+import { CheckCircle2 } from 'lucide-react';
+import { ReadAloud } from '@/components/readings/ReadAloud';
+import { SignInLink } from '@/components/common/StartLink';
+import { useLessonProgress } from '@/hooks/useLessonProgress';
+import { academyProgress } from '@/lib/lessonProgress';
 
 /** Public learning hub: four paths of short lessons, each ending in a link to try it on your own chart. */
 export function AcademyHome() {
@@ -34,6 +41,8 @@ export function AcademyLesson() {
   const lesson = lessonBySlug(slug);
   usePageMeta(lesson ? `${lesson.title} — Zodaci Academy` : 'Lesson not found — Zodaci Academy', lesson?.summary ?? 'Zodaci Academy lessons');
   useJsonLd('lesson-schema', lesson ? { '@type': 'Article', headline: lesson.title, description: lesson.summary, isPartOf: { '@type': 'Course', name: 'Zodaci Academy' }, author: { '@type': 'Organization', name: 'Zodaci' }, mainEntityOfPage: `https://zodaci.com/academy/${lesson.slug}` } : null);
+  const progress = useLessonProgress();
+  const parts = useMemo(() => lesson ? lesson.sections.map(s => ({ title: s.title, text: s.text })) : [], [lesson]);
   if (!lesson) return <SlugNotFound kind="lesson" back="/learn#lessons" backLabel="Browse lessons" />;
   const i = ALL_LESSONS.findIndex(l => l.slug === lesson.slug);
   const prev = ALL_LESSONS[i - 1], next = ALL_LESSONS[i + 1];
@@ -42,9 +51,29 @@ export function AcademyLesson() {
       <p className="mt-8 text-sm text-muted-foreground">{lesson.path.title} · {lesson.minutes} min read</p>
       <h1 className="mt-3 font-display text-4xl sm:text-5xl">{lesson.title}</h1>
       <p className="mt-4 text-lg text-muted-foreground">{lesson.summary}</p>
+      <ReadAloud parts={parts} className="mt-6" />
       <div className="mt-10 space-y-8">{lesson.sections.map(s => <section key={s.title}><h2 className="text-2xl">{s.title}</h2><p className="mt-3 leading-8 text-muted-foreground">{s.text}</p></section>)}</div>
       <div className="vellum mt-10 flex flex-wrap items-center justify-between gap-4 p-5"><p>Try it on your own chart.</p><Button asChild><Link to={lesson.tryIt.to}>{lesson.tryIt.label}<ArrowRight /></Link></Button></div>
+      <LessonDone slug={lesson.slug} title={lesson.title} progress={progress} />
       <nav aria-label="Lessons" className="mt-10 flex flex-wrap justify-between gap-4 border-t border-border pt-6 text-sm">{prev ? <Link to={`/academy/${prev.slug}`} className="hover:underline">← {prev.title}</Link> : <span />}{next && <Link to={`/academy/${next.slug}`} className="hover:underline">{next.title} →</Link>}</nav>
     </article>
+  );
+}
+
+/** Mark-complete control: saved to the member's own reading history; signed out, it offers sign-in and saves nothing. */
+function LessonDone({ slug, title, progress }: { slug: string; title: string; progress: ReturnType<typeof useLessonProgress> }) {
+  const { done, error, signedIn, mark, retry } = progress;
+  if (!signedIn) return <p className="mt-8 text-sm text-muted-foreground"><SignInLink className="underline underline-offset-4">Sign in</SignInLink> to mark lessons complete and keep your progress.</p>;
+  if (error) return <p role="alert" className="mt-8 text-sm text-destructive">Your lesson progress could not be loaded. <button type="button" className="underline underline-offset-4" onClick={() => void retry()}>Try again</button></p>;
+  if (!done) return <p role="status" className="mt-8 text-sm text-muted-foreground">Loading your progress…</p>;
+  const finished = done.has(slug);
+  const stats = academyProgress(done);
+  const set = async (complete: boolean) => { if (!(await mark(slug, title, complete))) toast.error('Your progress could not be saved. Please try again.'); };
+  return (
+    <section aria-label="Your progress" className="mt-8 flex flex-wrap items-center gap-3 border-t border-border pt-6">
+      {finished ? <p className="flex items-center gap-2 font-medium"><CheckCircle2 className="h-5 w-5 text-primary" aria-hidden />Lesson complete</p> : <Button variant="outline" onClick={() => void set(true)}>Mark lesson complete</Button>}
+      {finished && <Button variant="ghost" size="sm" onClick={() => void set(false)}>Mark as not done</Button>}
+      <p aria-live="polite" className="text-sm text-muted-foreground">{stats.done} of {stats.total} lessons complete{finished && stats.next ? <> · next: <Link to={`/academy/${stats.next.slug}`} className="underline underline-offset-4">{stats.next.title}</Link></> : null}</p>
+    </section>
   );
 }

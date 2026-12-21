@@ -122,6 +122,8 @@ export const FEATURE_FACTS: FeatureFact[] = [
   F('transits', 'Transits to the chart', 'Western', 'lib/transitOverlay.ts', '/transits', DP, 'Current planetary longitudes compared with the birth positions'),
   F('retrogrades', 'Retrograde periods', 'Western', 'lib/retrogrades.ts', '/retrogrades', D, 'Station dates and shadow ranges found from the planets’ calculated motion'),
   F('solar-return', 'Solar return', 'Western', 'lib/solarReturn.ts', '/solar-return', DTP, 'The instant each year when the Sun returns to its birth longitude'),
+  F('progressions', 'Secondary progressions', 'Western', 'lib/progressions.ts', '/progressions', DP, 'A day for a year for the ten planets and the Moon phase; progressed angles and houses are not calculated'),
+  missing('progressed-angles', 'Progressed angles and houses', 'Western', DTP, 'Not calculated: the result depends on a convention (solar arc, Naibod or daily houses) that is not chosen for the reader'),
   F('life-cycles', 'Life cycles', 'Western', 'lib/lifeCycles.ts', '/timeline', DP, 'Dates when slow planets first return to or aspect their birth positions'),
   F('ephemeris', 'Daily ephemeris', 'Western', 'lib/ephemeris.ts', '/ephemeris', D, 'Monthly table of planetary longitudes, stated in UTC'),
   F('moon-calendar', 'Moon calendar', 'Western', 'lib/lunarCalendar.ts', '/moon-calendar', D, 'Lunar phases and sign changes from the calculated Sun–Moon angle'),
@@ -141,7 +143,6 @@ export const FEATURE_FACTS: FeatureFact[] = [
   F('bagua', 'Bagua directions', 'Feng Shui', 'lib/kua.ts', '/feng-shui/bagua', D, 'Favourable and unfavourable directions that follow from the Kua group'),
   F('flying-stars', 'Flying Stars', 'Feng Shui', 'content/fengshui.ts', '/feng-shui/flying-stars', D, 'Annual and monthly star charts flown from the period and centre star'),
   missing('midpoints', 'Midpoint trees', 'Western', DP, 'Not calculated for a single chart; only the two-chart composite uses midpoints'),
-  missing('progressions', 'Secondary progressions', 'Western', DTP, 'Not calculated; no progressed chart is shown or advertised'),
   missing('other-lots', 'Other Hermetic lots', 'Hellenistic', DTP, 'Only the Lot of Fortune is calculated; Spirit and the others are not'),
 ];
 

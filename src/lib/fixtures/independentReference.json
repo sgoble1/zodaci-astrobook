@@ -672,5 +672,162 @@
    "day": "戊戌",
    "hour": "辛酉"
   }
- ]
+ ],
+ "progressions": {
+  "method": "Secondary progressions, a day for a year: progressed moment = birth moment + (elapsed days / 365.24219) days. Elapsed time and the progressed Julian day were worked out in Python; positions from Swiss Ephemeris 2.10.03 (Moshier mode) at that Julian day. Generated 21 Dec 2026 in the draft sandbox; not produced by the app.",
+  "cases": [
+   {
+    "label": "Rosalind-like spring birth, age 30",
+    "birthUtc": "1990-04-12T18:35:00Z",
+    "targetUtc": "2020-04-12T18:35:00Z",
+    "ageYears": 30.0020104468216,
+    "progressedJd": 2448024.2763160025,
+    "progressedUtc": "1990-05-12 +18.63158 h",
+    "bodies": {
+     "sun": {
+      "lon": 51.76855183496751,
+      "retro": false
+     },
+     "moon": {
+      "lon": 264.1535623363196,
+      "retro": false
+     },
+     "mercury": {
+      "lon": 38.611740466501224,
+      "retro": true
+     },
+     "venus": {
+      "lon": 9.71775474027328,
+      "retro": false
+     },
+     "mars": {
+      "lon": 346.3095645976249,
+      "retro": false
+     },
+     "jupiter": {
+      "lon": 99.03108871409059,
+      "retro": false
+     },
+     "saturn": {
+      "lon": 295.2895785778817,
+      "retro": true
+     }
+    }
+   },
+   {
+    "label": "Winter birth, age 47.5",
+    "birthUtc": "1961-12-30T03:10:00Z",
+    "targetUtc": "2009-06-30T12:00:00Z",
+    "ageYears": 47.50099668265461,
+    "progressedJd": 2437711.1329411273,
+    "progressedUtc": "1962-02-15 +15.19059 h",
+    "bodies": {
+     "sun": {
+      "lon": 326.4669840615506,
+      "retro": false
+     },
+     "moon": {
+      "lon": 103.35149531764715,
+      "retro": false
+     },
+     "mercury": {
+      "lon": 307.56034269097864,
+      "retro": true
+     },
+     "venus": {
+      "lon": 331.09842776969873,
+      "retro": false
+     },
+     "mars": {
+      "lon": 310.64603622836654,
+      "retro": false
+     },
+     "jupiter": {
+      "lon": 321.15772360654586,
+      "retro": false
+     },
+     "saturn": {
+      "lon": 305.03524097798044,
+      "retro": false
+     }
+    }
+   },
+   {
+    "label": "Leap-day birth, age 12.25",
+    "birthUtc": "2012-02-29T23:59:00Z",
+    "targetUtc": "2024-05-31T06:00:00Z",
+    "ageYears": 12.250092724623087,
+    "progressedJd": 2455999.7493982804,
+    "progressedUtc": "2012-03-13 +5.98556 h",
+    "bodies": {
+     "sun": {
+      "lon": 353.0616241905588,
+      "retro": false
+     },
+     "moon": {
+      "lon": 239.4609581861545,
+      "retro": false
+     },
+     "mercury": {
+      "lon": 6.761198343498759,
+      "retro": true
+     },
+     "venus": {
+      "lon": 38.49913241879964,
+      "retro": false
+     },
+     "mars": {
+      "lon": 160.01825826059596,
+      "retro": true
+     },
+     "jupiter": {
+      "lon": 39.3633382863065,
+      "retro": false
+     },
+     "saturn": {
+      "lon": 208.50442616464034,
+      "retro": true
+     }
+    }
+   },
+   {
+    "label": "Mercury turning retrograde by progression",
+    "birthUtc": "1984-03-20T10:00:00Z",
+    "targetUtc": "2002-03-20T10:00:00Z",
+    "ageYears": 17.999015940628325,
+    "progressedJd": 2445797.9156826073,
+    "progressedUtc": "1984-04-07 +9.97638 h",
+    "bodies": {
+     "sun": {
+      "lon": 17.77202826186936,
+      "retro": false
+     },
+     "moon": {
+      "lon": 85.60965378445384,
+      "retro": false
+     },
+     "mercury": {
+      "lon": 35.61397198996026,
+      "retro": false
+     },
+     "venus": {
+      "lon": 359.47384876472387,
+      "retro": false
+     },
+     "mars": {
+      "lon": 238.32496047159432,
+      "retro": true
+     },
+     "jupiter": {
+      "lon": 282.1878947834741,
+      "retro": false
+     },
+     "saturn": {
+      "lon": 224.92737491924788,
+      "retro": true
+     }
+    }
+   }
+  ]
+ }
 }

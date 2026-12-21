@@ -71,3 +71,16 @@ export const filterEntries = (entries: ArchiveEntry[], filter: (typeof ARCHIVE_F
   const kinds = ARCHIVE_FILTERS.find(f => f.id === filter)?.kinds ?? [];
   return kinds.length ? entries.filter(e => kinds.includes(e.kind)) : entries;
 };
+
+/** How many records of each kind one Archive load asks for; every "Show older records" step adds the same again. */
+export const ARCHIVE_CAPS = { generated: 300, custom: 200, library: 200, orders: 50, issues: 50, observations: 200, bookmarks: 200, workbook: 200 } as const;
+export type ArchiveSource = keyof typeof ARCHIVE_CAPS;
+export const MAX_ARCHIVE_STEPS = 10;
+/** Whole steps from 1 to 10; anything else (a hand-edited address) is 1. */
+export const archiveStep = (value: string | null) => { const n = Number(value); return Number.isInteger(n) && n >= 1 && n <= MAX_ARCHIVE_STEPS ? n : 1; };
+export const archiveCaps = (step: number): Record<ArchiveSource, number> => Object.fromEntries(Object.entries(ARCHIVE_CAPS).map(([k, v]) => [k, v * step])) as Record<ArchiveSource, number>;
+/** Sources that returned as many rows as were asked for, so older records may exist beyond what is listed. */
+export function cappedSources(raw: ArchiveRaw, step: number): ArchiveSource[] {
+  const caps = archiveCaps(step);
+  return (Object.keys(caps) as ArchiveSource[]).filter(k => (raw[k]?.length ?? 0) >= caps[k]);
+}

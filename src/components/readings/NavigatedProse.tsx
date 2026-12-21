@@ -4,6 +4,8 @@ import remarkGfm from 'remark-gfm';
 import { CheckCircle2, CornerDownRight } from 'lucide-react';
 import { ReadingNavigator } from './ReadingNavigator';
 import { ReadingInsights } from './ReadingInsights';
+import { ReadAloud } from './ReadAloud';
+import { speechSections } from '@/lib/readAloud';
 import { useReadingProgress } from '@/hooks/useReadingProgress';
 import { continueTarget, isFinished } from '@/lib/readingProgress';
 
@@ -51,18 +53,19 @@ export function NavigatedProse({ content, path, title, headingLevel = 2, idPrefi
   const ref = useRef<HTMLDivElement>(null);
   const entries = useMemo(() => headingEntries(content, headingLevel, idPrefix), [content, headingLevel, idPrefix]);
   const sections = useMemo(() => entries.map(({ id, title }) => ({ id, title })), [entries]);
+  const spoken = useMemo(() => speechSections(content, title), [content, title]);
   const anchor = (line?: number) => entries.find(entry => entry.line === line)?.id;
   const { saved, current, here } = useReadingProgress({ path, title, contentRef: ref, sections });
   const prose = <div ref={ref} className="reading-prose min-w-0"><ReactMarkdown remarkPlugins={[remarkGfm]} components={{
     h2: ({ children, node }) => <h2 id={headingLevel === 2 ? anchor(node?.position?.start.line) : undefined} className="scroll-mt-24">{children}</h2>,
     h3: ({ children, node }) => <h3 id={headingLevel === 3 ? anchor(node?.position?.start.line) : undefined} className="scroll-mt-24">{children}</h3>,
   }}>{content}</ReactMarkdown></div>;
-  if (sections.length < 3) return <><ProgressStrip saved={saved} current={current} here={here} sections={sections} />{prose}{insights && <ReadingInsights content={content} sections={sections.length} className="mt-10" />}</>;
+  if (sections.length < 3) return <><ReadAloud parts={spoken} className="mb-6" /><ProgressStrip saved={saved} current={current} here={here} sections={sections} />{prose}{insights && <ReadingInsights content={content} sections={sections.length} className="mt-10" />}</>;
   // Three columns (sections · reading · insights) only on very wide screens, widened past the page column so the
   // reading column keeps ~36rem; narrower screens keep sections beside or above the text and the insights card after it.
   return (
     <div className={`grid gap-10 lg:grid-cols-[minmax(0,1fr)_15rem] ${insights ? '2xl:-mx-20 2xl:grid-cols-[13rem_minmax(0,1fr)_14rem] 2xl:gap-8' : ''}`}>
-      <div className={`min-w-0 ${insights ? '2xl:order-2' : ''}`}><ReadingNavigator variant="bar" sections={sections} contentRef={ref} path={path} readingTitle={title} /><ProgressStrip saved={saved} current={current} here={here} sections={sections} />{prose}{insights && <ReadingInsights content={content} sections={sections.length} className="mt-10 2xl:hidden" />}</div>
+      <div className={`min-w-0 ${insights ? '2xl:order-2' : ''}`}><ReadingNavigator variant="bar" sections={sections} contentRef={ref} path={path} readingTitle={title} /><ReadAloud parts={spoken} className="mb-6" /><ProgressStrip saved={saved} current={current} here={here} sections={sections} />{prose}{insights && <ReadingInsights content={content} sections={sections.length} className="mt-10 2xl:hidden" />}</div>
       <div className={`hidden lg:block ${insights ? '2xl:order-1' : ''}`}><ReadingNavigator variant="side" sections={sections} contentRef={ref} path={path} readingTitle={title} /></div>
       {insights && <div className="hidden 2xl:order-3 2xl:block"><ReadingInsights content={content} sections={sections.length} sticky /></div>}
     </div>

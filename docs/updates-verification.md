@@ -43,7 +43,7 @@ or generated. Checks that were not run are listed as not run.
 | Shane/Zac matching artwork (196) | Blocked | Paid image generation. |
 | World Systems start (350), compatibility card (729), /ephemeris and /chinese public or member (706) | Blocked | Owner decisions. Today /ephemeris is public and /chinese is a member page. |
 | Signup-first CTA, Community sign-in returns, theme CTAs (361) | Done | Sample-first then signup on both landings (21 Dec); Community links return (fixed now); theme pages use the shared buttons that passed the measured check. |
-| Workbook eyebrow, Wonderings link, chapter topic, search leaks, onboarding return, player overlap, chat safe-area (362) | Done except player overlap | Workbook label present; Wonderings in the navigation registry and its sign-in returns; "Create a chapter about this" ticked 13 Nov; `memberSearchPrivacy.test.ts`; `onboardingReturn.test.ts`. Podcast player over the progress bar was not re-checked (needs a saved episode playing). |
+| Workbook eyebrow, Wonderings link, chapter topic, search leaks, onboarding return, player overlap, chat safe-area (362) | Done | Workbook label present; Wonderings in the navigation registry and its sign-in returns; "Create a chapter about this" ticked 13 Nov; `memberSearchPrivacy.test.ts`; `onboardingReturn.test.ts`. Podcast player: checked with a local test episode; it covered the writing notice, now fixed (third pass). |
 | docs/updates-verification.md, tests per rule, 393/1280, build (371, 393) | Done | This file. |
 | Official section visibility (386) | Done | `edition-visibility_test.ts`: owner sees only their own, admin sees all three and none as "own", others none. |
 | Official AstroComic per founder, Illustrated PDF viewer (387) | Done in code, Blocked for readback | Routes `/official-astrobook/comic/:edition` and `/official-astrobook/illustrated` exist; opening them needs a founder account. |
@@ -52,7 +52,15 @@ or generated. Checks that were not run are listed as not run.
 | Zac's workbook private, answers to his account (391) | Done | `zacWorkbookPrivacy.test.ts`; `edition-visibility_test.ts` (stations refused to others, answers readable by their owner only). |
 | Tests: edition isolation, Zac chart check, visibility, cover list, spec rules (392) | Done | Passwords were replaced by account access (tested above); `editionCheck.test.ts`; `coverRetired.test.ts`; spec tests above. |
 | Social share image (527) | Blocked | Needs an owner-provided public image. |
-| Step 5 copy, Step 7, T4, Slices 2–30, documents (709, 710, 722, 730, 736, 737, 745–747) | Open | Not started here: later-tier polish and documents. Solar Return and the ephemeris page already exist as pages. |
+| Step 5 copy, Step 7, T4, Slices 2–30, documents (709, 710, 722, 730, 736, 737, 745–747) | Reconciled item by item (third pass) | See `docs/audit/part30-later-slices-2026-12-21.md`: ten items built and tested, the rest recorded with the account, material, payment or owner decision each one waits on. |
 | C02 deployment, deploy changed functions (799, 806, 822) | Blocked | Owner approval. Now also covers the private-content change above. |
 | Owner decisions F1–F3 and limits (804, 805) | Blocked | Unchanged; plain-language options in docs/audit/remaining-work-2026-12-21.md. |
 | Staging drill and account walkthroughs (808), concept-image comparison (824) | Blocked | Needs staging, those accounts and the images. |
+
+## Third pass, 21 Dec — later-tier entries
+Full record: `docs/audit/part30-later-slices-2026-12-21.md`. App tests 202 files / 1,589; backend 168 passed (18 files);
+type check, build and lint (0 errors, 110 warnings) pass. Still open after this pass, each with its dependency:
+owner decisions (retrograde calendar tone set, pen-name handle with placement badge, per-member credit reset, investor
+page growth figures, lesson address move, keeping earlier reading versions), paid or live-provider work (cost per AI
+call, reading refresh on tone/library change, content and artwork, Shane sm-29), outside material (founder documents,
+bylines, video lessons, Famous Charts data), and one approved test purchase (gift order walk-through).

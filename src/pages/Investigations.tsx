@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Archive, BookOpenText, CalendarClock, FileSearch
 import { Button } from '@/components/ui/button';
 import { PageHead } from '@/components/observatory/PageHead';
 import { SpotArt } from '@/components/art/SpotArt';
+import { Stamp } from '@/components/observatory/Observatory';
 import { ChartRequired } from '@/components/common/ChartRequired';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { CASES, buildCase, caseById, caseSummaries, type CaseId, type Evidence, type EvidenceKind } from '@/lib/investigations';
@@ -90,6 +91,10 @@ function CaseFileView({ chart, id }: { chart: ChartResult; id: CaseId }) {
       <PageHead eyebrow={`Investigations Bureau · File ${spec.number}`} title={spec.title} script={spec.question} art={spec.art}>
         {spec.brief}
       </PageHead>
+      <ul aria-label="File stamps" className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+        <li className="flex items-center gap-3"><Stamp>Confidential</Stamp><span className="text-muted-foreground">Only your account opens this file.</span></li>
+        <li className="flex items-center gap-3"><Stamp>{file.timed ? 'Verified' : 'Provisional'}</Stamp><span className="text-muted-foreground">{file.timed ? 'Every entry is calculated from your saved birth date, time and place.' : 'Calculated from your birth date and place; entries that need a birth time are left out.'}</span></li>
+      </ul>
       {file.limits.map(l => <p key={l} role="note" className="rounded-sm border border-[hsl(var(--brass)/0.5)] bg-[hsl(var(--brass)/0.08)] p-4 text-sm">{l}</p>)}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section aria-labelledby="evidence" className="space-y-6">

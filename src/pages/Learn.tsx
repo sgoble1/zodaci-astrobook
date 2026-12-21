@@ -8,6 +8,8 @@ import { SpotArt, type SpotKind } from '@/components/art/SpotArt';
 import { SkyDiagrams } from '@/components/learn/SkyDiagrams';
 import { CommunityJournal } from '@/components/learn/CommunityJournal';
 import { ACADEMY, ALL_LESSONS } from '@/content/academy';
+import { useLessonProgress } from '@/hooks/useLessonProgress';
+import { academyProgress } from '@/lib/lessonProgress';
 import { PUBLIC_ARTICLES } from '@/content/publicArticles';
 import { READING_ROOM, ROOM_CATEGORIES } from '@/content/readingRoom';
 import { LEARN_SECTIONS } from '@/content/learnSections';
@@ -29,6 +31,8 @@ export default function Learn() {
   const session = useSession();
   const admin = useIsAdmin(session);
   const showLessons = settings.flags.academy || admin;
+  const lessons = useLessonProgress();
+  const lessonStats = lessons.done ? academyProgress(lessons.done) : null;
   const [cat, setCat] = useState<string | null>(null);
   const sky = useMemo(() => skyToday(), []);
   const events = useMemo(() => skyEvents(new Date(), 30), []);
@@ -56,12 +60,17 @@ export default function Learn() {
 
       {showLessons && <section id="lessons" aria-labelledby="lessons-h" className="scroll-mt-36 space-y-10">
         <SectionHead id="lessons-h" eyebrow="Zodaci Academy" title="Lessons" text={`${ALL_LESSONS.length} short lessons in ${ACADEMY.length} paths. Each separates what is measured from what is interpreted, and ends with a way to try it on your own chart.`} art="book" />
+        {lessonStats && <div className="max-w-xl space-y-2" data-lesson-progress>
+          <p className="text-sm font-medium" aria-live="polite">{lessonStats.done} of {lessonStats.total} lessons complete{lessonStats.next ? <> · next: <Link to={`/academy/${lessonStats.next.slug}`} className="underline underline-offset-4">{lessonStats.next.title}</Link></> : ' · all lessons finished'}</p>
+          <div role="progressbar" aria-label="Lessons complete" aria-valuemin={0} aria-valuemax={lessonStats.total} aria-valuenow={lessonStats.done} aria-valuetext={`${lessonStats.done} of ${lessonStats.total} lessons`} className="h-2 w-full overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary" style={{ width: `${lessonStats.percent}%` }} /></div>
+        </div>}
+        {lessons.error && <p role="alert" className="text-sm text-destructive">Your lesson progress could not be loaded. <button type="button" className="underline underline-offset-4" onClick={() => void lessons.retry()}>Try again</button></p>}
         {ACADEMY.map(path => (
           <div key={path.slug}>
-            <h3 className="font-display text-2xl">{path.title}</h3>
+            <h3 className="font-display text-2xl">{path.title}{lessonStats && <span className="ml-3 font-label text-xs tracking-[0.14em] text-muted-foreground">{lessonStats.byPath.find(x => x.slug === path.slug)?.done ?? 0} of {path.lessons.length} done</span>}</h3>
             <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{path.intro}</p>
             <ol aria-label={`${path.title}: ${path.lessons.length} lessons, scroll sideways for more`} tabIndex={0} className="learn-shelf mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3">{path.lessons.map((l, i) => (
-              <li key={l.slug} className="w-[min(16rem,72vw)] shrink-0 snap-start"><Link to={`/academy/${l.slug}`} className="obs-paper learn-card flex h-full flex-col gap-3 p-4"><SpotArt label={`${l.title} ${l.summary}`} badge={i + 1} className="h-14 w-14" /><h4 className="font-display text-lg leading-snug">{l.title}</h4><p className="flex-1 text-sm leading-relaxed text-muted-foreground">{l.summary}</p><p className="flex items-center gap-1.5 font-label text-xs tracking-[0.14em] text-primary"><Clock aria-hidden className="h-3.5 w-3.5" />{l.minutes} min</p></Link></li>
+              <li key={l.slug} className="w-[min(16rem,72vw)] shrink-0 snap-start"><Link to={`/academy/${l.slug}`} className="obs-paper learn-card flex h-full flex-col gap-3 p-4"><SpotArt label={`${l.title} ${l.summary}`} badge={i + 1} className="h-14 w-14" /><h4 className="font-display text-lg leading-snug">{l.title}</h4><p className="flex-1 text-sm leading-relaxed text-muted-foreground">{l.summary}</p><p className="flex items-center gap-1.5 font-label text-xs tracking-[0.14em] text-primary"><Clock aria-hidden className="h-3.5 w-3.5" />{l.minutes} min{lessons.done?.has(l.slug) ? ' · Complete' : ''}</p></Link></li>
             ))}</ol>
           </div>
         ))}

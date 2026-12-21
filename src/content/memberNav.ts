@@ -140,6 +140,7 @@ export const MEMBER_DOMAINS: MemberDomain[] = [
         { to: '/moon-calendar', label: 'Moon Calendar', description: 'Coming Moons in your own houses', icon: Repeat },
         { to: '/profection', label: 'This year · Profection', description: 'This year’s focus house', icon: Sun },
         { to: '/solar-return', label: 'Solar Return', description: 'Exact return moment, relocated houses and bi-wheel', icon: Sun },
+        { to: '/progressions', label: 'Progressions', description: 'A day for a year: progressed planets and Moon phase for any date', icon: Sun },
         { to: '/timeline', label: 'Lifetime · Timeline Hall', description: 'Your life phases at a glance', icon: CalendarRange },
         { to: topic('timing'), label: topicTitle('timing'), description: 'Turning points written for you', icon: Sparkles },
       ] },
@@ -471,7 +472,7 @@ const P = (domain: Placement['domain'], level: Placement['level'], note?: string
  */
 export const ROUTE_INVENTORY: Record<string, Placement> = {
   '/ephemeris': P('learn', 'secondary', 'public daily UTC explorer'), '/gift/:token': P('public', 'utility', 'verified recipient claim link; noindex'),
-  '/solar-return': P('explore', 'secondary'), '/bazi': P('explore', 'secondary'), '/chart-dynamics': P('chart', 'secondary'),
+  '/solar-return': P('explore', 'secondary'), '/progressions': P('explore', 'secondary'), '/bazi': P('explore', 'secondary'), '/chart-dynamics': P('chart', 'secondary'),
   '/index': P('public', 'utility', 'redirects to /welcome'), '/welcome': P('public', 'primary'), '/coming-soon': P('public', 'utility', 'coming-soon waitlist preview'), '/april': P('public', 'utility', 'April’s shared report; opens for her account and people she shared her edition with'), '/shared-with-me': P('account', 'utility'),
   '/about': P('learn', 'secondary'), '/characters': P('learn', 'secondary', 'character selection'), '/lp/:slug': P('public', 'utility', 'campaign pages'), '/share/signs': P('public', 'utility', 'shared planet signs'), '/forecast': P('learn', 'secondary'), '/accuracy': P('learn', 'tertiary', 'public accuracy check, from How we calculate and Verify the Sources'), '/shop': P('public', 'utility', 'redirects to /store'), '/learn': P('learn', 'primary'), '/learn/:slug': P('learn', 'tertiary', 'Learn article'), '/blog': P('learn', 'utility', 'redirects to /learn#journal'), '/blog/learn/:slug': P('learn', 'tertiary', 'from the Journal'),
   '/community': P('explore', 'secondary'), '/community/guidelines': P('explore', 'tertiary', 'from Community'), '/community/:id': P('explore', 'tertiary', 'from Community'),

@@ -15,12 +15,13 @@ import { LoShuMatrix } from '@/components/eastern/LoShuMatrix';
 import { SolarReturnOverlay } from '@/components/chart/SolarReturnOverlay';
 import { PlanetarySpeedsTable } from '@/components/chart/PlanetarySpeedsTable';
 import { ChartWheel } from '@/components/chart/ChartWheel';
+import { ProgressedChart } from '@/components/chart/ProgressedChart';
 import { solarReturn } from '@/lib/solarReturn';
 import { jonesShape } from '@/lib/jonesShapes';
 import type { NodeMode } from '@/lib/lunarNodes';
 
-export type WorkbenchMode = 'profection' | 'eastern' | 'solar' | 'dynamics';
-const TITLES: Record<WorkbenchMode, string> = { profection: 'Annual Profections', eastern: 'Four Pillars & Lo Shu', solar: 'Solar Return', dynamics: 'Chart Shapes & Motion' };
+export type WorkbenchMode = 'profection' | 'eastern' | 'solar' | 'dynamics' | 'progressed';
+const TITLES: Record<WorkbenchMode, string> = { profection: 'Annual Profections', eastern: 'Four Pillars & Lo Shu', solar: 'Solar Return', dynamics: 'Chart Shapes & Motion', progressed: 'Secondary Progressions' };
 export default function CalculationWorkbench({ mode }: { mode: WorkbenchMode }) {
   const { birth, error, retry } = useMyBirthState();
   const [nodeMode, setNodeMode] = useState<NodeMode>('mean');
@@ -32,9 +33,10 @@ export default function CalculationWorkbench({ mode }: { mode: WorkbenchMode }) 
       {mode === 'profection' && <ProfectionWheel key={prepared.value.utc.toISOString()} chart={prepared.value} />}
       {mode === 'eastern' && <><BaZiGrid chart={prepared.value} /><LoShuMatrix date={prepared.value.input.date} /></>}
       {mode === 'solar' && <ReturnCalculator key={prepared.value.utc.toISOString()} natal={prepared.value} />}
+      {mode === 'progressed' && <ProgressedChart key={prepared.value.utc.toISOString()} natal={prepared.value} />}
       {mode === 'dynamics' && <><div role="radiogroup" aria-label="Lunar node calculation" className="flex flex-wrap gap-3">{(['mean', 'true'] as const).map(value => <Button key={value} role="radio" aria-checked={nodeMode === value} variant={nodeMode === value ? 'default' : 'outline'} onClick={() => setNodeMode(value)}>{value === 'mean' ? 'Mean Node' : 'True Node'}</Button>)}</div><ShapeView chart={prepared.value} /><ChartWheel r={prepared.value} /><PlanetarySpeedsTable /></>}
     </>}
-    <nav className="flex flex-wrap gap-3 border-t border-border pt-6 text-sm"><Link className="underline underline-offset-4" to="/my-chart">My chart</Link><Link className="underline underline-offset-4" to="/solar-return">Solar Return</Link><Link className="underline underline-offset-4" to="/profection">Profections</Link><Link className="underline underline-offset-4" to="/bazi">Four Pillars & Lo Shu</Link><Link className="underline underline-offset-4" to="/chart-dynamics">Shapes & motion</Link></nav>
+    <nav className="flex flex-wrap gap-3 border-t border-border pt-6 text-sm"><Link className="underline underline-offset-4" to="/my-chart">My chart</Link><Link className="underline underline-offset-4" to="/solar-return">Solar Return</Link><Link className="underline underline-offset-4" to="/progressions">Progressions</Link><Link className="underline underline-offset-4" to="/profection">Profections</Link><Link className="underline underline-offset-4" to="/bazi">Four Pillars & Lo Shu</Link><Link className="underline underline-offset-4" to="/chart-dynamics">Shapes & motion</Link></nav>
   </article>;
 }
 function ShapeView({ chart }: { chart: ChartResult }) {

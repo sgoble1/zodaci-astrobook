@@ -743,6 +743,13 @@
       "when": 1797888741071,
       "tag": "0105_consent_purposes_chart_ids_correction_history_budget_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1797893832557,
+      "tag": "0106_admin_growth_monthly_and_retention",
+      "breakpoints": true
     }
   ]
 }

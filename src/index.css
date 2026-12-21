@@ -416,6 +416,10 @@ body:has(#mobile-menu) [data-generation-notice] { display: none; }
   body:has([data-founder-dock]) [data-sonner-toaster][data-y-position="bottom"] { bottom: calc(4.75rem + env(safe-area-inset-bottom)) !important; }
 }
 /* While the podcast player is open, the end of every page gets room so nothing sits under it. */
+/* The writing-progress notice sits above the player instead of under it. */
+html[data-player-open] [data-generation-notice] { bottom: calc(var(--player-h, 7.5rem) + 1.75rem) !important; }
+@media (max-width: 767px) { html[data-player-open] body:has([data-mobile-tabbar]) [data-generation-notice] { bottom: calc(4.75rem + env(safe-area-inset-bottom) + var(--player-h, 7.5rem) + .75rem) !important; } }
+@media (max-width: 1023px) { html[data-player-open] body:has([data-founder-dock]) [data-generation-notice] { bottom: calc(4.75rem + env(safe-area-inset-bottom) + var(--player-h, 7.5rem) + .75rem) !important; } }
 html[data-player-open] #main-content::after { content: ''; display: block; height: calc(var(--player-h, 7.5rem) + 1rem); }
 
 /* Founder side menu: visible keyboard focus on every link and folding group. */

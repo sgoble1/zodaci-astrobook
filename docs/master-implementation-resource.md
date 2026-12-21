@@ -79,6 +79,30 @@ Each slice is finished, tested and checked in the browser before the next one st
 - **Real testimonials, verified usage numbers and social links** (never invented).
 - **Optional extras:** Google Drive, Calendar, Gmail and Contacts links; birth certificate reading; similar-chart caching; Word export; other languages; other currencies and international shipping; Zodaci Social.
 
+## Part 30 progress — 21 Dec 2026 (draft 4, not yet in the live app)
+| Slice | Status | Note |
+|---|---|---|
+| 0, 1, 2, 3, 5 | Done | Earlier passes |
+| 4 Gift | Built | Full order walk-through waits on an approved test purchase |
+| 6 AI spending | Partial | Daily limits and reconciliation done; cost per call needs live provider answers |
+| 7 Growth numbers | Done | Admin Growth: 12 months of recurring revenue and retention at 1/3/6/12 months; investor page unchanged |
+| 8 Launch checklist | Done | Download added; no automated content check |
+| 9, 10, 12, 14, 17 | Done | Node choice is per page, not saved per member |
+| 11 Reading refresh | Partial | Older-chart marker done; tone and text-library changes not tracked |
+| 13 Cheaper generation | Partial | Placement blocks and limits done; routing and text review wait on the owner |
+| 15, 18, 19, 20 | Waiting | Founder text, paid generation, real names |
+| 16 Moving around | Partial | Recommended block, breadcrumbs, in-place chart prompts; no per-item badge |
+| 21 Retrograde tone | Your decision | Reuse the three existing tones or add a second set |
+| 22 Archive | Done / not possible | Paging done; earlier versions of a reading are not kept |
+| 23 Activity export | Done | Counts only |
+| 24 Polish | Mostly done | Stamps, windowing, cassette player done; founder-document compare and pen-name handle open |
+| 25 Newsletter | Partial | Unsaved warning, copy, 15-minute rule done; sending features wait on the sender domain |
+| 26, 27, 30 | Done | Solar Return, progressions, ephemeris page; Famous Charts waits on sourced data |
+| 28 Academy progress | Done | Video lessons wait on video material |
+| 29 Read-aloud | Done | Uses a voice on the reader's device only |
+
+Item-level evidence: docs/audit/part30-later-slices-2026-12-21.md.
+
 ## Checks for every slice
 - Tests for each rule it touches.
 - Phone and desktop screenshots, signed out and signed in.

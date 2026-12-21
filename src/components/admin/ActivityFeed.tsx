@@ -3,6 +3,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { RefreshCw } from 'lucide-react';
 import { PLAN_NAME, PRICE_TIER } from '@/lib/plans';
+import { activityCountsCsv } from '@/lib/activityExport';
+import { downloadText } from '@/lib/bookFulfillment';
 
 type Row = { id: string; user_id: string; visit_id: string; kind: string; path: string; label: string; detail: Record<string, unknown>; duration_seconds: number | null; device: string; created_at: string };
 type Member = { user_id: string; display_name: string };
@@ -96,6 +98,7 @@ export function ActivityFeed() {
           <select className="border border-border rounded px-2 py-1 bg-background" value={days} onChange={e => setDays(Number(e.target.value))}>{[1, 7, 30, 90].map(d => <option key={d} value={d}>Last {d} day{d > 1 ? 's' : ''}</option>)}</select>
         </label>
         <Button size="sm" variant="outline" onClick={load} disabled={loading}><RefreshCw className="w-3 h-3 mr-1" />{loading ? 'Loading…' : 'Refresh'}</Button>
+        <Button size="sm" variant="outline" disabled={!rows.length} onClick={() => downloadText(`zodaci-activity-counts-${days}d-${new Date().toISOString().slice(0, 10)}.csv`, activityCountsCsv({ pages: stats.pages, tools: stats.tools, media: stats.media.map(([t, m]) => [t, { plays: m.plays, finished: m.finished }]), visits: stats.visits.length, activeSeconds: stats.active }, { everyone: who === EVERYONE, days }))}>Download counts</Button>
         <span className="text-muted-foreground text-xs">Admin only. Private counselor chats are counted as visits, but what anyone types is never recorded.</span>
       </div>
 
