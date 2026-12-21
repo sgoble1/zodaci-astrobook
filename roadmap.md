@@ -814,7 +814,7 @@ Records: docs/audit/A0-baseline-2026-12-13.md, A0-routes.md, A0-functions.md, C0
 - [x] 12 (21 Dec): "Explore sample results" first on the pre-launch page and /welcome; /demo opens on Rosalind's illustrated passage with "What this draws on", ringed chart points, Focused view / Full wheel / Positions, and "Continue this chapter"; resume panel on Consult the Observatory. Record: docs/audit/05-12-chart-facts-visitor-journey-2026-12-21.md. 176 suites / 1,459 tests.
 - [x] 05: fact sheet with method, source and certainty on Placements & Houses (members and demo), with a download; wheel, chapter and download print the same minute.
 - [~] 06: source rules, statement kinds, chart-id comparison and archive correction notes built and tested in src/lib/provenance.ts.
-- [ ] 06 remaining: save the chart id with each generated reading (additive column plus function change, needs deployment approval); owner screen for archive correction notes; mark older readings in lists.
+- [ ] 06 remaining: save the chart id with each generated reading (additive column plus function change, needs deployment approval); owner screen for archive correction notes. (Older readings are now marked on the dashboard shelf as well as on the reading page; not checked in a browser, the example account has no saved readings.)
 - [ ] 05 remaining: independent reference values for aspect direction; more boundary-date, high-latitude and house-system fixtures.
 - [ ] 11 remaining: staging flag for the public results path; visual baselines against the concepts.
 - [ ] 12 remaining: Connection Atlas, ruler network and tradition-specific diagrams as shared pieces.
