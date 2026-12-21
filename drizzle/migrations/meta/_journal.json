@@ -736,6 +736,13 @@
       "when": 1797885321270,
       "tag": "0104_reading_chart_snapshot",
       "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1797888741071,
+      "tag": "0105_consent_purposes_chart_ids_correction_history_budget_admin",
+      "breakpoints": true
     }
   ]
 }

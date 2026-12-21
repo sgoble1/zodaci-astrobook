@@ -15,7 +15,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { useSubscription } from '@/hooks/useSubscription';
 import { usePlan } from '@/hooks/usePlan';
-import { useMyBirth } from '@/lib/myBirth';
+import { toChartInput, useMyBirth } from '@/lib/myBirth';
+import { chartSnapshotId } from '@/lib/chartFacts';
 import { streamImage } from '@/lib/streamImage';
 import { BOOK_SECTIONS, BOOK_VERSIONS, CHAPTER_TABS, COVER_STYLES, EXTRA_SECTION_PRICE, bookPriceList, bookTotal, isEdition, money, versionOf, type Edition } from '@/lib/books';
 import { validateBookOrder } from '@/lib/bookOrder';
@@ -151,7 +152,7 @@ export default function Books() {
       const manuscriptPath = `${sub.userId}/manuscripts/${id}.pdf`;
       const uploadedPdf = await supabase.storage.from('library').upload(manuscriptPath, manuscript.blob, { contentType: 'application/pdf', upsert: true });
       if (uploadedPdf.error) throw uploadedPdf.error;
-      const { error: err } = await supabase.from('book_orders').insert({ id, user_id: sub.userId, edition, format: version.format, base_price_cents: version.price, extra_sections: extras.map(s => s.trim()).filter(Boolean), cover_path: path, cover_style: coverStyleLabel, shipping_address: digital ? {} : address, manuscript_path: manuscriptPath, manuscript_pages: manuscript.pages, ...giftOrderFields(bookFor, recipient, digital, houseSystem) });
+      const { error: err } = await supabase.from('book_orders').insert({ id, user_id: sub.userId, edition, format: version.format, base_price_cents: version.price, extra_sections: extras.map(s => s.trim()).filter(Boolean), cover_path: path, cover_style: coverStyleLabel, shipping_address: digital ? {} : address, manuscript_path: manuscriptPath, manuscript_pages: manuscript.pages, chart_snapshot: bookBirth ? chartSnapshotId(toChartInput(bookBirth)) : null, ...giftOrderFields(bookFor, recipient, digital, houseSystem) });
       if (err) throw err;
       nav(`/orders?order=${id}`);
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not save your order.'); }

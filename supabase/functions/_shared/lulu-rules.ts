@@ -105,6 +105,7 @@ export function luluAddress(a: ShipTo | null | undefined): { address?: Record<st
 export function foilText(name: string | null | undefined) {
   const title = 'AstroBook';
   const clean = (name ?? '').normalize('NFC').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+  // eslint-disable-next-line no-useless-escape -- printer's allowed-character list kept exactly as verified
   const roman = /^[A-Za-z0-9 \[\];',./!`^&*()~+=:?"\-ØŁÀ-ÖØ-öø-žˇ˘°´¨¸¯]+$/;
   let author = clean && roman.test(clean) ? clean : 'Zodaci';
   if (title.length + author.length > 42) author = author.slice(0, 42 - title.length).trim();

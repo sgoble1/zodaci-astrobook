@@ -1,3 +1,5 @@
+import { purposeFilter } from '../_shared/context-consent.ts';
+import { stillCurrent } from '../_shared/completion-fence.ts';
 import { readingJobIsCurrent } from '../_shared/reading-job-rules.ts';
 import { profileSnapshotId } from '../_shared/chart-snapshot.ts';
 import { admitAi, beginProvider, releaseAi, requestKey, settleAi, settled } from '../_shared/ai-admission.ts';
@@ -141,7 +143,7 @@ Deno.serve(async req => {
     if (profile.generation_cancelled) return json({ error: 'Writing was stopped for this chart. Press Resume to continue.' }, 409);
     const { data: paused } = await admin.from('ai_access_pauses').select('message').eq('scope', 'workspace').maybeSingle();
     if (paused) return json({ error: paused.message }, 402);
-    const { data: ctx } = await admin.from('personal_context').select('title,body').eq('owner_id', ownerId).eq('use_in_generation', true).limit(6);
+    const { data: ctx } = await admin.from('personal_context').select('id,title,body').eq('owner_id', ownerId).eq('use_in_generation', true).or(purposeFilter('readings')).limit(6);
     const apiKey = Deno.env.get('LOVABLE_API_KEY'); if (!apiKey) return json({ error: 'AI is not configured.' }, 500);
     // Readings stay included in the plan, but each job is admitted against the daily budgets and its provider use is recorded.
     const adm = await admitAi(admin, { userId: ownerId, feature: 'topic-reading', mode: 'included', key: await requestKey(req, null), snapshot: { page_key, startedBy: user.id, birthSavedAt: profile.onboarded_at } });
@@ -199,6 +201,9 @@ Deno.serve(async req => {
         if (content.length < (teaser ? 200 : 400)) throw new Error('too short');
         content = `${placementsTable(profile)}\n\n${content}`;
         await ensureCurrent();
+        // Notes used here must still be allowed for written readings when the text is saved.
+        const noteIds = (ctx ?? []).map((n: { id: string }) => n.id);
+        if (noteIds.length) { const consent = await stillCurrent(admin, { userId: ownerId, needsPaid: false, contextIds: noteIds, purpose: 'readings' }); if (!consent.ok) throw new Error(`notes: ${consent.reason}`); }
         const finished = await admin.rpc('finish_topic_reading_job', { p_owner_id: ownerId, p_page_key: page_key, p_token: claimed.job_id, p_content: content, p_status: teaser ? 'preview' : have?.status === 'hidden' ? 'hidden' : 'ready', p_birth_saved_at: profile.onboarded_at });
         if (finished.error) throw finished.error;
         if (!finished.data) { await releaseAi(admin, adm.id, 'chart changed or writing stopped'); return; }

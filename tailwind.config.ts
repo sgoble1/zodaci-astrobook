@@ -88,5 +88,6 @@ export default {
       },
     },
   },
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- the plugin is loaded in the form the stack expects
   plugins: [require("tailwindcss-animate")],
 } satisfies Config;

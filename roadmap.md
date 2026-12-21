@@ -800,11 +800,11 @@ Records: docs/audit/A0-baseline-2026-12-13.md, A0-routes.md, A0-functions.md, C0
 - [~] C01–C08, C22, C26 (docs/audit/C01-C26-credit-controls-2026-12-13.md): atomic credit holds, daily budgets, charge-on-saved-result, server-checked sources and one entitlement resolver are built across all 16 AI functions with database and handler tests. Stopped when credits ran out.
 - [x] Re-run the full function suite, Vitest, type check, build and lint (18 Dec: 155 function tests, 1,424 app tests, type check and build pass; lint still fails, see A1). Record: docs/audit/C06-source-authority-2026-12-18.md.
 - [x] 18 Dec: main's a35c9fb1 changes brought into this draft (generated types kept); passage wording and labels now come from the server's copy in all six passage-taking functions; comic-art finished-stream, topic-readings failure/stop and edition-correct rewrite tests added.
-- [ ] Remaining C-items: per-purpose consent for personal notes, admin budget/reconciliation screen.
+- [x] Remaining C-items (21 Dec): per-use consent for personal notes with completion-time checks; admin daily limits and reconciliation list. Record: docs/audit/remaining-work-2026-12-21.md.
 - [ ] Owner decisions from 18 Dec: a failed or stopped reading still uses one credit (F1); a stopped rewrite marks the earlier reading failed (F2); April-only source filter runs only in the browser (F3).
 - [ ] Owner decisions: daily limit values, 3-vs-1 credit price for portraits, uncharged stopped replies, Free access to source answers.
 - [ ] Deploy the changed functions after approval.
-- [ ] A1: lint gate (18 Dec: 135 errors, 124 of them in backend function code) — separate cleanup; decide whether the app's lint should cover backend functions.
+- [x] A1 (21 Dec): lint gate at 0 errors; backend functions stay linted except the untyped-value rule.
 - [ ] Pending evidence: staging recovery drill; founder, shared-space, investor, paid and admin account walkthroughs.
 
 ## Dec 18 — Chart facts and first visitor journey (plan items 05, 06, 11, 12)
@@ -817,7 +817,9 @@ Records: docs/audit/A0-baseline-2026-12-13.md, A0-routes.md, A0-functions.md, C0
 - [x] 05 (21 Dec): clock times inside a daylight-saving change are flagged (skipped or repeated) and make angles and houses provisional; fixtures for the 2020 equinox sign change, both clock changes, 69.6° north in all four house systems with the Porphyry fallback, and aspect direction against three published events (2020 great conjunction, April 2024 New Moon, March 2024 Full Moon).
 - [x] 11 (21 Dec): "Sample results first" switch in Admin › Platform settings (on by default; off restores the earlier first action, the sample stays open), checked both ways in a browser. Reference screenshots saved to Files (zodaci-baselines-2026-12-21).
 - [x] 12 (21 Dec): element and mode balance with real counts, ruler network and Connection Atlas with filters and a list equivalent, on Placements & Houses for members (Pro/Cosmic) and the demo; filters live in the address. 181 suites / 1,484 tests.
-- [ ] 06 still open: founder-owner walkthrough of the correction notes (needs April's account); chart ids for podcasts, Cosmic Studio pieces and book orders; saved (not just on-page) correction history; deploy topic-readings after approval.
-- [ ] 05 still open: reference degrees from a second ephemeris for high-latitude cusps; tradition-specific fixtures beyond the existing accuracy set.
+- [x] 06 (21 Dec): chart ids on episodes, Sky Portraits, Cosmic Studio designs, book orders and comic drafts; saved, append-only correction history.
+- [ ] 06 still open: founder-owner walkthrough of the correction notes and history (needs April's account); the same notes on Shane's and Zac's chapter pages; deploy the changed functions after approval.
+- [x] 05 (21 Dec): Swiss Ephemeris references for high-latitude angles and cusps and a separate-library Ba Zi set, within 0.1°; found and fixed the Ascendant returning the setting point inside the polar circles.
 - [ ] 11 still open: side-by-side comparison with the linked concept images (not available in this draft).
-- [ ] 12 still open: timeline, relationship-comparison and tradition-specific diagrams as shared pieces (existing pages keep their own).
+- [x] 12 (21 Dec): shared timeline, contact grid and tradition diagrams with list/table equivalents; 188 suites / 1,523 tests, 163 backend tests.
+- [ ] 12 still open: transits and profections on the shared timeline; a passage-to-comic step in the demo.

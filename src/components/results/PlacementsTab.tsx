@@ -1,5 +1,6 @@
 import { ChartFactRegister } from '@/components/chart/ChartFactRegister';
 import { ChartConnections } from '@/components/chart/ChartConnections';
+import { ChartOutlook } from '@/components/chart/ChartOutlook';
 import { PlanetOrb } from '@/components/chart/PlanetOrb';
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
@@ -58,6 +59,11 @@ export function PlacementsTab({ chart, timeKnown, plan, loading }: { chart: Char
         <h2 id="pl-connections" className="font-display text-2xl">How this chart connects</h2>
         <p className="mt-1 text-sm text-muted-foreground">Balance, rulers and aspects, drawn from the calculated positions above.</p>
         <div className="mt-4"><TierGate plan={plan} loading={loading} need="full" title="Balance, ruler network and connection atlas"><ChartConnections chart={chart} /></TierGate></div>
+      </section>
+      <section aria-labelledby="pl-outlook">
+        <h2 id="pl-outlook" className="font-display text-2xl">Timeline and other traditions</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Dated retrograde periods ahead, and this chart in Ba Zi, Lo Shu and Eight Mansions terms. Each tradition keeps its own method.</p>
+        <div className="mt-4"><TierGate plan={plan} loading={loading} need="full" title="Timeline and tradition diagrams"><ChartOutlook chart={chart} /></TierGate></div>
       </section>
       <section aria-labelledby="pl-method">
         <h2 id="pl-method" className="font-display text-2xl">How each value was calculated</h2>

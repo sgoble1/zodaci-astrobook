@@ -41,6 +41,7 @@ export function ActivityFeed() {
     setLoading(true);
     const everyone = who === EVERYONE;
     const since = new Date(Date.now() - days * 864e5).toISOString();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- table name is chosen at run time, so the row type is not known here
     const scoped = <T,>(q: T): T => (everyone ? q : (q as any).eq('user_id', who));
     // The backend returns at most 1000 rows per request, so page through (everyone is capped at 5,000 recent events).
     const all: Row[] = [];
@@ -55,8 +56,10 @@ export function ActivityFeed() {
     const sources: [string, string, string][] = [['generated_pages', 'Masterbook chapter', 'owner_id'], ['book_orders', 'Book order', 'user_id'], ['custom_pages', 'Created page', 'owner_id'], ['library_items', 'Added item', 'owner_id'], ['shared_posts', 'Posted', 'author_id'], ['shared_recommendations', 'Recommended', 'author_id'], ['shared_media', 'Uploaded media', 'uploaded_by'], ['shared_wonderings', 'Wondering', 'author_id'], ['workbook_entries', 'Workbook answer', 'owner_id']];
     const out: Made[] = [];
     await Promise.all(sources.map(async ([t, what, col]) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- table name is chosen at run time, so the row type is not known here
       const base = (supabase.from(t as never) as any).select('*');
       const { data: d } = await (everyone ? base : base.eq(col, who)).gte('created_at', since).order('created_at', { ascending: false }).limit(100);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- table name is chosen at run time, so the row type is not known here
       (d ?? []).forEach((r: any) => out.push({ when: r.created_at, what: t === 'library_items' ? (r.kind === 'podcast' ? 'Made podcast' : 'Added file') : what, title: `${t === 'book_orders' ? `${r.edition} · ${r.status}` : r.title || r.caption || r.file_name || 'Saved item'}${everyone && r[col] ? ` · ${nameOf(r[col])}` : ''}` }));
     }));
     setMade(out.sort((a, b) => b.when.localeCompare(a.when)));

@@ -210,6 +210,42 @@ export type Database = {
         }
         Relationships: []
       }
+      archive_correction_notes: {
+        Row: {
+          area: string
+          chapter_key: string
+          chart_snapshot: string
+          created_at: string
+          differs: number
+          id: string
+          notes: Json
+          owner_id: string
+          source_checksum: string
+        }
+        Insert: {
+          area: string
+          chapter_key: string
+          chart_snapshot: string
+          created_at?: string
+          differs?: number
+          id?: string
+          notes: Json
+          owner_id?: string
+          source_checksum: string
+        }
+        Update: {
+          area?: string
+          chapter_key?: string
+          chart_snapshot?: string
+          created_at?: string
+          differs?: number
+          id?: string
+          notes?: Json
+          owner_id?: string
+          source_checksum?: string
+        }
+        Relationships: []
+      }
       audit_log: {
         Row: {
           action: string
@@ -447,6 +483,7 @@ export type Database = {
           admin_note: string
           base_price_cents: number
           carrier: string
+          chart_snapshot: string | null
           checkout_lease: string | null
           checkout_lease_at: string | null
           checkout_session_id: string | null
@@ -488,6 +525,7 @@ export type Database = {
           admin_note?: string
           base_price_cents?: number
           carrier?: string
+          chart_snapshot?: string | null
           checkout_lease?: string | null
           checkout_lease_at?: string | null
           checkout_session_id?: string | null
@@ -529,6 +567,7 @@ export type Database = {
           admin_note?: string
           base_price_cents?: number
           carrier?: string
+          chart_snapshot?: string | null
           checkout_lease?: string | null
           checkout_lease_at?: string | null
           checkout_session_id?: string | null
@@ -768,6 +807,7 @@ export type Database = {
         Row: {
           admin_note: string
           carrier: string
+          chart_snapshot: string | null
           cover_path: string | null
           created_at: string
           id: string
@@ -788,6 +828,7 @@ export type Database = {
         Insert: {
           admin_note?: string
           carrier?: string
+          chart_snapshot?: string | null
           cover_path?: string | null
           created_at?: string
           id?: string
@@ -808,6 +849,7 @@ export type Database = {
         Update: {
           admin_note?: string
           carrier?: string
+          chart_snapshot?: string | null
           cover_path?: string | null
           created_at?: string
           id?: string
@@ -1536,6 +1578,7 @@ export type Database = {
         Row: {
           belongs_to: string
           category: string | null
+          chart_snapshot: string | null
           cover_path: string | null
           created_at: string
           description: string | null
@@ -1554,6 +1597,7 @@ export type Database = {
         Insert: {
           belongs_to?: string
           category?: string | null
+          chart_snapshot?: string | null
           cover_path?: string | null
           created_at?: string
           description?: string | null
@@ -1572,6 +1616,7 @@ export type Database = {
         Update: {
           belongs_to?: string
           category?: string | null
+          chart_snapshot?: string | null
           cover_path?: string | null
           created_at?: string
           description?: string | null
@@ -1887,6 +1932,7 @@ export type Database = {
           created_at: string
           id: string
           owner_id: string
+          purposes: string[] | null
           title: string
           updated_at: string
           use_in_generation: boolean
@@ -1896,6 +1942,7 @@ export type Database = {
           created_at?: string
           id?: string
           owner_id: string
+          purposes?: string[] | null
           title: string
           updated_at?: string
           use_in_generation?: boolean
@@ -1905,6 +1952,7 @@ export type Database = {
           created_at?: string
           id?: string
           owner_id?: string
+          purposes?: string[] | null
           title?: string
           updated_at?: string
           use_in_generation?: boolean
@@ -3424,6 +3472,20 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_ai_budget_overview: {
+        Args: never
+        Returns: {
+          enabled: boolean
+          feature: string
+          global_daily_cap: number
+          members_24h: number
+          reserved_now: number
+          unlimited_daily_cap: number
+          updated_at: string
+          used_24h: number
+          user_daily_cap: number
+        }[]
+      }
       admin_ai_pauses: {
         Args: never
         Returns: {
@@ -3589,6 +3651,16 @@ export type Database = {
       admin_set_admin: {
         Args: { _email: string; _grant: boolean; _note?: string }
         Returns: string
+      }
+      admin_set_ai_budget: {
+        Args: {
+          _enabled: boolean
+          _feature: string
+          _global_daily_cap: number
+          _unlimited_daily_cap: number
+          _user_daily_cap: number
+        }
+        Returns: undefined
       }
       admin_upgrade_funnel: {
         Args: { _days?: number }

@@ -6,6 +6,8 @@ import { counselorContext } from '../_shared/member-profile.ts';
 import { admitAi, endedAs, releaseAi, requestKey, settleAi, settled, withProvider } from '../_shared/ai-admission.ts';
 import { effectiveEntitlement } from '../_shared/entitlement.ts';
 import { FENCE_MESSAGE, stillCurrent } from '../_shared/completion-fence.ts';
+import { purposeFilter } from '../_shared/context-consent.ts';
+import { profileSnapshotId } from '../_shared/chart-snapshot.ts';
 import { resolveSourceScope, sourceTruthRules, validPassages } from '../_shared/source-scope.ts';
 import { speakAll, SPOKEN_STYLE } from '../_shared/speech.ts';
 import { passageBlock, resolvePassageText, sourcesStillCurrent } from '../_shared/source-text.ts';
@@ -75,13 +77,13 @@ Deno.serve(async (req) => {
     // Episodes speak to the creator about their own chart: April's verified profile for April, everyone else their saved chart.
     const who = await counselorContext(sb, admin, u.user.id, u.user.email ?? '');
     if (!who.ok) return json({ error: 'Save your birth details first so the episode can speak to your chart.' }, 400);
-    const { data: saved } = who.privateEdition ? { data: null } : await admin.from('profiles').select('onboarded_at').eq('id', u.user.id).maybeSingle();
+    const { data: saved } = who.privateEdition ? { data: null } : await admin.from('profiles').select('onboarded_at,birth_date,birth_time,lat,lon,tz,house_system').eq('id', u.user.id).maybeSingle();
     const adm = await admitAi(admin, { userId: u.user.id, feature: 'creator-podcast', key: await requestKey(req, ['make-podcast', u.user.id, topic, brief, voice, duration, passages.map(p => p.text.slice(0, 40)).join('|')]), snapshot: { ...sources.snapshot, verifiedText: true, birthSavedAt: saved?.onboarded_at ?? null, tier: ent.tier } });
     if (!adm.ok) return adm.outcome === 'replay' ? json({ id: adm.replay, replay: true }) : json({ error: adm.error }, adm.status);
     undo = async (reason, provider) => { undo = null; await releaseAi(admin, adm.id, reason, provider); };
-    const { data: notes } = await admin.from('personal_context').select('id,title,body').eq('owner_id', u.user.id).eq('use_in_generation', true).order('updated_at', { ascending: false }).limit(6);
+    const { data: notes } = await admin.from('personal_context').select('id,title,body').eq('owner_id', u.user.id).eq('use_in_generation', true).or(purposeFilter('audio')).order('updated_at', { ascending: false }).limit(6);
     const personal = (notes ?? []).map(n => `- ${n.title}: ${String(n.body).slice(0, 500)}`).join('\n');
-    const fence = { userId: u.user.id, birthSavedAt: who.privateEdition ? undefined : (saved?.onboarded_at ?? null), needsPaid: ent.editions.length === 0, contextIds: (notes ?? []).map(n => n.id as string) };
+    const fence = { userId: u.user.id, birthSavedAt: who.privateEdition ? undefined : (saved?.onboarded_at ?? null), needsPaid: ent.editions.length === 0, contextIds: (notes ?? []).map(n => n.id as string), purpose: 'audio' as const };
     const checkpoint = async () => {
       const current = await stillCurrent(admin, fence);
       if (!current.ok) return FENCE_MESSAGE[current.reason];
@@ -120,7 +122,7 @@ Deno.serve(async (req) => {
     const coverUp = await admin.storage.from('library').upload(coverPath, cover, { contentType: 'image/svg+xml' });
     if (coverUp.error) { await admin.storage.from('library').remove([path]); await undo?.('storage failed'); return json({ error: 'Could not save the episode cover. You were not charged.' }, 500); }
     const citations = passages.map(p => ({ title: p.source, text: p.text, loc: p.loc, href: p.href ?? '', n: p.n }));
-    const ins = await admin.from('library_items').insert({ kind: 'podcast', title: topic, description: script.split(/(?<=[.!?])\s/).slice(0, 2).join(' '), category: 'Created episodes', file_path: path, cover_path: coverPath, shared_with_space: shared, file_name: name, mime_type: 'audio/wav', size_bytes: file.length, owner_id: u.user.id, sections: [{ title: 'Episode transcript', text: script }, ...citations] }).select('id').single();
+    const ins = await admin.from('library_items').insert({ kind: 'podcast', title: topic, description: script.split(/(?<=[.!?])\s/).slice(0, 2).join(' '), category: 'Created episodes', file_path: path, cover_path: coverPath, shared_with_space: shared, file_name: name, mime_type: 'audio/wav', size_bytes: file.length, owner_id: u.user.id, chart_snapshot: profileSnapshotId(saved), sections: [{ title: 'Episode transcript', text: script }, ...citations] }).select('id').single();
     if (ins.error || !ins.data) { await admin.storage.from('library').remove([path, coverPath]); await undo?.('save failed'); return json({ error: 'Could not list the episode. You were not charged.' }, 500); }
     // Charge only against the saved episode; if the charge cannot be recorded, the episode and its files are removed.
     const done = await settleAi(admin, adm.id, ins.data.id); undo = null;

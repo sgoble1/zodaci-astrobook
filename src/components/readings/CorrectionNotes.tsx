@@ -1,17 +1,19 @@
-import { useMemo } from 'react';
+import { lazy, Suspense, useMemo } from 'react';
 import { computeChart } from '@/lib/astro';
 import { toChartInput, type MyBirth } from '@/lib/myBirth';
 import { chartSnapshotId } from '@/lib/chartFacts';
 import { readingFacts } from '@/lib/readingInsights';
 import { claimsFromPlacements, reconcileArchive, type CorrectionNote } from '@/lib/provenance';
 
+const CorrectionHistory = lazy(() => import('./CorrectionHistory'));
+
 const LABEL: Record<CorrectionNote['status'], string> = { agrees: 'Matches', differs: 'Differs', unresolved: 'Cannot be checked', unsupported: 'Not a chart statement' };
 
 /**
  * Owner-only correction notes for an archive chapter: each placement the chapter writes out, beside what the owner's
- * calculated chart gives. The chapter's wording is never changed; the notes are worked out on the page and not saved.
+ * calculated chart gives. The chapter's wording is never changed; the notes are worked out on the page, and the owner can save a dated record of them (history, when `history` is given).
  */
-export default function CorrectionNotes({ content, birth, className = '' }: { content: string; birth: MyBirth; className?: string }) {
+export default function CorrectionNotes({ content, birth, className = '', history }: { content: string; birth: MyBirth; className?: string; history?: { area: 'april' | 'shane' | 'zac'; chapterKey: string; ownerId: string } }) {
   const result = useMemo(() => {
     try {
       const chart = computeChart(toChartInput(birth));
@@ -34,6 +36,7 @@ export default function CorrectionNotes({ content, birth, className = '' }: { co
         <p className="text-xs text-muted-foreground"><span className={n.status === 'differs' ? 'font-medium text-foreground' : ''}>{LABEL[n.status]}.</span> {n.note}</p>
       </li>)}</ul>
     </details>}
+    {history && notes.length > 0 && <Suspense fallback={null}><CorrectionHistory {...history} content={content} chartId={id} notes={notes} /></Suspense>}
     <p className="text-[11px] leading-snug text-muted-foreground">Compared with chart <span className="font-mono">{id}</span>. Signs are compared; degrees and houses only where the chapter states them.</p>
   </aside>;
 }

@@ -1,3 +1,4 @@
+import { useSession } from '@/hooks/useLibrary';
 import { LoadFailed } from '@/components/common/LoadFailed';
 import { withPlates } from '@/content/plates';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
@@ -26,6 +27,7 @@ export default function MasterbookChapter() {
   const { id = '' } = useParams();
   const owns = useOwnsEdition('april');
   const birth = useMyBirth();
+  const session = useSession();
   const [entries, setEntries] = useState<MbEntry[]>([]);
   const [text, setText] = useState<string | null>(null);
   useEffect(() => { loadIndex().then(setEntries).catch(() => setEntries([])); }, []);
@@ -76,7 +78,7 @@ export default function MasterbookChapter() {
           </div>
         )}
         {text && <ReadingInsights content={text} sections={toc.length} className="mt-10 2xl:hidden" />}
-        {text && owns === true && birth && <Suspense fallback={<p role="status" className="mt-6 text-sm text-muted-foreground">Comparing with your calculated chart…</p>}><CorrectionNotes content={text} birth={birth} className="mt-6" /></Suspense>}
+        {text && owns === true && birth && <Suspense fallback={<p role="status" className="mt-6 text-sm text-muted-foreground">Comparing with your calculated chart…</p>}><CorrectionNotes content={text} birth={birth} className="mt-6" history={session?.user.id ? { area: 'april', chapterKey: id, ownerId: session.user.id } : undefined} /></Suspense>}
         {src && <div className="parchment p-4 mt-10 text-xs text-muted-foreground">
           <span className="font-label tracking-[0.14em] text-primary">Source</span> · {src.title}{e ? ` — ${e.label}: ${e.title}` : ''} · transcribed verbatim. {e?.doc && src ? <Link to={`/masterbook/pdf/${encodeURIComponent(src.id)}?page=${e.page ?? 1}`} className="underline">Open the PDF in the app</Link> : <Link to="/sources" className="underline">View or download the original</Link>} · <Link to={`/ask${e?.doc ? `?doc=${e.doc}` : '?doc=masterbook'}`} className="underline">Ask about this document</Link>
         </div>}

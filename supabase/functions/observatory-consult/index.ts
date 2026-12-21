@@ -1,3 +1,4 @@
+import { purposeFilter } from "../_shared/context-consent.ts";
 import { corsHeaders } from '../_shared/cors.ts';
 import { requestDeadline } from '../_shared/request-deadline.ts';
 import { plainResponseStream } from '../_shared/plain-response-stream.ts';
@@ -43,7 +44,7 @@ Deno.serve(async (req) => {
     // Owner-scoped reads through the member's own session (RLS keeps them to their rows).
     const [obs, ctx] = await Promise.all([
       sb.from("observation_log").select("observed_at,location,notes,tags").eq("owner_id", u.user.id).order("observed_at", { ascending: false }).limit(6),
-      sb.from("personal_context").select("title,body").eq("owner_id", u.user.id).eq("use_in_generation", true).order("updated_at", { ascending: false }).limit(6),
+      sb.from("personal_context").select("title,body").eq("owner_id", u.user.id).eq("use_in_generation", true).or(purposeFilter("consult")).order("updated_at", { ascending: false }).limit(6),
     ]);
     const sky = (Array.isArray(body.sky) ? body.sky : []).slice(0, 12).map(s => clip(s, 220)).filter(Boolean);
     const chapter = body.chapter?.title ? `${clip(body.chapter.title, 120)} — ${clip(body.chapter.summary, 400)}` : "";

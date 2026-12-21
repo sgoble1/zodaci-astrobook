@@ -1,3 +1,4 @@
+import { ChartComparison } from '@/components/chart/ChartComparison';
 import { confirmAction } from '@/components/common/ConfirmHost';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -171,6 +172,7 @@ function Detail({ rel, self }: { rel: Relationship; self: RelationshipSelf }) {
       <Sec id="synastry" n="VI" title="Planet-to-planet contacts (synastry)" level={lvl} note="Orbs: conjunction/opposition 7°, trine/square 6°, sextile 4°. With no birth time, Moon contacts over 3° are left out." intro="Planet contacts show where your energies meet directly: conjunctions blend, trines flow, squares create productive friction.">
         <p className="text-sm text-muted-foreground">{ia.length} contacts found; strongest first.</p>
         <ul className="space-y-1 text-sm">{top.map((x, i) => <li key={i} className="border-b border-border/50 pb-1"><b>{me === 'You' ? 'Your' : me} {x.aName} {x.symbol} {N} {x.bName}</b> <span className="text-xs text-muted-foreground">{x.type} · {x.orb.toFixed(1)}° · {x.tone}</span>{x.uncertain && <ConfidenceBadge compact level="ambiguous" note="Involves an untimed Moon." />}<p>{x.text}</p></li>)}</ul>
+        <details className="mt-3"><summary className="min-h-11 cursor-pointer content-center font-medium">Contact grid</summary><div className="mt-3"><ChartComparison a={A} b={B} aLabel={me} bLabel={N} /></div></details>
       </Sec>
 
       <Sec id="overlays" n="VII" title="House overlays" level={timeKnown ? 'derived' : 'ambiguous'} note="Which area of life each person’s planets light up in the other’s chart." intro="House overlays show which area of life the other person activates: their planets fall into your houses and light up those themes.">

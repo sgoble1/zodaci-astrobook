@@ -15,7 +15,7 @@
 - April pages use aprilOnly(): Shane chart/family/home appears only in Relationships. Never infer family/ancestry/childhood from symbolism; use verified placements/home guidance.
 - Social Integration has owner-only conversations and a separate counselor; history never enters shared chat or therapy.
 - Counselors replay full sessions with verified profiles; retain session corrections, never claim hidden cross-session learning.
-- Personal context is owner-only/opt-in; user reports never override chart facts.
+- Personal context is owner-only, opt-in per use and re-checked before saving; user reports never override chart facts.
 - Workspace Wonderings use separate member policies; relationship notes remain owner-only.
 - Public community tables stay separate from private workspaces; public reads/owner-only posting must not expose private feeds.
 - Signed-out AppShell shows public chrome only on SIGNED_OUT_PATHS, otherwise /auth?next=; no member menu/data.

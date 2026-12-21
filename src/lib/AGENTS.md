@@ -45,3 +45,8 @@
 - synthesis.ts (paradoxes, Western×BaZi cross-check, ledger) is deterministic; vignettes are possibility-framed and Moon/house content is dropped for untimed charts.
 - chartFacts is the one register of printed chart values (method, source, version, certainty) and provenance resolves what a passage draws on from it; pages, the wheel highlight and the fact-sheet download read these, never hand-typed degrees, so the same fact cannot print two ways.
 - chartDiagrams counts balance, ruler trails and aspect links from the calculated chart only (no scores); chartSnapshotId and supabase/functions/_shared/chart-snapshot.ts must give the same id (chartSnapshot.test.ts), so a reading saved with a chart id is compared by it and older rows fall back to the save date.
+- contextConsent mirrors supabase/functions/_shared/context-consent.ts (tested together): a personal note is used for one purpose only when switched on and listing it; purposes null keeps the old all-uses meaning.
+- Shared diagrams (retrogradeTimeline, comparisonGrid, traditionView in chartDiagrams) take calculated data only and every drawing ships with its list or table; ChartComparison never scores.
+- The Ascendant is always the degree rising in the east (within 180° after the Midheaven); src/lib/fixtures/independentReference.json holds Swiss Ephemeris and separate-library values the app did not produce, checked within 0.1°.
+- correctionHistory saves comparisons to append-only archive_correction_notes with a checksum of the chapter, never its text; aiBudgets mirrors the admin_set_ai_budget rules.
+- The app has no QueryClientProvider; new data views use hooks/useAsyncData rather than TanStack Query.

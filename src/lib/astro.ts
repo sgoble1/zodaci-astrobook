@@ -120,7 +120,10 @@ function angles(d: Date, lat: number, lon: number) {
   const r = ramc * rad, phi = lat * rad;
   const mc = norm(Math.atan2(Math.sin(r), Math.cos(r) * Math.cos(eps)) / rad);
   const ascAt = (rr: number, ff: number) => norm(Math.atan2(Math.cos(rr), -(Math.sin(rr) * Math.cos(eps) + Math.tan(ff) * Math.sin(eps))) / rad);
-  const asc = ascAt(r, phi);
+  let asc = ascAt(r, phi);
+  // Inside the polar circles the formula can return the point setting in the west. The Ascendant is the degree rising in
+  // the east, which always lies within 180° after the Midheaven, so the opposite point is taken (as the Swiss Ephemeris does).
+  if (norm(asc - mc) > 180) asc = norm(asc + 180);
   // Vertex: the western ecliptic–prime-vertical intersection (ascendant of the co-latitude, RAMC + 180°).
   const vertex = ascAt(r + Math.PI, Math.PI / 2 - phi);
   return { asc, mc, vertex, ramc, eps };

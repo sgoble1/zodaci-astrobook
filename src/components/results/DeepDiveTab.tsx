@@ -36,7 +36,7 @@ export function DeepDiveTab({ chart, date, timeKnown, plan, loading }: { chart: 
       </section>
       <section aria-labelledby="dd-lots" className="space-y-3">
         <h2 id="dd-lots" className="font-display text-2xl">Hermetic lots and timing</h2>
-        <TierGate plan={plan} loading={loading} need="creator" title="Arabic Parts and annual profections" preview={lots.length ? `${lots.length} Hermetic lots calculated from your Ascendant, plus this year\'s profection.` : undefined}>
+        <TierGate plan={plan} loading={loading} need="creator" title="Arabic Parts and annual profections" preview={lots.length ? `${lots.length} Hermetic lots calculated from your Ascendant, plus this year's profection.` : undefined}>
           {lots.length ? <ul className="grid gap-3 md:grid-cols-2">{lots.map(l => <li key={l.name} className="rounded-lg border border-border bg-card p-4"><p className="font-medium">{l.name} · {l.text}</p><p className="mt-1 text-sm">The point of {l.theme}.</p><p className="mt-1 text-xs text-muted-foreground">{l.formula}</p></li>)}</ul>
             : <p className="rounded border border-border bg-card p-4 text-sm">The lots are measured from the Ascendant, so they need an exact birth time.</p>}
           <ul className="mt-3 space-y-2">{timing.map(d => <li key={d.id} className="rounded border border-border bg-card p-4 text-sm"><span className="font-medium">{d.title}.</span> {d.text} <span className="block text-xs text-muted-foreground">Based on: {d.basis}</span></li>)}</ul>

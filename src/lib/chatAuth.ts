@@ -16,7 +16,7 @@ export async function authenticatedFunctionHeaders() {
 }
 
 export function friendlyChatError(error: Error) {
-  if (/401|unauthorized|\{\"ok\":false\}/i.test(error.message)) return 'Your sign-in has expired. Please sign in again.';
+  if (/401|unauthorized|\{"ok":false\}/i.test(error.message)) return 'Your sign-in has expired. Please sign in again.';
   try {
     const parsed = JSON.parse(error.message) as { error?: string };
     return parsed.error || error.message;

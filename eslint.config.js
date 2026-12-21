@@ -23,4 +23,10 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
     },
   },
+  {
+    // Backend functions are Deno code: they take untyped database rows and JSON bodies and already carry
+    // deno-lint's own no-explicit-any exemptions, so that one rule is not enforced there. Every other rule is.
+    files: ["supabase/functions/**/*.{ts,tsx}"],
+    rules: { "@typescript-eslint/no-explicit-any": "off" },
+  },
 );

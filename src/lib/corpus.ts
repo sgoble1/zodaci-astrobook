@@ -11,7 +11,7 @@ const titleFor = (fileName: string) => BUILT_IN_SOURCES.find(s => s.fileName ===
 
 /** Split text into ~180-word passages on paragraph boundaries. */
 function chunk(text: string, max = 180): string[] {
-  const paras = text.split(/\n{2,}|\n(?=[A-Z•\-])/).map(p => p.trim()).filter(Boolean);
+  const paras = text.split(/\n{2,}|\n(?=[A-Z•-])/).map(p => p.trim()).filter(Boolean);
   const out: string[] = []; let cur = '';
   for (const p of paras) {
     if ((cur + ' ' + p).split(/\s+/).length > max && cur) { out.push(cur); cur = p; } else cur = cur ? cur + '\n' + p : p;

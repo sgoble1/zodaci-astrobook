@@ -7,6 +7,7 @@ import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settl
 import { passageBlock, SOURCES_CHANGED, sourcesStillCurrent, verifiedSources } from '../_shared/source-text.ts';
 import { sourceTruthRules } from '../_shared/source-scope.ts';
 import { FENCE_MESSAGE, stillCurrent } from '../_shared/completion-fence.ts';
+import { purposeFilter } from '../_shared/context-consent.ts';
 import { ATTRIBUTION_RULE, attributionNote, unattributedClaims } from '../_shared/attribution.ts';
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -44,7 +45,7 @@ Deno.serve(async (req) => {
     const adm = await admitAi(admin, { userId: u.user.id, feature: FEATURE, key: await requestKey(req, null), snapshot: src.snapshot });
     if (!adm.ok) return json({ error: adm.error }, adm.status);
     undo = async (reason, provider) => { undo = null; await releaseAi(admin, adm.id, reason, provider); };
-    const { data: notes } = await admin.from('personal_context').select('id,title,body').eq('owner_id', u.user.id).eq('use_in_generation', true).order('updated_at', { ascending: false }).limit(8);
+    const { data: notes } = await admin.from('personal_context').select('id,title,body').eq('owner_id', u.user.id).eq('use_in_generation', true).or(purposeFilter('readings')).order('updated_at', { ascending: false }).limit(8);
     const personal = (notes ?? []).map(n => `- ${n.title}: ${String(n.body).slice(0, 600)}`).join('\n');
 
     const ctx = passageBlock(passages, 2200);
@@ -64,7 +65,7 @@ Mark anything that is not from the chart or a passage as "(general astrological 
     if (!text) { await undo?.('empty output', 'failed'); return json({ error: 'The page came back empty. You were not charged. Please try again.' }, 502); }
     // Nothing is handed over if a source was closed to this reader, or a personal note was switched off, while it was written.
     if (!(await sourcesStillCurrent(sb, src.scope))) { await undo?.('source access changed'); return json({ error: SOURCES_CHANGED }, 409); }
-    const fence = await stillCurrent(admin, { userId: u.user.id, needsPaid: false, contextIds: (notes ?? []).map(n => n.id as string) });
+    const fence = await stillCurrent(admin, { userId: u.user.id, needsPaid: false, contextIds: (notes ?? []).map(n => n.id as string), purpose: 'readings' });
     if (!fence.ok) { await undo?.(`stale: ${fence.reason}`); return json({ error: FENCE_MESSAGE[fence.reason] }, 409); }
     // The page text is only handed over once its charge is recorded.
     const done = await settleAi(admin, adm.id, 'returned-text'); undo = null;

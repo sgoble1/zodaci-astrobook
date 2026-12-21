@@ -3,6 +3,7 @@ import { Download, Loader2, Save, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { computeChart } from '@/lib/astro';
+import { chartSnapshotId } from '@/lib/chartFacts';
 import { toChartInput, useMyBirth } from '@/lib/myBirth';
 import { CREATION_SIZE, CREATION_STYLES, affirmationFor, badgeLines, journalPrompts, placementLine, tarotBirthCard, type CreationKind, type CreationStyle } from '@/lib/creations';
 import { transitsTo } from '@/lib/transitOverlay';
@@ -128,7 +129,7 @@ export function CreationMaker() {
     try {
       const { data: u } = await supabase.auth.getUser(); if (!u.user) throw new Error('Please sign in.');
       const file = new File([await blob()], fileName(), { type: 'image/png' });
-      await lib.upload(file, { title: `${CREATION_SIZE[kind].label}${kind === 'card' ? ` · ${planet}` : ''} · ${STYLES[style]}`, category: kind }, u.user.id);
+      await lib.upload(file, { title: `${CREATION_SIZE[kind].label}${kind === 'card' ? ` · ${planet}` : ''} · ${STYLES[style]}`, category: kind, chart_snapshot: chart ? chartSnapshotId(chart.input) : null }, u.user.id);
       setMsg('Saved to My creations below.');
     } catch (e) { setMsg(e instanceof Error ? e.message : 'Could not save.'); } finally { setBusy(false); }
   };

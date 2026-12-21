@@ -1,3 +1,4 @@
+import { chartSnapshotId } from '@/lib/chartFacts';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { guideFor } from '@/lib/memberCharacter';
 import { BookOpen, Download, Printer, RefreshCw, Sparkles } from 'lucide-react';
@@ -80,7 +81,7 @@ export function ComicQueue() {
       if (!r.s.birth_date || r.s.lat == null || r.s.lon == null || !r.s.tz) return [];
       const chart = computeChart({ date: r.s.birth_date, time: r.s.birth_time || null, lat: r.s.lat, lon: r.s.lon, tz: r.s.tz, placeLabel: r.s.place_label ?? '', placeSource: 'geocoded', houseSystem: (r.s.house_system as HouseSystem) || 'placidus' });
       const script = buildComicPreview(chart, { reader: r.s.display_name || r.s.shipping_address?.name || 'Reader', month, issueNumber: r.number, guide: guideFor(characterOf.get(r.s.user_id)), dreamDates: datesOf.get(r.s.user_id) ?? [] });
-      return [{ user_id: r.s.user_id, subscription_id: r.s.subscription_id, issue_month: key, issue_number: r.number, status: 'draft', title: script.title.slice(0, 200), script: script as never }];
+      return [{ user_id: r.s.user_id, subscription_id: r.s.subscription_id, issue_month: key, issue_number: r.number, status: 'draft', title: script.title.slice(0, 200), script: script as never, chart_snapshot: chartSnapshotId(chart.input) }];
     });
     const { error } = await supabase.from('comic_issues').upsert(made, { onConflict: 'subscription_id,issue_month', ignoreDuplicates: true });
     setBusy('');

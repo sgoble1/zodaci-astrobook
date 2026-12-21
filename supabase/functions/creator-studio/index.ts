@@ -6,6 +6,8 @@ import { createResponsesCall, gatewayError } from '../_shared/responses.ts';
 import { admitAi, releaseAi, requestKey, settleAi, settled, withProvider } from '../_shared/ai-admission.ts';
 import { effectiveEntitlement } from '../_shared/entitlement.ts';
 import { FENCE_MESSAGE, stillCurrent } from '../_shared/completion-fence.ts';
+import { purposeFilter, type Purpose } from '../_shared/context-consent.ts';
+import { profileSnapshotId } from '../_shared/chart-snapshot.ts';
 import { knowledgeBlock, LIMITS, selectSources, topicTerms } from '../_shared/source-selection.ts';
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -100,9 +102,11 @@ Deno.serve(async (req) => {
     const refuse = async (body: Record<string, unknown>, status: number, reason: string, provider?: 'failed' | 'interrupted') => { await releaseAi(admin, adm.id, reason, provider); held = null; return json(body, status); };
 
     // Scoped retrieval: opted-in notes only, chapters matched in the database by topic words, text fetched only for the few used.
+    // Notes are used only for the purpose their owner allowed: episodes read audio notes, written pieces Cosmic Studio notes.
+    const purpose: Purpose = kind === 'podcast' ? 'audio' : 'studio';
     const facts = chartFacts(profile);
     const terms = topicTerms(topic);
-    const { data: contexts, error: contextError } = await admin.from('personal_context').select('id,title,body,use_in_generation').eq('owner_id', user.id).eq('use_in_generation', true).order('updated_at', { ascending: false }).limit(LIMITS.candidates);
+    const { data: contexts, error: contextError } = await admin.from('personal_context').select('id,title,body,use_in_generation').eq('owner_id', user.id).eq('use_in_generation', true).or(purposeFilter(purpose)).order('updated_at', { ascending: false }).limit(LIMITS.candidates);
     let chapterRows: { id: string; title: string; content?: string }[] = [];
     let chapterError: unknown = null;
     if (terms.length) {
@@ -118,7 +122,7 @@ Deno.serve(async (req) => {
     if (contextError || chapterError) return await refuse({ error: 'Your personal knowledge could not be loaded safely.' }, 500, 'sources unavailable');
     const selected = selectSources(topic, contexts ?? [], chapterRows);
     const knowledge = knowledgeBlock(selected);
-    const fence = { userId: user.id, birthSavedAt: profile.onboarded_at as string | null, needsPaid: true, contextIds: selected.contexts.map(c => c.id), workspaceId: workspaceId ?? null };
+    const fence = { userId: user.id, birthSavedAt: profile.onboarded_at as string | null, needsPaid: true, contextIds: selected.contexts.map(c => c.id), workspaceId: workspaceId ?? null, purpose };
 
     if (kind === 'chapter' || kind === 'starter') {
       let claimToken: string | null = null;
@@ -190,7 +194,7 @@ Deno.serve(async (req) => {
     const path = `${user.id}/podcast/${Date.now()}-${name}`;
     const up = await admin.storage.from('library').upload(path, file, { contentType: 'audio/wav' });
     if (up.error) return await refuse({ error: 'Could not save the audio. You were not charged.' }, 500, 'storage failed');
-    const ins = await admin.from('library_items').insert({ kind: 'podcast', title: topic, description: script.split(/(?<=[.!?])\s/).slice(0, 2).join(' '), category: 'My episodes', file_path: path, shared_with_space: false, workspace_id: workspaceId ?? null, file_name: name, mime_type: 'audio/wav', size_bytes: file.length, owner_id: user.id, sections: [{ title: 'Episode transcript', text: script }] }).select('id').single();
+    const ins = await admin.from('library_items').insert({ kind: 'podcast', title: topic, description: script.split(/(?<=[.!?])\s/).slice(0, 2).join(' '), category: 'My episodes', file_path: path, shared_with_space: false, workspace_id: workspaceId ?? null, file_name: name, mime_type: 'audio/wav', size_bytes: file.length, owner_id: user.id, chart_snapshot: profileSnapshotId(profile), sections: [{ title: 'Episode transcript', text: script }] }).select('id').single();
     if (ins.error || !ins.data) { await admin.storage.from('library').remove([path]); return await refuse({ error: 'Could not list the episode. You were not charged. Please try again.' }, 500, 'save failed'); }
     const done = await settleAi(admin, adm.id, ins.data.id); held = null;
     if (!settled(done)) {

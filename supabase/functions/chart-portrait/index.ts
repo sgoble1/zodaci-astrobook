@@ -1,3 +1,4 @@
+import { profileSnapshotId } from "../_shared/chart-snapshot.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { admitAi, releaseAi, requestKey, settleAi, settled, withProvider } from '../_shared/ai-admission.ts';
 import { hasFullAccess } from "../_shared/chat-guard.ts";
@@ -23,7 +24,7 @@ Deno.serve(async (req) => {
     if (!u?.user) return json({ error: "Sign in first." }, 401);
     admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     if (!(await hasFullAccess(admin, u.user.id))) return json({ error: "Sky Portraits are part of Pro and Cosmic." }, 403);
-    const { data: prof } = await admin.from("profiles").select("chart").eq("id", u.user.id).maybeSingle();
+    const { data: prof } = await admin.from("profiles").select("chart,birth_date,birth_time,lat,lon,tz,house_system").eq("id", u.user.id).maybeSingle();
     const chart = (prof as { chart?: { bodies?: { key: string; lon: number }[]; asc?: number | null; elements?: Record<string, number> } } | null)?.chart;
     const sun = sign(chart?.bodies?.find(b => b.key === "sun")?.lon);
     const moon = sign(chart?.bodies?.find(b => b.key === "moon")?.lon);
@@ -50,7 +51,7 @@ Deno.serve(async (req) => {
     const st = await admin.storage.from("library").upload(path, bytes, { contentType: "image/png" });
     if (st.error) return await refuse("The portrait was drawn but could not be saved. You were not charged.", 500, "storage failed");
     const title = `Sky Portrait · ${sun} Sun, ${moon} Moon${rising ? `, ${rising} Rising` : ""}`;
-    const ins = await admin.from("library_items").insert({ kind: "creation", title, category: "Sky Portraits", file_path: path, file_name: "sky-portrait.png", mime_type: "image/png", size_bytes: bytes.length, owner_id: u.user.id, shared_with_space: false }).select("id").single();
+    const ins = await admin.from("library_items").insert({ kind: "creation", title, category: "Sky Portraits", file_path: path, file_name: "sky-portrait.png", mime_type: "image/png", size_bytes: bytes.length, owner_id: u.user.id, shared_with_space: false, chart_snapshot: profileSnapshotId(prof) }).select("id").single();
     if (ins.error || !ins.data) { await admin.storage.from("library").remove([path]); return await refuse("The portrait was drawn but could not be saved. You were not charged.", 500, "save failed"); }
     // Charge only against the saved portrait; if the charge cannot be recorded, nothing is left behind.
     const done = await settleAi(admin, adm.id, ins.data.id); held = null;
