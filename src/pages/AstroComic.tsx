@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PaintedPlate } from '@/components/art/PaintedPlate';
 import { PAINTED } from '@/content/paintedArt';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -18,6 +18,8 @@ import { SAMPLE_READER } from '@/content/sampleBookLeaves';
 import { PersonalizationCallout } from '@/components/books/PersonalizationStory';
 import { useNextComicIssue } from '@/hooks/useNextComicIssue';
 import { comicIssueTitle } from '@/lib/shopPresentation';
+import { journeyFromParams } from '@/lib/sampleJourney';
+import { SampleComicMatch } from '@/components/sample/SampleComicMatch';
 
 
 const PAGE_MAP: [string, string][] = [
@@ -38,6 +40,10 @@ export default function AstroComic() {
   const [error, setError] = useState('');
   // Returning from sign-up with a chosen plan opens checkout straight away.
   useEffect(() => { if (session && isComicPlan(initial) && params.get('buy') === '1') setCheckout(true); }, [session?.user.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A visitor arriving from a sample chapter in the demo sees the matching comic page first, with the way back.
+  const journey = useMemo(() => journeyFromParams(params), [params]);
+  const cameFrom = journey?.index;
+  useEffect(() => { if (cameFrom === undefined) return; const el = document.getElementById('from-chapter'); el?.scrollIntoView({ block: 'start' }); el?.focus({ preventScroll: true }); }, [cameFrom]);
   const first = firstIssueMonth(new Date());
   const issue = useNextComicIssue();
   const nextIssue = comicIssueTitle({ signedIn: !!session, purchased: issue.purchased, next: issue.next });
@@ -48,6 +54,7 @@ export default function AstroComic() {
   };
   return (
     <article className="space-y-20">
+      {journey && <SampleComicMatch journey={journey} />}
       <PaymentTestModeBanner />
       <section className="product-page-opening obs-panel">
         <div>

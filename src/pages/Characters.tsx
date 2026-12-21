@@ -23,14 +23,15 @@ function Portrait({ index, className }: { index: number; className?: string }) {
 export default function Characters() {
   usePageMeta('Choose your character — Zodaci', 'Meet the Astral Research Authority staff and choose the observatory character who represents you.');
   const session = useSession();
+  const userId = session?.user.id;
   const [chosen, setChosen] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   useEffect(() => {
-    if (!session) { setChosen(null); return; }
+    if (!userId) { setChosen(null); return; }
     let on = true;
-    supabase.from('member_characters').select('character_id').eq('user_id', session.user.id).maybeSingle().then(({ data }) => { if (on) setChosen(data?.character_id ?? null); });
+    supabase.from('member_characters').select('character_id').eq('user_id', userId).maybeSingle().then(({ data }) => { if (on) setChosen(data?.character_id ?? null); });
     return () => { on = false; };
-  }, [session?.user.id]);
+  }, [userId]);
   const choose = async (id: string) => {
     if (!session) { window.location.assign(`/auth?next=${encodeURIComponent('/characters')}`); return; }
     setSaving(true);

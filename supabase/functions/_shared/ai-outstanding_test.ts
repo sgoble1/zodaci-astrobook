@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 // Closes the tests left open in the C01–C26 audit: a finished comic-art stream, topic-reading failure and stop paths,
 // and the edition-correct full-rewrite path. Draft backend, fictional fixtures and mocked providers only.
 // deno-lint-ignore-file no-explicit-any

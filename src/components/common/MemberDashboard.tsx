@@ -32,6 +32,7 @@ export function MemberDashboard() {
   const birth = useMyBirth();
   const me = characterOrDefault(useMyCharacter());
   const session = useSession();
+  const userId = session?.user.id;
   const access = usePlan();
   const bookmarks = useBookmarks();
   const recent = useRecentReading(3);
@@ -43,18 +44,18 @@ export function MemberDashboard() {
   const [loading, setLoading] = useState(true);
   const [retry, setRetry] = useState(0);
   useEffect(() => {
-    if (!session) return;
+    if (!userId) return;
     let alive = true;
     setLoading(true); setError(false);
-    try { setVisit(JSON.parse(localStorage.getItem(readingVisitKey(session.user.id)) ?? 'null')); } catch { setVisit(null); }
-    void supabase.from('profiles').select('onboarded_at').eq('id', session.user.id).maybeSingle().then(({ data }) => { if (alive) setBirthSavedAt(data?.onboarded_at ?? null); });
-    void Promise.all([loadMyTopicReadings(), supabase.from('book_orders').select('id,status,edition,format').eq('user_id', session.user.id).order('created_at', { ascending: false }).limit(3)]).then(([rows, result]) => {
+    try { setVisit(JSON.parse(localStorage.getItem(readingVisitKey(userId)) ?? 'null')); } catch { setVisit(null); }
+    void supabase.from('profiles').select('onboarded_at').eq('id', userId).maybeSingle().then(({ data }) => { if (alive) setBirthSavedAt(data?.onboarded_at ?? null); });
+    void Promise.all([loadMyTopicReadings(), supabase.from('book_orders').select('id,status,edition,format').eq('user_id', userId).order('created_at', { ascending: false }).limit(3)]).then(([rows, result]) => {
       if (!alive) return;
       if (result.error) throw result.error;
       setReadings(rows.filter(r => ['ready', 'preview'].includes(r.status))); setOrders(result.data ?? []);
     }).catch(() => { if (alive) setError(true); }).finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
-  }, [session?.user.id, retry]);
+  }, [userId, retry]);
   const chart = useMemo(() => { if (!birth) return null; try { return computeChart(toChartInput(birth)); } catch { return null; } }, [birth]);
   const placements = chart ? [['Sun', chart.bodies.find(b => b.key === 'sun')?.sign], ['Moon', chart.bodies.find(b => b.key === 'moon')?.sign], ['Rising', birth?.time && chart.asc !== null ? fmtLon(chart.asc).sign : 'Time unknown']] : [];
   if (birth === undefined || access.loading) return <DashboardSkeleton />;

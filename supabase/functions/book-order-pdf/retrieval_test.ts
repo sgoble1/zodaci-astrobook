@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 // Approved edition retrieval: after payment the reviewed manuscript is frozen once and that exact file is what the buyer
 // gets back, whatever happens to the working copy later. Draft backend only; no payment, print or email is made.
 // deno-lint-ignore-file no-explicit-any

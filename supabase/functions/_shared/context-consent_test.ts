@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 // Purpose-specific consent for personal notes, chart ids on saved pieces, the owner's correction history and the admin
 // daily-limit steps. Mocked providers and the draft's own disposable backend only.
 // deno-lint-ignore-file no-explicit-any

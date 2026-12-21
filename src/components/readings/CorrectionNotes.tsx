@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo } from 'react';
-import { computeChart } from '@/lib/astro';
+import { computeChart, type ChartInput } from '@/lib/astro';
 import { toChartInput, type MyBirth } from '@/lib/myBirth';
 import { chartSnapshotId } from '@/lib/chartFacts';
 import { readingFacts } from '@/lib/readingInsights';
@@ -13,13 +13,15 @@ const LABEL: Record<CorrectionNote['status'], string> = { agrees: 'Matches', dif
  * Owner-only correction notes for an archive chapter: each placement the chapter writes out, beside what the owner's
  * calculated chart gives. The chapter's wording is never changed; the notes are worked out on the page, and the owner can save a dated record of them (history, when `history` is given).
  */
-export default function CorrectionNotes({ content, birth, className = '', history }: { content: string; birth: MyBirth; className?: string; history?: { area: 'april' | 'shane' | 'zac'; chapterKey: string; ownerId: string } }) {
+export default function CorrectionNotes({ content, birth, input, basis, className = '', history }: { content: string; birth?: MyBirth; /** Birth details of a founder edition, used instead of the viewer's own. */ input?: ChartInput; /** One line saying whose saved details the comparison uses. */ basis?: string; className?: string; history?: { area: 'april' | 'shane' | 'zac'; chapterKey: string; ownerId: string } }) {
   const result = useMemo(() => {
     try {
-      const chart = computeChart(toChartInput(birth));
+      const from = input ?? (birth ? toChartInput(birth) : null);
+      if (!from) return null;
+      const chart = computeChart(from);
       return { notes: reconcileArchive(claimsFromPlacements(readingFacts(content, 40).placements), chart), id: chartSnapshotId(chart.input) };
     } catch { return null; }
-  }, [content, birth]);
+  }, [content, birth, input]);
   if (!result) return <aside aria-label="Correction notes" className={`vellum p-4 text-sm ${className}`}><p role="alert">The comparison with your calculated chart could not be worked out. Reload the page to try again.</p></aside>;
   const { notes, id } = result;
   const differs = notes.filter(n => n.status === 'differs');
@@ -37,6 +39,6 @@ export default function CorrectionNotes({ content, birth, className = '', histor
       </li>)}</ul>
     </details>}
     {history && notes.length > 0 && <Suspense fallback={null}><CorrectionHistory {...history} content={content} chartId={id} notes={notes} /></Suspense>}
-    <p className="text-[11px] leading-snug text-muted-foreground">Compared with chart <span className="font-mono">{id}</span>. Signs are compared; degrees and houses only where the chapter states them.</p>
+    <p className="text-[11px] leading-snug text-muted-foreground">Compared with chart <span className="font-mono">{id}</span>. Signs are compared; degrees and houses only where the chapter states them.{basis ? ` ${basis}` : ''}</p>
   </aside>;
 }

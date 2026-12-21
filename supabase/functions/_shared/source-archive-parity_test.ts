@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, no-useless-escape */
+/* eslint-disable no-useless-escape */
 // Every passage the reader pages can produce from the real source archive must be recognised by the server lookup,
 // otherwise genuine citations would be refused. Offline: reads the bundled archive, prints counts only, never text.
 // The two splitters below mirror src/lib/corpus.ts (chunk) and src/components/common/SummarisePanel.tsx (toPassages).

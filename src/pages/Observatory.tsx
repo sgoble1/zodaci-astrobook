@@ -24,6 +24,7 @@ import { Label } from '@/components/ui/label';
 export default function Observatory() {
   usePageMeta('Consult the Observatory · Zodaci', 'Ask one question and get an answer drawn from your own chart, today’s sky, your Current Chapter and your Observation Log.');
   const session = useSession();
+  const userId = session?.user.id;
   const birth = useMyBirth();
   const chart = useMemo(() => { if (!birth) return null; try { return computeChart(toChartInput(birth)); } catch { return null; } }, [birth]);
   const hits = useMemo(() => { if (!chart) return []; try { return transitsTo(chart, new Date()); } catch { return []; } }, [chart]);
@@ -37,7 +38,7 @@ export default function Observatory() {
   const abort = useRef<AbortController | null>(null);
   // Where this account last stopped reading, kept on this device only and keyed by account.
   const [visit, setVisit] = useState<ReadingVisit | null>(null);
-  useEffect(() => { if (!session) { setVisit(null); return; } try { setVisit(JSON.parse(localStorage.getItem(readingVisitKey(session.user.id)) ?? 'null')); } catch { setVisit(null); } }, [session?.user.id]);
+  useEffect(() => { if (!userId) { setVisit(null); return; } try { setVisit(JSON.parse(localStorage.getItem(readingVisitKey(userId)) ?? 'null')); } catch { setVisit(null); } }, [userId]);
   useEffect(() => () => abort.current?.abort(), []);
   // A different account must never see the previous account's answer.
   useEffect(() => { abort.current?.abort(); setAnswer(''); setAsked(''); setSources([]); setError(null); }, [session?.user.id]);

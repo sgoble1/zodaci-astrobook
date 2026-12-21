@@ -818,8 +818,9 @@ Records: docs/audit/A0-baseline-2026-12-13.md, A0-routes.md, A0-functions.md, C0
 - [x] 11 (21 Dec): "Sample results first" switch in Admin › Platform settings (on by default; off restores the earlier first action, the sample stays open), checked both ways in a browser. Reference screenshots saved to Files (zodaci-baselines-2026-12-21).
 - [x] 12 (21 Dec): element and mode balance with real counts, ruler network and Connection Atlas with filters and a list equivalent, on Placements & Houses for members (Pro/Cosmic) and the demo; filters live in the address. 181 suites / 1,484 tests.
 - [x] 06 (21 Dec): chart ids on episodes, Sky Portraits, Cosmic Studio designs, book orders and comic drafts; saved, append-only correction history.
-- [ ] 06 still open: founder-owner walkthrough of the correction notes and history (needs April's account); the same notes on Shane's and Zac's chapter pages; deploy the changed functions after approval.
+- [x] 06 (21 Dec, evening): owner-only correction notes and history on Shane's and Zac's chapters, compared with the edition's own saved birth details.
+- [ ] 06 still open: walkthrough as a real edition owner (needs April's, Shane's or Zac's account); deploy the changed functions after approval.
 - [x] 05 (21 Dec): Swiss Ephemeris references for high-latitude angles and cusps and a separate-library Ba Zi set, within 0.1°; found and fixed the Ascendant returning the setting point inside the polar circles.
 - [ ] 11 still open: side-by-side comparison with the linked concept images (not available in this draft).
 - [x] 12 (21 Dec): shared timeline, contact grid and tradition diagrams with list/table equivalents; 188 suites / 1,523 tests, 163 backend tests.
-- [ ] 12 still open: transits and profections on the shared timeline; a passage-to-comic step in the demo.
+- [x] 12 (21 Dec, evening): timeline carries Moon phases, slow-planet transits, solar return and profection year; sample passage and chapters link to the matching comic page and back. 190 suites / 1,540 tests, 163 backend tests; lint 0 errors, 110 warnings (reasons in docs/audit/remaining-work-2026-12-21.md).

@@ -6,7 +6,11 @@ import type { AspectDirection, ChartResult } from './astro';
 import { SIGNS } from './astro';
 import { SIGN_RULER } from './signRulers';
 import { chartFacts, factFor } from './chartFacts';
-import type { RetroPeriod } from './retrogrades';
+import { periodsForChart, type RetroPeriod } from './retrogrades';
+import { lunarCalendar } from './lunarCalendar';
+import { solarReturn } from './solarReturn';
+import { annualProfection } from './profections';
+import { upcomingEvents } from './transitOverlay';
 import { interAspects, possessive } from './synastry';
 import { LO_SHU, loShu } from './loshu';
 import { dirsFor, groupOf, kuaNumber, KUA_ELEMENT, type Sex } from './kua';
@@ -82,7 +86,9 @@ const DAY_MS = 86_400_000;
 const dayText = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const posText = (p: { sign: string; deg: number; min: number }) => `${p.sign} ${p.deg}°${String(p.min).padStart(2, '0')}′`;
 export interface TimelineRow { key: string; label: string; glyph: string; start: Date; end: Date; from: number; to: number; startsBefore: boolean; endsAfter: boolean; text: string }
-export interface Timeline { start: Date; end: Date; rows: TimelineRow[]; months: { label: string; at: number }[] }
+export type TimelineMarkKind = 'new-moon' | 'full-moon' | 'solar-return' | 'profection' | 'transit';
+export interface TimelineMark { kind: TimelineMarkKind; label: string; date: Date; at: number; text: string }
+export interface Timeline { start: Date; end: Date; rows: TimelineRow[]; months: { label: string; at: number }[]; marks: TimelineMark[]; notes: string[] }
 
 /** Calculated retrograde periods laid on one dated track (UTC days). Houses are named only when the periods carry them (timed charts). */
 export function retrogradeTimeline(periods: RetroPeriod[], from: Date, days = 365): Timeline {
@@ -96,7 +102,48 @@ export function retrogradeTimeline(periods: RetroPeriod[], from: Date, days = 36
   const months: Timeline['months'] = [];
   for (let m = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + (from.getUTCDate() === 1 ? 0 : 1), 1)); m.getTime() < t0 + span; m = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 1)))
     months.push({ label: m.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }), at: at(m) });
-  return { start: new Date(t0), end: new Date(t0 + span), rows, months };
+  return { start: new Date(t0), end: new Date(t0 + span), rows, months, marks: [], notes: [] };
+}
+
+/**
+ * One dated track for a chart: retrograde periods as bars, plus dated marks for every New and Full Moon, the closest
+ * day of each slow-planet transit to a personal point (found in daily steps), the solar return and the start of the
+ * profection year. Everything comes from the ephemeris and the saved birth details.
+ * Without a birth time, houses, the profection year and transits to the Moon, Ascendant and Midheaven are left out
+ * and the solar return is given to the day only.
+ */
+export function chartTimeline(chart: ChartResult, from: Date, days = 365): Timeline {
+  const base = retrogradeTimeline(periodsForChart(chart, from, days), from, days);
+  const t0 = base.start.getTime(), t1 = base.end.getTime();
+  const at = (d: Date) => Math.min(100, Math.max(0, (d.getTime() - t0) / (t1 - t0) * 100));
+  const timed = !!chart.input.time;
+  const marks: TimelineMark[] = [];
+  for (const m of lunarCalendar(base.start, Math.ceil(days / 30) + 1, timed ? chart : { ...chart, cusps: null })) {
+    if (m.date.getTime() >= t1 || (m.phase !== 'New Moon' && m.phase !== 'Full Moon')) continue;
+    marks.push({ kind: m.phase === 'New Moon' ? 'new-moon' : 'full-moon', label: m.phase, date: m.date, at: at(m.date),
+      text: `${m.phase}, ${dayText(m.date)}, at ${m.sign} ${m.deg}°${m.house ? `; house ${m.house}` : ''}${m.contacts.length ? `; within 3° of natal ${m.contacts.join(', ')}` : ''}` });
+  }
+  for (const e of upcomingEvents(timed ? chart : { ...chart, asc: null, mc: null, cusps: null }, base.start, days)) {
+    if (e.kind !== 'exact' || e.date.getTime() >= t1) continue;
+    marks.push({ kind: 'transit', label: 'Transit', date: e.date, at: at(e.date), text: `Transit: ${e.title}${e.retro ? ' (retrograde)' : ''}, closest on ${dayText(e.date)}` });
+  }
+  const [by, bm, bd] = chart.input.date.split('-').map(Number);
+  for (let y = base.start.getUTCFullYear(); y <= base.end.getUTCFullYear(); y++) {
+    try {
+      const sr = solarReturn(chart, y, { lat: chart.input.lat, lon: chart.input.lon, tz: chart.input.tz, placeLabel: chart.input.placeLabel ?? '' });
+      const t = sr.instant.getTime();
+      if (t >= t0 && t < t1) marks.push({ kind: 'solar-return', label: 'Solar return', date: sr.instant, at: at(sr.instant),
+        text: sr.provisional ? `Solar return (the Sun back at its birth position), about ${dayText(sr.instant)}; the hour is not given without a birth time`
+          : `Solar return (the Sun back at its birth position), ${dayText(sr.instant)} at ${sr.instant.toISOString().slice(11, 16)} UTC` });
+    } catch { /* outside the supported years: no mark */ }
+    const birthday = new Date(Date.UTC(y, bm - 1, bd)), age = y - by;
+    if (!timed || birthday.getTime() < t0 || birthday.getTime() >= t1 || age < 0 || age > 100) continue;
+    const p = annualProfection(chart, age);
+    if (p) marks.push({ kind: 'profection', label: 'Profection year', date: birthday, at: at(birthday),
+      text: `Profection year begins on the birthday, ${dayText(birthday)}: age ${age}, house ${p.house}, ${p.sign}; year lord ${p.lord?.name ?? p.lordKey}` });
+  }
+  marks.sort((a, b) => a.date.getTime() - b.date.getTime());
+  return { ...base, marks, notes: timed ? [] : ['No birth time is saved, so houses, the profection year and transits to the Moon, Ascendant and Midheaven are left out, and the solar return is given to the day only.'] };
 }
 
 // ---------- shared comparison ----------

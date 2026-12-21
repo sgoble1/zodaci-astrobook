@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { PaintedPlate } from '@/components/art/PaintedPlate';
 import { PAINTED } from '@/content/paintedArt';
 import { curateZac } from '@/content/zac/volumes';
@@ -30,6 +30,9 @@ import { CurrentChapterPanel } from '@/components/observatory/CurrentChapterPane
 import { FounderNews } from '@/components/common/FounderNews';
 import { LoadFailed } from '@/components/common/LoadFailed';
 import { ChartWheelIcon, TelevisionIcon, LibraryIcon, StorefrontIcon, PressIcon } from '@/components/icons/RetroIcons';
+
+// Owner-only, so the comparison code loads only for the edition's owner.
+const EditionCorrectionNotes = lazy(() => import('@/components/readings/EditionCorrectionNotes'));
 
 type EditionKey = 'shane' | 'zac';
 const caches: Partial<Record<EditionKey, Promise<MbEntry[]>>> = {};
@@ -90,6 +93,7 @@ function useEditionChart(area: EditionKey, enabled: boolean): ChartResult | null
 function EditionInner({ area }: { area: EditionKey }) {
   const copy = EDITION_COPY[area];
   const session = useSession();
+  const userId = session?.user.id;
   const { id } = useParams();
   const owns = useOwnsEdition(area);
   const full = useWholeEditionAccess(area);
@@ -107,28 +111,28 @@ function EditionInner({ area }: { area: EditionKey }) {
   useEffect(() => {
     let active = true;
     setEntries(null); setErr(''); setDenied(null);
-    if (session) void loadEditionIndex(area).then(e => { if (active) setEntries(e); }).catch(e => {
+    if (userId) void loadEditionIndex(area).then(e => { if (active) setEntries(e); }).catch(e => {
       if (!active) return;
       if (e instanceof ContentLockedError) setDenied(e);
       else setErr(`${copy.name}’s edition couldn’t be opened. Check your connection and try again.`);
     });
     return () => { active = false; };
-  }, [session?.user.id, retry, area]);
+  }, [userId, retry, area, copy.name]);
   useEffect(() => {
     let active = true;
     setText(null);
-    if (id && session) void loadProtectedText(area, `${id}.md`).then(t => { if (active) setText(t); }).catch(e => { if (active) setText(e instanceof ContentLockedError ? (e.signedOut ? 'signed-out' : 'denied') : ''); });
+    if (id && userId) void loadProtectedText(area, `${id}.md`).then(t => { if (active) setText(t); }).catch(e => { if (active) setText(e instanceof ContentLockedError ? (e.signedOut ? 'signed-out' : 'denied') : ''); });
     if (!window.location.hash) window.scrollTo(0, 0);
     return () => { active = false; };
-  }, [id, session?.user.id, retry, area]);
+  }, [id, userId, retry, area]);
 
   if (denied) return <div className="space-y-4"><h1 className="text-4xl">{copy.title}</h1><LoadFailed error={denied} onRetry={() => setRetry(v => v + 1)} /></div>;
   if (err) return <div className="space-y-4"><h1 className="text-4xl">{copy.title}</h1><p role="alert" className="text-muted-foreground">{err}</p><Button variant="outline" onClick={() => setRetry(v => v + 1)}>Try again</Button></div>;
-  if (id) return <ChapterView area={area} id={id} entries={entries} text={text} owns={owns === true} full={full === true} onRetry={() => setRetry(v => v + 1)} />;
+  if (id) return <ChapterView area={area} id={id} entries={entries} text={text} owns={owns === true} full={full === true} ownerId={userId} onRetry={() => setRetry(v => v + 1)} />;
   return <EditionHome area={area} entries={entries} owns={owns === true} full={full} />;
 }
 
-function ChapterView({ area, id, entries, text, owns, full, onRetry }: { area: EditionKey; id: string; entries: MbEntry[] | null; text: string | null; owns: boolean; full: boolean; onRetry: () => void }) {
+function ChapterView({ area, id, entries, text, owns, full, ownerId, onRetry }: { area: EditionKey; id: string; entries: MbEntry[] | null; text: string | null; owns: boolean; full: boolean; ownerId?: string; onRetry: () => void }) {
   const copy = EDITION_COPY[area];
   const i = (entries ?? []).findIndex(e => e.id === id);
   const e = entries?.[i]; const prev = i > 0 ? entries?.[i - 1] : undefined; const next = i >= 0 ? entries?.[i + 1] : undefined;
@@ -157,6 +161,7 @@ function ChapterView({ area, id, entries, text, owns, full, onRetry }: { area: E
         : text === 'denied' ? <NoEditionAccess owner={copy.name} onRetry={onRetry} />
         : text === '' ? <div className="space-y-3"><p role="alert">This chapter couldn’t be opened. Check your connection and try again.</p><Button variant="outline" onClick={onRetry}>Try again</Button></div>
         : <NavigatedProse content={text} path={`${copy.base}/${id}`} title={e?.title ?? `${copy.name}’s chapter`} headingLevel={headingLevel} insights />}
+      {owns && ownerId && text && text !== 'signed-out' && text !== 'denied' && <Suspense fallback={<p role="status" className="mt-6 text-sm text-muted-foreground">Comparing with the calculated chart…</p>}><EditionCorrectionNotes area={area} chapterKey={id} content={text} ownerId={ownerId} ownerName={copy.name} className="mt-6" /></Suspense>}
       <p className="parchment mt-10 p-4 text-xs text-muted-foreground"><span className="font-label tracking-[0.14em] text-primary">Source</span> · {copy.source}</p>
       <nav className="mt-8 flex justify-between gap-4" aria-label="Chapters">
         {prev ? <Link to={`${copy.base}/${prev.id}`} className="parchment flex max-w-[48%] items-center gap-2 p-3 text-sm"><ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="truncate">{prev.title}</span></Link> : <span />}

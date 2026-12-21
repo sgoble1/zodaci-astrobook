@@ -50,3 +50,6 @@
 - The Ascendant is always the degree rising in the east (within 180° after the Midheaven); src/lib/fixtures/independentReference.json holds Swiss Ephemeris and separate-library values the app did not produce, checked within 0.1°.
 - correctionHistory saves comparisons to append-only archive_correction_notes with a checksum of the chapter, never its text; aiBudgets mirrors the admin_set_ai_budget rules.
 - The app has no QueryClientProvider; new data views use hooks/useAsyncData rather than TanStack Query.
+- sampleJourney matches a sample chapter to a drawn sample-comic page (same title, else most shared chart points) and builds both addresses, so the public chapter→comic→back path never guesses a page or loses the chapter it came from.
+- chartTimeline is the one twelve-month track (retrogrades, New/Full Moons, slow-planet transits, solar return, profection year); time-dependent marks are omitted for untimed charts and every mark is also listed as text.
+- editionIdentity decides founder-edition ownership from the backend's is_own answer and returns that edition's saved birth details; correction notes for Shane/Zac never use the viewer's profile.

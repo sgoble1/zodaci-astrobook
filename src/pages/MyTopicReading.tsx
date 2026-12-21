@@ -23,21 +23,23 @@ export default function MyTopicReading({ slugOverride }: { slugOverride?: string
   const meta = [...TOPIC_READINGS, ...CORE_THEMES].find(t => t.slug === slug);
   const { row, setRow, writing, error, locked, preview, retry } = useOnDemandReading(slug);
   const session = useSession();
+  const userId = session?.user.id;
+  const metaTitle = meta?.title;
   const [birthSavedAt, setBirthSavedAt] = useState<string | null>(null);
   const birth = useMyBirth();
   // When another person's shared edition is open, the birth details on hand are theirs, so only the save date is used.
   const currentChart = birth && !viewingSharedEdition() ? chartSnapshotId(toChartInput(birth)) : null;
-  useEffect(() => { if (session) void supabase.from('profiles').select('onboarded_at').eq('id', session.user.id).maybeSingle().then(({ data }) => setBirthSavedAt(data?.onboarded_at ?? null)); }, [session?.user.id]);
+  useEffect(() => { if (userId) void supabase.from('profiles').select('onboarded_at').eq('id', userId).maybeSingle().then(({ data }) => setBirthSavedAt(data?.onboarded_at ?? null)); }, [userId]);
   useEffect(() => {
-    if (!session || !row || !slug) return;
+    if (!userId || !row || !slug) return;
     const save = () => {
       const headings = Array.from(document.querySelectorAll<HTMLElement>('.reading-prose h2'));
       const current = headings.filter(h => h.getBoundingClientRect().top < window.innerHeight / 2).at(-1);
-      localStorage.setItem(readingVisitKey(session.user.id), JSON.stringify({ path: `/my-readings/topic/${slug}`, title: meta?.title ?? row.title, section: current?.id ?? '', progress: Math.min(100, Math.round(window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight) * 100)) }));
+      localStorage.setItem(readingVisitKey(userId), JSON.stringify({ path: `/my-readings/topic/${slug}`, title: metaTitle ?? row.title, section: current?.id ?? '', progress: Math.min(100, Math.round(window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight) * 100)) }));
     };
     window.addEventListener('scroll', save, { passive: true }); save();
     return () => window.removeEventListener('scroll', save);
-  }, [session?.user.id, row, slug]);
+  }, [userId, row, slug, metaTitle]);
   const [busy, setBusy] = useState(false);
   const rewrite = async () => {
     if (!slug || !await confirmAction('Rewrite this reading from your chart? The current text will be replaced.')) return;

@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowRight, ScanSearch } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ChartWheel } from '@/components/chart/ChartWheel';
@@ -18,8 +19,8 @@ export const SAMPLE_VIEWS: { id: SampleView; label: string; note: string }[] = [
  * One illustrated passage of the fictional sample reader, tied to the exact chart points it draws on. The wheel, the
  * source list and the table all read the same calculated facts; nothing here is typed by hand.
  */
-export function SampleResult({ chart, page, paragraphs, view, onView, onContinue, defaultOpen = false }: {
-  chart: ChartResult; page: EditionPage; paragraphs: string[]; view: SampleView; onView: (v: SampleView) => void; onContinue: () => void; defaultOpen?: boolean;
+export function SampleResult({ chart, page, paragraphs, view, onView, onContinue, comicTo, defaultOpen = false }: {
+  chart: ChartResult; page: EditionPage; paragraphs: string[]; view: SampleView; onView: (v: SampleView) => void; onContinue: () => void; /** Address of the matching sample comic page, when one exists. */ comicTo?: string; defaultOpen?: boolean;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const sources = useMemo(() => passageSources(chart, page.drawsOn), [chart, page]);
@@ -43,6 +44,7 @@ export function SampleResult({ chart, page, paragraphs, view, onView, onContinue
             <Button type="button" variant="outline" className="sample-inspect" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(v => !v)}><ScanSearch className="h-4 w-4" aria-hidden />What this draws on</Button>
             <Button type="button" variant="primary" className="sample-cta" onClick={onContinue}>Continue this chapter<ArrowRight className="h-4 w-4" aria-hidden /></Button>
           </div>
+          {comicTo && <p className="text-sm"><Link to={comicTo} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">See this passage as a comic page</Link></p>}
         </div>
       </div>
       <div id={panel} hidden={!open} className="sample-sources">

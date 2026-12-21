@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 // Source authority: the six functions that accept source passages read the wording and labels from the server's own
 // copy, after checking the caller's grants. Fictional documents and mocked providers only; draft backend only.
 // deno-lint-ignore-file no-explicit-any

@@ -74,10 +74,12 @@ const fmtDay = (d: Date) => d.toLocaleDateString(undefined, { month: 'short', da
  * "Based on your entries": the life areas the member keeps writing about (keyword counts in the browser, no AI),
  * with matching readings, the module that fits best and the coming transits in those areas from their own chart.
  */
+const NO_AREAS: NonNullable<ReturnType<typeof useMyThemes>>['areas'] = [];
+
 function BasedOnEntries({ chart, modules }: { chart: ChartResult; modules: { id: string; title: string }[] }) {
   const themes = useMyThemes();
   const now = useMemo(() => new Date(), []);
-  const areas = themes?.areas ?? [];
+  const areas = themes?.areas ?? NO_AREAS;
   const transits = useMemo(() => {
     if (!areas.length) return [];
     const want = new Set(areas.map(a => a.area));

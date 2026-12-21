@@ -93,7 +93,7 @@ export default function Onboarding() {
       const res = await saveMyBirth(birth, savedChart(chart, !unknownTime));
       if (res.error) { setErr('Your chart is saved on this device, but your account could not save it. Please try again.'); return; }
       const { data: u } = await supabase.auth.getUser();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       
       if (u.user) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const { error: sexError } = await (supabase as any).from('profiles').update({ sex: (sex === 'Prefer to self-describe' ? `Self-described: ${description.trim()}` : sex).slice(0, 60) }).eq('id', u.user.id);

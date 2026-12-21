@@ -36,6 +36,18 @@ export function officialChartInput(b: OfficialBirth): ChartInput {
   return { date: b.date, time: b.time, lat: b.lat, lon: b.lon, tz: b.tz, placeLabel: b.place_label, placeSource: 'geocoded', houseSystem };
 }
 
+export type EditionIdentity = { state: 'owner'; input: ChartInput } | { state: 'no-birth' } | { state: 'not-owner' };
+/**
+ * Whether this account is the edition's own owner, from the backend's answer only, and the birth details saved for
+ * that edition. An admin viewing someone's edition, a reader it was shared with and a missing row are all 'not-owner'.
+ */
+export function editionIdentity(rows: OfficialEditionRow[] | null | undefined, area: OfficialEdition): EditionIdentity {
+  const row = rows?.find(r => r.edition === area);
+  if (!row || row.is_own !== true) return { state: 'not-owner' };
+  if (!row.birth) return { state: 'no-birth' };
+  return { state: 'owner', input: officialChartInput(row.birth) };
+}
+
 /** The editions this account may see. The list is decided by the backend; the page never widens it. */
 export function useOfficialEditions(): { rows: OfficialEditionRow[] | null; error: string; retry: () => void } {
   const [rows, setRows] = useState<OfficialEditionRow[] | null>(null);

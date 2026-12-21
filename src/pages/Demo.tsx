@@ -21,6 +21,7 @@ import { SampleResult, SAMPLE_VIEWS, type SampleView } from '@/components/sample
 import episode from '@/assets/rosalind-emotional-world.mp3.asset.json';
 import { resolveBookArtwork } from '@/content/bookArtwork';
 import { bookPlateSpec, renderBookPlate } from '@/lib/bookPlate';
+import { comicLinkFor, comicPageFor } from '@/lib/sampleJourney';
 
 const PlacementsTab = lazy(() => import('@/components/results/PlacementsTab').then(m => ({ default: m.PlacementsTab })));
 const DemoTiming = lazy(() => import('@/components/demo/DemoTiming'));
@@ -60,6 +61,9 @@ export default function Demo() {
   const pro = () => setTier('full');
   const select = (id: string) => patch({ tab: id });
   useEffect(() => { document.getElementById('demo-heading')?.focus({ preventScroll: true }); }, [tab]);
+  // Returning from the comic sample lands on the chapter it came from.
+  useEffect(() => { if (tab === 'edition' && window.location.hash === '#demo-chapter') requestAnimationFrame(() => document.getElementById('demo-chapter')?.scrollIntoView({ block: 'start' })); }, [tab, chapter]);
+  const comic = comicPageFor(page);
   const big3 = chart.bodies.filter(b => ['sun', 'moon'].includes(b.key)).map(b => ({ label: b.name, value: fmtLon(b.lon).text }));
   if (chart.asc !== null) big3.push({ label: 'Rising', value: fmtLon(chart.asc).text });
   const gated = (feature: Parameters<typeof demoAllows>[1], title: string, content: ReactNode) => demoAllows(tier, feature) ? content : <Locked title={title} onPreview={pro} />;
@@ -87,7 +91,7 @@ export default function Demo() {
           </div>
           {comparison && <SpecificityExamples />}
           <TabsContent value="wheel" className="space-y-7">
-            <SampleResult chart={chart} page={SAMPLE_EDITION.pages[0]} paragraphs={demoChapter(SAMPLE_EDITION.pages[0], effectiveTone).slice(0, 2)} view={view} onView={v => patch({ view: v === 'focused' ? null : v })} onContinue={() => { patch({ tab: 'edition', chapter: null }, true); requestAnimationFrame(() => document.getElementById('demo-chapter')?.scrollIntoView({ block: 'start' })); }} />
+            <SampleResult chart={chart} page={SAMPLE_EDITION.pages[0]} paragraphs={demoChapter(SAMPLE_EDITION.pages[0], effectiveTone).slice(0, 2)} view={view} onView={v => patch({ view: v === 'focused' ? null : v })} comicTo={comicPageFor(SAMPLE_EDITION.pages[0]) ? comicLinkFor(0) : undefined} onContinue={() => { patch({ tab: 'edition', chapter: null }, true); requestAnimationFrame(() => document.getElementById('demo-chapter')?.scrollIntoView({ block: 'start' })); }} />
             <section aria-labelledby="demo-big3" className="space-y-3"><h2 id="demo-big3" className="text-2xl">Rosalind’s three anchors</h2><ul className="grid gap-3 sm:grid-cols-3">{big3.map(b => <li key={b.label} className="border border-border bg-card p-4"><p className="font-label text-sm text-primary">{b.label}</p><p className="text-xl">{b.value}</p></li>)}</ul>
               <p className="text-sm text-muted-foreground">Calculated for her fictional birth minute. Every tab above uses this same chart.</p></section>
           </TabsContent>
@@ -102,6 +106,7 @@ export default function Demo() {
                 <dl className="space-y-2 border-y border-border py-4 text-sm">{page.facts.map(f => <div key={f.label}><dt className="font-medium">{f.label}</dt><dd className="text-muted-foreground">{f.value}</dd></div>)}</dl>
                 <div aria-live="polite" className="space-y-4">{(tier === 'free' ? paragraphs.slice(0, 1) : paragraphs).map((p, i) => <p key={`${effectiveTone}-${i}`} className="leading-relaxed">{p}</p>)}</div>
                 {tier === 'free' ? <Locked title="The rest of this chapter" onPreview={pro} /> : <p className="border-l-2 border-primary pl-4 italic">{page.reflection}</p>}
+                {comic && <p className="text-sm"><Link to={comicLinkFor(chapter)} className="inline-flex min-h-11 items-center gap-2 text-primary underline underline-offset-4">See this chapter as a comic page: “{comic.page.actTitle}”<ArrowRight className="h-4 w-4" aria-hidden /></Link></p>}
               </div>
             </article>}
             <section className="space-y-4 border-t border-border pt-6"><h3 className="text-2xl">Rosalind’s AstroBook chapters</h3>{gated('transits', 'The complete AstroBook preview', book.status === 'ready' ? <Suspense fallback={<PreviewFeedback loadingMessage="Opening the book…" />}><DemoBook leaves={book.value} label="Rosalind Vance · AstroBook chapters" layout="side" /></Suspense> : book.status === 'error' ? <PreviewFeedback error onRetry={book.retry} /> : <PreviewFeedback loadingMessage="Preparing the sample AstroBook…" />)}</section>

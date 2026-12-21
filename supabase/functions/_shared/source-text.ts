@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 // deno-lint-ignore-file no-explicit-any
 // Source passages are located by a server-known document (a Masterbook chapter, a source-library document or the
 // reader's own upload) and their text is read from the server's own copy. What the browser sends is only a pointer:

@@ -7,6 +7,7 @@ import { useSession } from '@/hooks/useLibrary';
 /** Saves a member's reflection; once saved, they can choose to add it to their personal context for future readings. */
 export function MemberAnswer({ module, question, title }: { module: string; question: string; title?: string }) {
   const session = useSession();
+  const userId = session?.user.id;
   const [answer, setAnswer] = useState('');
   const [id, setId] = useState<string | null>(null);
   const [state, setState] = useState('');
@@ -15,13 +16,13 @@ export function MemberAnswer({ module, question, title }: { module: string; ques
   const key = `member-${module}`;
   useEffect(() => {
     let active = true; setAnswer(''); setId(null); setState(''); setAdded(false);
-    if (session) void supabase.from('workbook_entries').select('id,answer').eq('owner_id', session.user.id).eq('prompt_key', key).order('created_at', { ascending: false }).limit(1).maybeSingle().then(({ data, error }) => {
+    if (userId) void supabase.from('workbook_entries').select('id,answer').eq('owner_id', userId).eq('prompt_key', key).order('created_at', { ascending: false }).limit(1).maybeSingle().then(({ data, error }) => {
       if (!active) return;
       if (error) setState('Your saved answer could not load.');
       else if (data) { setAnswer(data.answer); setId(data.id); }
     });
     return () => { active = false; };
-  }, [session?.user.id, key]);
+  }, [userId, key]);
   const save = async () => {
     if (!session || !answer.trim()) return;
     const uid = session.user.id; setBusy(true); setState('');

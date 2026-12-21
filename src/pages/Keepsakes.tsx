@@ -24,6 +24,8 @@ const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('e
 const clock = (t: string | null) => { if (!t) return null; const [h, m] = t.split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
 
 /** Printable keepsakes from calculated charts: a Birth-Sky Certificate and a tall Star Scroll, for yourself or as a gift. */
+const NO_PEOPLE: Relationship[] = [];
+
 export default function Keepsakes() {
   usePageMeta('Keepsakes · Birth-Sky Certificate & Star Scroll · Zodaci', 'Print a Birth-Sky Certificate or a Star Scroll from your own calculated chart, or make one as a gift from birth details you saved.');
   return <ChartRequired what="print your keepsakes">{({ chart, birth }) => <Studio chart={chart} birth={birth} />}</ChartRequired>;
@@ -32,7 +34,7 @@ export default function Keepsakes() {
 function Studio({ chart, birth }: { chart: ChartResult; birth: MyBirth }) {
   const { items } = useRelationships();
   // A shared-edition viewer prints that edition's own sky only; their saved people never appear in someone else's edition.
-  const people = viewingSharedEdition() ? [] : items;
+  const people = viewingSharedEdition() ? NO_PEOPLE : items;
   const [who, setWho] = useState('me');
   const [kind, setKind] = useState<Kind>('certificate');
   const subjects = useMemo<Subject[]>(() => [

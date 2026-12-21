@@ -13,6 +13,8 @@ const ord = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2
 const MARK: Record<string, string> = { 'New Moon': '●', 'First Quarter': '◐', 'Full Moon': '○', 'Last Quarter': '◑' };
 
 /** Personal Moon calendar: the next six months of Moon phases from the ephemeris, placed in the member's own chart. */
+const NO_DAYS: LunarDay[] = [];
+
 export default function MoonCalendar() {
   usePageMeta('Moon Calendar · Zodaci', 'Every New Moon, Full Moon and quarter for the next six months, with the sign and the house of your own chart each one falls in.');
   const birth = useMyBirth();
@@ -23,7 +25,7 @@ export default function MoonCalendar() {
   const calc = useMemo<{ days: LunarDay[]; sky: BodyPos[] } | Error>(() => {
     try { return { days: lunarCalendar(now, 6, chart), sky: skyAt(now) }; } catch (e) { return e instanceof Error ? e : new Error('Calculation failed'); }
   }, [chart, now]);
-  const days = calc instanceof Error ? [] : calc.days;
+  const days = calc instanceof Error ? NO_DAYS : calc.days;
   const tz = birth?.tz || Intl.DateTimeFormat().resolvedOptions().timeZone;
   const months = useMemo(() => {
     const m = new Map<string, typeof days>();
