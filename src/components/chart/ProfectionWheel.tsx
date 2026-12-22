@@ -33,7 +33,7 @@ export function ProfectionWheel({ chart }: { chart: ChartResult }) {
               <text x={g[0]} y={g[1]} textAnchor="middle" dominantBaseline="middle" className="fill-current text-lg">{SIGN_GLYPH[(first + i) % 12]}</text>
             </g>;
           })}
-          <circle cx="220" cy="220" r="72" className="fill-background stroke-current" />
+          <circle cx="220" cy="220" r="72" fill="hsl(var(--chart-screen))" className="stroke-current" />
           <text x="220" y="212" textAnchor="middle" className="fill-current font-label text-3xl">AGE {age}</text>
           <text x="220" y="241" textAnchor="middle" className="fill-current text-sm">{active.lord?.name}</text>
         </svg>

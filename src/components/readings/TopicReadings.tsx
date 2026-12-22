@@ -41,7 +41,7 @@ export function TopicReadings({ seed, filter = null }: { seed: string; filter?: 
       {error && <p role="alert" className="text-sm text-destructive">Paused: {error}</p>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {ordered.filter(t => readingMatches(t.slug, filter)).slice(0, all || filter ? undefined : 8).map(t => { const r = done(t.slug); if (isLocked(t.slug)) return (
-          <Link key={t.slug} to="/pricing" className="flex flex-col gap-1 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground opacity-70 hover:opacity-100"><h3 className="font-display text-lg text-foreground">{t.title}</h3><span className="inline-flex items-center gap-1"><Lock className="h-3 w-3" aria-hidden="true" /> Unlock with Pro</span></Link>
+          <Link key={t.slug} to="/pricing" className="flex flex-col gap-1 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground hover:border-solid"><h3 className="font-display text-lg text-foreground">{t.title}</h3><span className="inline-flex items-center gap-1"><Lock className="h-3 w-3" aria-hidden="true" /> Unlock with Pro</span></Link>
         ); return r ? (
           <Link key={t.slug} to={`/my-readings/topic/${t.slug}`} className="block overflow-hidden rounded-lg border border-border bg-card hover:border-primary focus-visible:outline focus-visible:outline-2">
             <BoxArt seed={`${seed}-${t.slug}`} label={t.title} className="aspect-[16/9] w-full" />

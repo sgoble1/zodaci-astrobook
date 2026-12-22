@@ -38,7 +38,7 @@ export default function MemberStarMap({ birth }: { birth: MyBirth }) {
           {stars.map((s, i) => { const [x, y] = xy(s.lon, 40); const on = contacts.some(c => c.s.n === s.n); return (
             <motion.g key={s.n} initial={{ x: (i % 5 - 2) * 20, y: (i % 3 - 1) * 25, opacity: 0, rotate: 90 }} animate={{ x: 0, y: 0, opacity: 1, rotate: 0 }} transition={{ duration: 3.5, delay: 0.5 + i * 0.08, ease: [0.22, 1, 0.36, 1] }} style={{ cursor: 'pointer' }} onClick={() => setActive(s.n)}>
               <circle cx={x} cy={y} r={on ? 1.6 : 0.9} fill={on ? 'hsl(var(--gold))' : 'hsl(var(--foreground) / 0.8)'} className={active === s.n ? 'animate-pulse' : ''} />
-              <text x={x} y={y - 2} fontSize="2" textAnchor="middle" fill="hsl(var(--muted-foreground))">{s.n.split(' ')[0]}</text>
+              <text x={x} y={y - 2} fontSize="2" textAnchor="middle" fill="hsl(var(--foreground))" stroke="hsl(var(--background))" strokeWidth={0.5} paintOrder="stroke">{s.n.split(' ')[0]}</text>
             </motion.g>); })}
           {chart.bodies.map((b, i) => { const [x, y] = xy(b.lon, 30); return <motion.text key={b.key} x={x} y={y} fontSize="3" textAnchor="middle" dominantBaseline="middle" fill="hsl(var(--primary))" initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 3 + i * 0.1, duration: 0.8 }}>{b.glyph}</motion.text>; })}
         </svg>

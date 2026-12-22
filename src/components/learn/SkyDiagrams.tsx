@@ -8,7 +8,7 @@ function Houses() {
     <circle cx="100" cy="100" r="92" fill="none" stroke={C} strokeWidth="1.5" /><circle cx="100" cy="100" r="34" fill="none" stroke={M} />
     {HOUSES.map((h, i) => { const a = 270 - i * 30; const [x1, y1] = pt(34, a); const [x2, y2] = pt(92, a); const [tx, ty] = pt(64, a - 15); const [nx, ny] = pt(44, a - 15);
       return <g key={h}><line x1={x1} y1={y1} x2={x2} y2={y2} stroke={i % 3 === 0 ? P : M} strokeWidth={i % 3 === 0 ? 1.6 : 0.8} /><text x={nx} y={ny} fontSize="8" fill={A} textAnchor="middle" dominantBaseline="middle">{i + 1}</text><text x={tx} y={ty} fontSize="7" fill={C} textAnchor="middle" dominantBaseline="middle">{h}</text></g>; })}
-    <text x="4" y="104" fontSize="7" fill={P}>ASC</text>
+    <text x="4" y="113" fontSize="7" fill={P}>ASC</text>
   </svg>;
 }
 const ASPECTS = [{ n: 'Conjunction', d: 0, c: A }, { n: 'Sextile', d: 60, c: P }, { n: 'Square', d: 90, c: 'hsl(var(--destructive))' }, { n: 'Trine', d: 120, c: P }, { n: 'Opposition', d: 180, c: 'hsl(var(--destructive))' }];

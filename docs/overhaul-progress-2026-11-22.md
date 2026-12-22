@@ -18,7 +18,7 @@
 - The page check ran in a local test browser with the team-access marker set so member pages render past the waitlist; server permissions were untouched and the requesting account saw only what it is allowed to.
 
 ### Still open after Dec 18
-- Measured colour-contrast pass across all surfaces.
+- ~~Measured colour-contrast pass across all surfaces.~~ Done 22 Dec: docs/audit/contrast/2026-12-22.md.
 - Owner walkthroughs of April's, Shane's and Zac's editions (need those accounts).
 - Checkout return, gift claim and book ordering end to end (need an approved provider test purchase); real email delivery, Shopify app registration and Lulu proof remain external.
 

@@ -30,7 +30,7 @@ export default function Forecast() {
       <img src={controlRoom} alt="A woman astronomer at a 1950s observatory console with planet broadcasts, brass instruments and a telescope" width={1536} height={1024} className="absolute inset-0 h-full w-full object-cover" />
       <div className="forecast-hero-shade absolute inset-0" /><FilmFx motes={18} specks={6} />
       <div className="relative z-10 max-w-xl px-5 py-10 sm:px-9 sm:py-14">
-        <p className="font-label text-sm text-primary">Zodaci · Astral Research Authority</p>
+        <p className="font-label text-sm text-foreground">Zodaci · Astral Research Authority</p>
         <h1 className="mt-3 font-display text-4xl uppercase leading-tight sm:text-6xl">Forecast<br />Center</h1>
         <p className="mt-3 font-script text-3xl text-primary">Your sky, on the air.</p>
         <p className="mt-5 max-w-sm text-foreground">The planets today. The month ahead. A closer look at how the moving sky meets your birth chart.</p>

@@ -29,7 +29,7 @@ or generated. Checks that were not run are listed as not run.
 ## Entry by entry
 | Roadmap entry (line) | Status | Evidence or blocker |
 |---|---|---|
-| AA contrast and reflow (30) | Done for measurable text | Measured pass above. Text over images still needs a human look. |
+| AA contrast and reflow (30) | Done | Measured pass above; text over pictures measured 22 Dec on all 140 pages (docs/audit/contrast/2026-12-22.md). |
 | Copy/metadata/accessibility audit, founder walkthroughs (32) | Blocked | Automated part done; walkthroughs need April's, Shane's and Zac's accounts. |
 | Refresh/back/forward recovery (36) | Done except payments | Birth details (18 Dec), book version (now), checkout return and gift claim keep their place in the address. Gift form answers are deliberately not kept across refresh (private birth details). Paid return paths not run. |
 | Founder chart walkthroughs and founder edition experience review (42, 125, 152, 198, 476, 505, 526) | Blocked | Needs founder accounts; this draft holds no founder data by design. 526's archive password no longer exists (editions open by account). |

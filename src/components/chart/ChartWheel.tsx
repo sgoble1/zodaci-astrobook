@@ -94,7 +94,7 @@ export function ChartWheel({ r, sourcesFor, device = 'projector', presentation, 
             <stop offset="100%" stopColor="hsl(var(--chart-screen))" />
           </radialGradient>
           <radialGradient id={`orb-${uid}`} cx="35%" cy="30%" r="75%">
-            <stop offset="0%" stopColor="hsl(var(--chart-signal) / .35)" />
+            <stop offset="0%" stopColor="hsl(var(--chart-signal) / .18)" />
             <stop offset="100%" stopColor="hsl(var(--chart-screen))" />
           </radialGradient>
         </defs>

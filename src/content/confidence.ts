@@ -27,9 +27,9 @@ const TL: SourceRef = { doc: 'Personal Astrological Timeline', section: 'Cover Â
 export let BIRTH_CONFIDENCE: InputRecord[] = [];
 
 export const CONFIDENCE_STYLE: Record<ConfidenceLevel, { label: string; className: string }> = {
-  confirmed:   { label: 'Confirmed',   className: 'border-emerald-500/60 text-emerald-500 bg-emerald-500/10' },
+  confirmed:   { label: 'Confirmed',   className: 'border-emerald-600/70 text-foreground bg-emerald-500/15' },
   derived:     { label: 'Derived',     className: 'border-gold/60 text-gold bg-gold/10' },
-  approximate: { label: 'Approximate', className: 'border-amber-500/60 text-amber-500 bg-amber-500/10' },
+  approximate: { label: 'Approximate', className: 'border-amber-600/70 text-foreground bg-amber-500/15' },
   ambiguous:   { label: 'Ambiguous',   className: 'border-oxblood/70 text-oxblood bg-oxblood/10' },
 };
 

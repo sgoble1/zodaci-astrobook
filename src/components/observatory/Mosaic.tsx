@@ -65,8 +65,8 @@ export function ExplorePoster({ to, title = 'Learn to read your chart', classNam
   return (
     <Link to={to} className={cn('explore-poster group', className)}>
       <img src={poster} alt="A domed observatory on a forested hilltop under a full Moon" width={720} height={990} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-bottom" />
-      <span className="relative z-10 block p-5"><span className="explore-poster-title">{title}</span></span>
-      <span className="relative z-10 mt-auto block p-5 text-right"><span className="block font-display text-3xl tracking-wide text-primary">ZODACI</span><span className="block font-label text-[0.65rem] tracking-[0.2em] text-foreground/85">Astral Research Authority</span></span>
+      <span className="relative z-10 block bg-gradient-to-b from-background/90 via-background/60 to-transparent p-5 pb-10"><span className="explore-poster-title">{title}</span></span>
+      <span className="relative z-10 mt-auto block bg-gradient-to-t from-background/95 via-background/75 to-transparent p-5 pt-10 text-right"><span className="block font-display text-3xl tracking-wide text-primary">ZODACI</span><span className="block font-label text-[0.65rem] tracking-[0.2em] text-foreground/85">Astral Research Authority</span></span>
     </Link>
   );
 }
