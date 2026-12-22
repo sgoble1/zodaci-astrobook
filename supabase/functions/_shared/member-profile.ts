@@ -1,3 +1,4 @@
+import { chartReady } from './chart-ready.ts';
 // Builds the chart context a counselor speaks from: April's verified profile in the private
 // edition, otherwise the signed-in member's own saved chart.
 // deno-lint-ignore no-explicit-any
@@ -14,7 +15,7 @@ export async function counselorContext(sb: any, admin: any, userId: string, emai
   if (email.toLowerCase() === "babybluepuppet@gmail.com") {
     return { ok: true, privateEdition: true, name: "April", context: await privateAprilProfile(admin) };
   }
-  if (!p?.birth_date || !p.chart) return { ok: false, error: "Save your birth details first so the counselor can work from your chart." };
+  if (!chartReady(p)) return { ok: false, error: "Save your birth details first so the counselor can work from your chart." };
   // deno-lint-ignore no-explicit-any
   const bodies = (p.chart.bodies ?? []).map((b: any) => `${b.name}: ${b.sign} ${b.deg}°${String(b.min).padStart(2, "0")}′${p.birth_time && b.house ? ` house ${b.house}` : ""}${b.retro ? " retrograde" : ""}`).join("\n");
   // deno-lint-ignore no-explicit-any

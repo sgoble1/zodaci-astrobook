@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useSubscription } from '@/hooks/useSubscription';
 import { getStripeEnvironment } from '@/lib/stripe';
-import { STARTER_CHAPTERS, STARTER_EVENT } from '@/lib/starterChapters';
+import { STARTER_CHAPTERS, STARTER_EVENT, starterQueueMayStart } from '@/lib/starterChapters';
 import { toast } from 'sonner';
 
 const running = new Set<string>();
@@ -16,8 +16,9 @@ export function AutomaticChapters() {
     let alive = true;
     const start = async () => {
       if (running.has(uid) || attempted.has(uid)) return;
-      const { data: profile } = await supabase.from('profiles').select('birth_date,chart').eq('id', uid).maybeSingle();
-      if (!profile?.birth_date || !profile.chart || running.has(uid) || attempted.has(uid)) return;
+      const { data: profile } = await supabase.from('profiles').select('birth_date,chart,generation_cancelled').eq('id', uid).maybeSingle();
+      // Never ask for a chapter without usable placements; not marked as attempted, so saving birth details starts it later.
+      if (!starterQueueMayStart({ userId: uid, tier: sub.tier, profile }) || running.has(uid) || attempted.has(uid)) return;
       running.add(uid); attempted.add(uid);
       try {
         const { data: pages } = await supabase.from('generated_pages').select('title').eq('status', 'ready').eq('owner_id', uid).eq('section', 'My Masterbook');

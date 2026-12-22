@@ -8,6 +8,7 @@ import { effectiveEntitlement } from '../_shared/entitlement.ts';
 import { FENCE_MESSAGE, stillCurrent } from '../_shared/completion-fence.ts';
 import { purposeFilter, type Purpose } from '../_shared/context-consent.ts';
 import { profileSnapshotId } from '../_shared/chart-snapshot.ts';
+import { CHART_NEED_CODE, CHART_NEED_MESSAGE, chartNeed } from '../_shared/chart-ready.ts';
 import { knowledgeBlock, LIMITS, selectSources, topicTerms } from '../_shared/source-selection.ts';
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -88,6 +89,10 @@ Deno.serve(async (req) => {
       const stale = !!(have && profile.onboarded_at && Date.parse(have.updated_at) < Date.parse(profile.onboarded_at));
       if (have?.status === 'ready' && !stale) return json({ id: have.id });
     }
+
+    // No hold, charge or provider call without usable placements in the saved chart. A chapter already saved was returned above.
+    const need = chartNeed(profile);
+    if (need) return json({ error: CHART_NEED_MESSAGE[need], code: CHART_NEED_CODE }, 400);
 
     // Admission comes before any reading of personal material or any provider call. Starter chapters stay included
     // in the plan (no credit charge); custom chapters and episodes hold their credits here.

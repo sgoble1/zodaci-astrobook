@@ -1,5 +1,6 @@
 import { admitAi, releaseAi, requestKey, settleAi, settled, withProvider } from '../_shared/ai-admission.ts';
 import { effectiveEntitlement } from '../_shared/entitlement.ts';
+import { chartReady } from '../_shared/chart-ready.ts';
 import { imageDone, trackStream } from '../_shared/stream-settlement.ts';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -31,7 +32,7 @@ Deno.serve(async req => {
     if (!ent) return json({ error: 'Your plan could not be checked just now. Please try again in a moment.' }, 503);
     if (!ent.paid) return json({ error: 'Personal cover previews are part of Pro. Upgrade to create covers from your chart — or pick one of the free cover designs.' }, 403);
     const { data: p } = await db.from('profiles').select('chart,birth_date,birth_time').eq('id', user.id).maybeSingle();
-    if (!p?.birth_date || !p.chart) return json({ error: 'Save your birth details to your account first.' }, 400);
+    if (!chartReady(p)) return json({ error: 'Save your birth details to your account first.' }, 400);
     const chart = p.chart as { bodies?: { name: string; sign: string }[] };
     const facts = (chart.bodies ?? []).filter(b => ['Sun','Moon','Venus','Mars'].includes(b.name)).map(b => `${b.name} in ${b.sign}`).join('; ');
     // Credits and the daily preview limit are held together before the provider is called (9 previews a day).

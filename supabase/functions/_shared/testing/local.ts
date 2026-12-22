@@ -55,6 +55,12 @@ export const CHART = {
     { key: 'moon', name: 'Moon', sign: 'Pisces', deg: 3, min: 40, lon: 333.67, house: 2, retro: false },
     { key: 'venus', name: 'Venus', sign: 'Libra', deg: 20, min: 1, lon: 200.02, house: 9, retro: false },
     { key: 'mars', name: 'Mars', sign: 'Capricorn', deg: 8, min: 15, lon: 278.25, house: 12, retro: false },
+    { key: 'mercury', name: 'Mercury', sign: 'Scorpio', deg: 25, min: 30, lon: 235.5, house: 10, retro: false },
+    { key: 'jupiter', name: 'Jupiter', sign: 'Capricorn', deg: 3, min: 10, lon: 273.17, house: 12, retro: false },
+    { key: 'saturn', name: 'Saturn', sign: 'Scorpio', deg: 17, min: 45, lon: 227.75, house: 10, retro: false },
+    { key: 'uranus', name: 'Uranus', sign: 'Sagittarius', deg: 12, min: 20, lon: 252.33, house: 11, retro: false },
+    { key: 'neptune', name: 'Neptune', sign: 'Sagittarius', deg: 29, min: 5, lon: 269.08, house: 12, retro: false },
+    { key: 'pluto', name: 'Pluto', sign: 'Scorpio', deg: 2, min: 50, lon: 212.83, house: 10, retro: false },
   ],
   asc: 280.5, mc: 215.2, aspects: [{ a: 'Sun', b: 'Moon', type: 'trine', orb: 8.4, applying: false }], elements: { water: 2, air: 1, earth: 1 },
 };

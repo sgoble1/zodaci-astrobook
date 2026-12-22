@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { ALL_READINGS, FLAGSHIP_READINGS, FREE_READINGS, canWriteAllReadings, loadMyTopicReadings, writeTopicReading } from '@/lib/topicReadings';
 import { onAccountChange } from '@/lib/authEvents';
+import { chartReady } from '@/lib/chartReady';
 
 const MIN_KEY = 'zodaci-gen-minimized';
 const STARTED_KEY = 'zodaci-gen-started';
@@ -52,7 +53,7 @@ export function GenerationProgress() {
       const uid = data.session.user.id;
       const { data: p } = await supabase.from('profiles').select('birth_date,chart,generation_cancelled,onboarded_at').eq('id', uid).maybeSingle();
       if (!current()) return;
-      const ok = !!(p?.birth_date && p.chart);
+      const ok = chartReady(p);
       setEligible(ok);
       if (!ok) { if (current()) setCancelled(false); return; }
       setCancelled(!!p?.generation_cancelled);

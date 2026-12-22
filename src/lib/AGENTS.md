@@ -61,3 +61,4 @@
 - Admin downloads (launchReportCsv, activityCountsCsv) carry states and totals only: no member names, emails, single-action times or typed text.
 - nodePreference/useNodeMode hold a member's mean/true node choice (profiles.node_mode, mean by default, device copy keyed by account). It changes chart display only: saveMyBirth, saved charts, readings, books and chart ids always use the mean node.
 - "Needs your chart" badges come from needsChart/chartBadgeFor in content/memberNav.ts: mark a page only when it shows nothing without saved birth details, and never for signed-out or still-loading states; chartRequired.test.ts checks each marked page against its own code.
+- chartReady mirrors supabase/functions/_shared/chart-ready.ts (same code, checked by chartReady.test.ts); the first-pages queue (starterQueueMayStart) and the readings queue ask the server for nothing unless it passes.

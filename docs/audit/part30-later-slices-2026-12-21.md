@@ -111,3 +111,16 @@ All with made-up records in this draft, removed afterwards.
 
 ### Results after this follow-up
 App tests 204 files / 1,599 passing. Backend 170 passing across 19 files (hosted `admin-stripe-overview` and `create-checkout` not run). Type check and build pass. Lint 0 errors / 110 warnings (unchanged). Gateway log re-read after all runs: still five calls, none after 23:31:12 UTC.
+
+## Pre-merge fix, Dec 22: no writing without usable placements
+
+Closes the item above that was "noticed, not changed" (readings saved as finished although their text said the placements were missing).
+
+- Cause: the server paths only checked that `profiles.chart` was present, so an empty chart (`{}`) passed, the request was admitted, the provider was called with no placements and its reply was saved as `ready`.
+- Rule (`supabase/functions/_shared/chart-ready.ts`, mirrored by `src/lib/chartReady.ts`): a birth date plus the ten planets, each with one of the twelve signs and whole degrees and minutes. Houses, Ascendant and Midheaven are not required, so unknown-time charts pass.
+- Server: `topic-readings` and `creator-studio` (first pages, custom chapters, episodes) refuse with 400 and code `chart_incomplete` after returning any already-saved reading and before admission, job claim, provider call or page write. `ask-sources`, `book-cover` and the shared counselor/episode/custom-page context (`member-profile.ts`) use the same rule in place of the old presence check.
+- App: the automatic first-pages queue (`starterQueueMayStart`) and the readings queue (`GenerationProgress`) do not ask the server for anything without a usable chart; the first-pages queue is not marked as tried, so saving birth details starts it later.
+- Existing readings and chapters are untouched: no row is rewritten, hidden or deleted. The four readings written by accident on Dec 21 were already removed with their fixture account.
+- Tests, all offline: `_shared/chart-ready_test.ts` (12: rule cases; both real handlers against an in-memory backend for four kinds of unusable chart; usable timed and unknown-time charts reach admission; saved work still opens; every writing function checks before admission) and `src/lib/chartReady.test.ts` (5: app/server parity, charts the calculator really saves, queue rule, queue order in both components).
+- The shared backend test chart now lists all ten planets so the database-backed handler tests keep a usable chart. Those tests (90) create fixture accounts and were not run for this fix by instruction; they should be run once in a draft before release.
+- Merge check: migrations 0101–0107 follow main's 0100 in order and `drizzle-kit check` passes; no stray test files, focused/skipped tests or debug output in the draft's changes; `.env` files unchanged from main.

@@ -1,4 +1,5 @@
 import { corsHeaders } from '../_shared/cors.ts';
+import { chartReady } from '../_shared/chart-ready.ts';
 import { requestDeadline } from '../_shared/request-deadline.ts';
 import { plainResponseStream } from '../_shared/plain-response-stream.ts';
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -37,7 +38,7 @@ Deno.serve(async (req) => {
     let member: string | null = null;
     if (sources.scope.kind === "chart") {
       const { data: p } = await admin.from("profiles").select("display_name,birth_date,birth_time,place_label,house_system,sex,chart").eq("id", user.id).maybeSingle();
-      if (!p?.birth_date || !p.chart) return json({ error: "Save your birth details first so SmartChat can answer from your chart." }, 400);
+      if (!chartReady(p)) return json({ error: "Save your birth details first so SmartChat can answer from your chart." }, 400);
       // deno-lint-ignore no-explicit-any
       const bodies = (p.chart.bodies ?? []).map((b: any) => `${b.name}: ${b.sign} ${b.deg}°${String(b.min).padStart(2, "0")}′${p.birth_time && b.house ? ` house ${b.house}` : ""}${b.retro ? " retrograde" : ""}`).join("\n");
       // deno-lint-ignore no-explicit-any

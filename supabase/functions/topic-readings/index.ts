@@ -1,4 +1,5 @@
 import { purposeFilter } from '../_shared/context-consent.ts';
+import { CHART_NEED_CODE, CHART_NEED_MESSAGE, chartNeed } from '../_shared/chart-ready.ts';
 import { stillCurrent } from '../_shared/completion-fence.ts';
 import { readingJobIsCurrent } from '../_shared/reading-job-rules.ts';
 import { profileSnapshotId } from '../_shared/chart-snapshot.ts';
@@ -140,6 +141,9 @@ Deno.serve(async req => {
     if (!profile?.birth_date || !profile.chart) return json({ error: 'Save your birth details first.' }, 400);
     const stale = !!(have && profile.onboarded_at && Date.parse(have.updated_at) < Date.parse(profile.onboarded_at));
     if (have && !stale && ['ready','preview'].includes(have.status) && !regenerate && !(fullAccess && have.status === 'preview')) return json({ id: have.id, status: have.status });
+    // Nothing is admitted, claimed, written or recorded as used unless the saved chart has usable placements. A reading already saved was returned above.
+    const need = chartNeed(profile);
+    if (need) return json({ error: CHART_NEED_MESSAGE[need], code: CHART_NEED_CODE }, 400);
     if (profile.generation_cancelled) return json({ error: 'Writing was stopped for this chart. Press Resume to continue.' }, 409);
     const { data: paused } = await admin.from('ai_access_pauses').select('message').eq('scope', 'workspace').maybeSingle();
     if (paused) return json({ error: paused.message }, 402);
