@@ -4,8 +4,9 @@ import { Link, useParams } from 'react-router-dom';
 import { entries } from '@/content/privateToc';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { groupToc, tocCount, type TocEntry } from '@/lib/tocIndex';
 
-type Entry = { id: string; label?: string; title: string; part?: string; words?: number; sections?: string[] };
+type Entry = TocEntry;
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
@@ -17,33 +18,31 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function MasterbookContents() {
-  usePageMeta('Masterbook contents · Zodaci', 'The Masterbook table of contents, with each chapter you are able to open.');
+/** The searchable list itself. Parts that are off screen are skipped by the browser until scrolled to, so a long edition stays quick; every link remains in the page for search, keyboard and screen readers. */
+export function ContentsList({ entries: all }: { entries: readonly Entry[] }) {
   const [q, setQ] = useState('');
-  const groups = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    const map = new Map<string, Entry[]>();
-    for (const e of entries) {
-      if (needle && !`${e.title} ${e.label ?? ''} ${(e.sections ?? []).join(' ')}`.toLowerCase().includes(needle)) continue;
-      const k = e.part ?? 'Other';
-      map.set(k, [...(map.get(k) ?? []), e]);
-    }
-    return [...map.entries()];
-  }, [q]);
-  return (
-    <Shell>
-      <h1 className="text-4xl">Masterbook Contents</h1>
-      <p className="mt-2 text-muted-foreground">Every chapter and section. The full text opens only for the edition's owner and the people she shares it with.</p>
+  const groups = useMemo(() => groupToc(all, q), [all, q]);
+  return <>
       <Input className="mt-6" aria-label="Search chapters and sections" placeholder="Search chapters and sections…" value={q} onChange={e => setQ(e.target.value)} />
-      <p className="mt-2 text-sm text-muted-foreground" aria-live="polite">{groups.reduce((n, [, l]) => n + l.length, 0)} entries</p>
+      <p className="mt-2 text-sm text-muted-foreground" aria-live="polite">{tocCount(groups)} entries</p>
       {groups.map(([part, list]) => (
-        <section key={part} className="mt-8" aria-labelledby={`part-${part}`}>
+        <section key={part} className="mt-8" aria-labelledby={`part-${part}`} style={{ contentVisibility: 'auto', containIntrinsicSize: `auto ${list.length * 45 + 40}px` }}>
           <h2 id={`part-${part}`} className="text-xl text-gold">{part}</h2>
           <ul className="mt-3 divide-y divide-border/60">
             {list.map(e => <li key={e.id}><Link to={`/contents/${e.id}`} className="flex min-h-11 items-center justify-between gap-3 py-2 hover:text-primary focus-visible:text-primary"><span>{e.label && e.label !== e.title ? <span className="text-muted-foreground">{e.label} · </span> : null}{e.title}</span><span className="shrink-0 text-xs text-muted-foreground">{e.sections?.length ?? 0} sections</span></Link></li>)}
           </ul>
         </section>
       ))}
+  </>;
+}
+
+export function MasterbookContents() {
+  usePageMeta('Masterbook contents · Zodaci', 'The Masterbook table of contents, with each chapter you are able to open.');
+  return (
+    <Shell>
+      <h1 className="text-4xl">Masterbook Contents</h1>
+      <p className="mt-2 text-muted-foreground">Every chapter and section. The full text opens only for the edition's owner and the people she shares it with.</p>
+      <ContentsList entries={entries} />
     </Shell>
   );
 }
