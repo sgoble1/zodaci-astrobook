@@ -120,22 +120,22 @@ does not move.
 | 2d | Speech | Not possible | The speech answer is audio only and carries no figures; it stays "not reported" (tested) | — |
 | 2e | Dollar cost | Blocked | No service reply carries a cost; nothing is estimated (tested: cost empty in every report row) | — |
 | 2f | Whether real services send these figures | Unverified | Shapes follow the scripted stand-in; a real answer was not requested. If a service sends none, the call shows as "not reported" | — |
-| 2g | Chapter and page origin | Implemented, verified | chapter version carries chart, revision, model; page record holds fingerprint only; owner-only; unchangeable | 1a8a91b6 |
-| 3a | Podcast playback fixture | Implemented, verified | `PlayerContext.test.tsx` (11). Defect found and fixed: positions and queue shared between accounts on a device | 2nd commit |
+| 2g | Chapter and page origin | Implemented, verified | chapter version carries chart, revision, model; page record holds fingerprint only; owner-only; unchangeable. The "unchanged since written" line on a created page is unit-tested only, not opened in a browser | 1a8a91b6, c8dc423b |
+| 3a | Podcast playback fixture | Implemented, verified | `PlayerContext.test.tsx` (11). Defect found and fixed: positions and queue shared between accounts on a device | c7885fed |
 | 3b | Admin visual and accessibility smoke | Verified in a browser | above | — |
-| 4 | Document check: PDF and Word | Implemented, verified with generated files | `documentText.test.ts` (10): real .docx and .pdf made with python-docx, reportlab, pypdf; password, scan, cut-off, mislabelled, oversized, zip without main text. Defect found and fixed before release: a cut-off Word file took 12 s to refuse | 2nd commit |
+| 4 | Document check: PDF and Word | Implemented, verified with generated files | `documentText.test.ts` (10): real .docx and .pdf made with python-docx, reportlab, pypdf; password, scan, cut-off, mislabelled, oversized, zip without main text. Defect found and fixed before release: a cut-off Word file took 12 s to refuse | c7885fed |
 | 4b | Older .doc, .rtf, .odt, .pages; scanned PDFs; a founder's real file | Not supported / not tried | No reader for those formats in the project; scanned pages hold no text | — |
-| 5a | Chapter index (Living Masterbook, first part) | Implemented, verified | `chapterIndex.test.ts` (6), browser | 3rd commit |
+| 5a | Chapter index (Living Masterbook, first part) | Implemented, verified | `chapterIndex.test.ts` (6), browser | 08a82102 |
 | 5b | Automatic refresh of affected chapters | Not built | Each rewrite costs a credit; needs AI go-ahead and the owner's choice (O13a) | — |
-| 5c | What a reading rests on | Implemented, unit-verified | `topicFindings.test.ts` (7). Not opened in a browser. The topic-to-point table is Zodaci's own selection of common conventions and is labelled as such | 4th commit |
+| 5c | What a reading rests on | Implemented, unit-verified | `topicFindings.test.ts` (7). Not opened in a browser. The topic-to-point table is Zodaci's own selection of common conventions and is labelled as such | 22b4e4e2 |
 | 5d | Shared AI summary per member | Not built | Needs AI credits (O13b) | — |
-| 5e | House systems compared; birth-time check | Implemented, verified | `chartCertainty.test.ts` (7: each reported change re-derived), browser | 3rd commit |
-| 5f | Sky watchlist and calendar file | Implemented, verified | `skyWatch.test.ts` (7), role test (own row only), browser download | 4th commit |
+| 5e | House systems compared; birth-time check | Implemented, verified | `chartCertainty.test.ts` (7: each reported change re-derived), browser | 08a82102 |
+| 5f | Sky watchlist and calendar file | Implemented, verified | `skyWatch.test.ts` (7), role test (own row only), browser download | 22b4e4e2 |
 | 5g | Event system | Not built | Needs the owner's list of recordable actions (O13c) | — |
-| 6 | Print, shop and payment connections | Verified with scripted services; one adapter fix | `integrations-contract_test.ts` (12): keys missing, wrong keys, outage, refused order, sign-in renewal, signatures, replay, reused delivery id, older update not overwriting newer | 4th commit |
+| 6 | Print, shop and payment connections | Verified with scripted services; one adapter fix | `integrations-contract_test.ts` (12): keys missing, wrong keys, outage, refused order, sign-in renewal, signatures, replay, reused delivery id, older update not overwriting newer | 22b4e4e2 |
 | 6b | Email, LecompteBase, gift claim, checkout | Unchanged | Existing tests pass in the full runs; no new contract test was written for them | — |
-| 7a | Role parity | Implemented, verified | `role-matrix_test.ts` (4): 25 admin functions × signed-out, free, paid; the test fails if a new admin function is not listed | 5th commit |
-| 7b | 382-chapter performance | Verified with a synthetic edition in a simulated page | `MasterbookContents.test.tsx` (4). A real phone was not timed | 5th commit |
+| 7a | Role parity | Implemented, verified | `role-matrix_test.ts` (4): 25 admin functions × signed-out, free, paid; the test fails if a new admin function is not listed | a4166e52 |
+| 7b | 382-chapter performance | Verified with a synthetic edition in a simulated page | `MasterbookContents.test.tsx` (4). A real phone was not timed | a4166e52 |
 
 ## What accepting this draft would apply
 Migrations 0108–0113. Only 0108 touches existing rows (adds one history entry per finished reading). Functions are not
