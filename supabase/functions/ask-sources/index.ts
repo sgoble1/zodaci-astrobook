@@ -7,6 +7,7 @@ const cors = corsHeaders;
 
 import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settled } from '../_shared/ai-admission.ts';
 import { resolveSourceScope, sourceTruthRules, validPassages } from '../_shared/source-scope.ts';
+import { APRIL_ONLY_EMPTY, aprilOnlyPassages } from '../_shared/april-only.ts';
 import { passageBlock, resolvePassageText } from '../_shared/source-text.ts';
 import { trackStream } from '../_shared/stream-settlement.ts';
 
@@ -16,7 +17,9 @@ Deno.serve(async (req) => {
   try {
     const apiKey = Deno.env.get("LOVABLE_API_KEY");
     if (!apiKey) return json({ error: "AI is not configured." }, 500);
-    const input = await req.json().catch(() => null) as { question?: unknown; passages?: unknown; history?: { role: string; content: string }[] } | null;
+    const input = await req.json().catch(() => null) as { question?: unknown; passages?: unknown; aprilOnly?: unknown; history?: { role: string; content: string }[] } | null;
+    if (input?.aprilOnly !== undefined && typeof input.aprilOnly !== 'boolean') return json({ error: 'The request could not be read.' }, 400);
+    const aprilOnly = input?.aprilOnly === true;
     const question = input?.question; const history = input?.history;
     if (typeof question !== 'string' || !question.trim() || question.length > 4000) return json({ error: "Ask a question first." }, 400);
     const list = validPassages(input?.passages);
@@ -34,6 +37,9 @@ Deno.serve(async (req) => {
     // The wording and labels given to the model are the server's own copy; altered or outdated passages are refused.
     const checked = list.length ? await resolvePassageText(sb, list) : { ok: true as const, passages: [] };
     if (!checked.ok) return json({ error: checked.error }, checked.status);
+    // April-only pages (theme overviews) ask for the April-only rule; it is applied here to the server's own copy and only ever removes passages.
+    const usable = aprilOnly ? aprilOnlyPassages(checked.passages) : checked.passages;
+    if (aprilOnly && list.length && !usable.length) return json({ error: APRIL_ONLY_EMPTY }, 400);
     // Members without source passages get answers grounded in their own saved chart.
     let member: string | null = null;
     if (sources.scope.kind === "chart") {
@@ -51,7 +57,7 @@ Deno.serve(async (req) => {
     if (!adm.ok) return json({ error: adm.error }, adm.status);
     undo = async (reason, provider) => { undo = null; await releaseAi(admin, adm.id, reason, provider); };
 
-    const ctx = passageBlock(checked.passages.slice(0, 16), 2200);
+    const ctx = passageBlock(usable.slice(0, 16), 2200);
     const CITED = `Use ONLY the numbered passages provided. Cite every claim inline with the passage number in square brackets, like [2] or [1][4].
 Quote short exact phrases from passages where useful, in quotation marks. If the passages do not contain the answer, say so plainly and do not invent facts.
 Write warmly and clearly in short paragraphs or bullet lists, under about 350 words. Do not add a references list at the end.

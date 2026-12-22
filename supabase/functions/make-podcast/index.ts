@@ -9,6 +9,7 @@ import { FENCE_MESSAGE, stillCurrent } from '../_shared/completion-fence.ts';
 import { purposeFilter } from '../_shared/context-consent.ts';
 import { profileSnapshotId } from '../_shared/chart-snapshot.ts';
 import { resolveSourceScope, sourceTruthRules, validPassages } from '../_shared/source-scope.ts';
+import { APRIL_ONLY_EMPTY, aprilOnlyPassages } from '../_shared/april-only.ts';
 import { speakAll, SPOKEN_STYLE } from '../_shared/speech.ts';
 import { passageBlock, resolvePassageText, sourcesStillCurrent } from '../_shared/source-text.ts';
 
@@ -71,7 +72,9 @@ Deno.serve(async (req) => {
     // Wording, titles and locations come from the server's own copy of each source, never from the request.
     const checked = await resolvePassageText(sb, asked);
     if (!checked.ok) return json({ error: checked.error }, checked.status);
-    const passages = checked.passages;
+    // Episodes are April-only pages: the same rule the browser applies is enforced here on the server's own copy.
+    const passages = aprilOnlyPassages(checked.passages);
+    if (!passages.length) return json({ error: APRIL_ONLY_EMPTY }, 400);
     if (sources.scope.kind !== 'chart') sources.scope.passages = passages;
     const apiKey = Deno.env.get('LOVABLE_API_KEY'); if (!apiKey) return json({ error: 'AI is not configured.' }, 500);
     // Episodes speak to the creator about their own chart: April's verified profile for April, everyone else their saved chart.

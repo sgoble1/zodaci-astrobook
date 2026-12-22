@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { canWriteAllReadings, loadMyTopicReadings, writeTopicReading, FREE_READINGS, CORE_THEMES, type TopicRow } from '@/lib/topicReadings';
+import { canWriteAllReadings, loadMyTopicReadings, loadReadingJob, writeTopicReading, FREE_READINGS, CORE_THEMES, type TopicRow } from '@/lib/topicReadings';
 import { readingStatus } from '@/lib/readingExperience';
 import { supabase } from '@/integrations/supabase/client';
 import { onAccountChange } from '@/lib/authEvents';
@@ -58,6 +58,8 @@ export function useOnDemandReading(slug: string | undefined) {
       if (!full && !FREE_READINGS.includes(slug) && !isPreviewTheme(slug)) { setLocked(true); return; }
       setRow(null);
       setWriting(true);
+      // An earlier preview stays as it is until the full reading is finished, so a stopped or failed upgrade is read from the writing job.
+      const jobBefore = upgrading ? await loadReadingJob(slug).catch(() => null) : null;
       try { await writeTopicReading(slug); } catch (e) { if (alive) { setError((e as Error).message); setWriting(false); } return; }
       const started = Date.now();
       const poll = async () => {
@@ -66,6 +68,7 @@ export function useOnDemandReading(slug: string | undefined) {
           if (!alive) return;
           if (f && ['ready', 'preview'].includes(readingStatus(f.status)) && (!upgrading || f.status !== 'preview')) { setRow(f); setWriting(false); return; }
           if (f && readingStatus(f.status) === 'failed') throw new Error('This reading could not finish. Please try again.');
+          if (upgrading) { const job = await loadReadingJob(slug).catch(() => null); if (job?.status === 'failed' && job.updated_at !== jobBefore?.updated_at) throw new Error('The full reading could not finish. Please try again.'); }
           if (Date.now() - started > 240000) throw new Error('This is taking longer than expected. Check again; your saved reading will appear when ready.');
           timer = window.setTimeout(poll, 6000);
         } catch (e) { if (alive) { setError((e as Error).message); setWriting(false); } }

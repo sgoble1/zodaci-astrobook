@@ -757,6 +757,13 @@
       "when": 1797895235778,
       "tag": "0107_profile_node_mode",
       "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "7",
+      "when": 1797912921357,
+      "tag": "0108_reading_versions_and_preserved_readings",
+      "breakpoints": true
     }
   ]
 }

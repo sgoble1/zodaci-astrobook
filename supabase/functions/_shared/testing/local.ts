@@ -31,10 +31,21 @@ export const insert = async (table: string, row: unknown) => {
 export const patch = (table: string, query: string, row: unknown) => call(`/rest/v1/${table}?${query}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(row) });
 export const remove = (table: string, query: string) => call(`/rest/v1/${table}?${query}`, { method: 'DELETE' });
 
+/** A new draft starts without the daily-limit reference rows the app's database has, so every AI feature answers "paused". These are the same values the migrations set; existing rows are left alone. */
+let budgetsReady = false;
+async function ensureBudgets() {
+  if (budgetsReady) return; budgetsReady = true;
+  await call('/rest/v1/ai_budgets?on_conflict=feature', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates' }, body: JSON.stringify([
+    { feature: '*', user_daily_cap: 50, unlimited_daily_cap: 200, global_daily_cap: 2000 }, { feature: 'book-cover-request', user_daily_cap: 9, unlimited_daily_cap: 9, global_daily_cap: 500 },
+    { feature: 'comic-art', user_daily_cap: 200, unlimited_daily_cap: 200, global_daily_cap: 400 }, { feature: 'topic-reading', user_daily_cap: 50, unlimited_daily_cap: 200, global_daily_cap: 20000 },
+    { feature: 'edition-correct', user_daily_cap: 300, unlimited_daily_cap: 300, global_daily_cap: 300 },
+  ]) });
+}
 export type Fixture = { id: string; email: string; token: string };
 const made: Fixture[] = [];
 /** Creates a disposable signed-in account in the draft. No email is sent. */
 export async function makeUser(opts: { plan?: 'full' | 'creator'; admin?: boolean; chart?: boolean } = {}): Promise<Fixture> {
+  await ensureBudgets();
   const email = `fixture-${crypto.randomUUID()}@example.com`; const password = `Fx!${crypto.randomUUID()}`;
   const created = await call('/auth/v1/admin/users', { method: 'POST', body: JSON.stringify({ email, password, email_confirm: true }) });
   if (created.status >= 300) throw new Error(`fixture user ${created.status}`);

@@ -41,6 +41,15 @@ export async function loadMyTopicReadings(): Promise<TopicRow[]> {
   return (data ?? []) as TopicRow[];
 }
 
+/** How the member's writing job for one reading stands (their own row only). Null when none exists or it cannot be read. */
+export async function loadReadingJob(slug: string): Promise<{ status: string; updated_at: string } | null> {
+  const { data: s } = await supabase.auth.getSession();
+  const uid = s.session?.user.id;
+  if (!uid) return null;
+  const { data } = await supabase.from('topic_reading_jobs').select('status,updated_at').eq('owner_id', uid).eq('page_key', `topic-${slug}`).maybeSingle();
+  return data ?? null;
+}
+
 /** True when the member may have every reading written (paid plan, admin or private shared space). */
 export async function canWriteAllReadings(): Promise<boolean> {
   const { data: s } = await supabase.auth.getSession();

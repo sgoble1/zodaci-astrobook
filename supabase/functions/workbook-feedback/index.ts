@@ -1,4 +1,5 @@
 import { passageBlock, SOURCES_CHANGED, sourcesStillCurrent, verifiedSources } from "../_shared/source-text.ts";
+import { aprilOnlyPassages } from "../_shared/april-only.ts";
 import { sourceTruthRules } from "../_shared/source-scope.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
@@ -75,7 +76,8 @@ Deno.serve(async (req) => {
     // Source passages are checked with the caller's own permissions and re-read from the server's copy before any hold.
     const src = await verifiedSources(sb, parsed.data.passages, 10);
     if (!src.ok) return json({ error: src.error }, src.status);
-    const passages = src.passages;
+    // Workbook feedback is an April-only page: the browser's rule is enforced here on the server's own copy.
+    const passages = aprilOnlyPassages(src.passages);
     const adm = await admitAi(admin, { userId: u.user.id, feature: "workbook-feedback", key: await requestKey(req, null), snapshot: src.snapshot });
     if (!adm.ok) return json({ error: adm.error }, adm.status);
     undo = async (reason, provider) => { undo = null; await releaseAi(admin, adm.id, reason, provider); };

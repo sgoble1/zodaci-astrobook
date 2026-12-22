@@ -8,7 +8,7 @@ import { ATTRIBUTION_RULE, attributionNote, unattributedClaims } from '../_share
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
-import { createResponsesCall, gatewayError } from '../_shared/responses.ts';
+import { CHAT_MODEL, createResponsesCall, gatewayError } from '../_shared/responses.ts';
 import { systemFacts, SYSTEM_SLUGS } from './systemFacts.ts';
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -53,6 +53,8 @@ for (const k of SYSTEM_SLUGS) TOPICS[`sys-${k}`] = { title: SYS_TITLES[k], focus
 Object.assign(TOPICS, CORE_TOPICS);
 const Body = z.object({ slug: z.string().refine(s => s in TOPICS), regenerate: z.boolean().optional(), targetUserId: z.string().uuid().optional(), chain: z.boolean().optional(), lane: z.number().int().min(0).max(3).optional(), lanes: z.number().int().min(1).max(4).optional() });
 const DAILY_LIMIT = 50;
+/** Revision of the topic list and writing instructions in this file; saved with each finished reading. Change it when either changes. */
+export const READING_LIBRARY_REVISION = 'topics-2026-12-22';
 const FREE_READINGS = ['big-three', 'core-personality'];
 
 /** Finds "Planet in Sign" claims that contradict the saved chart. */
@@ -134,8 +136,9 @@ Deno.serve(async req => {
     const page_key = `topic-${slug}`;
     const sysSlug = slug.startsWith('sys-') ? slug.slice(4) : null;
     const { data: have } = await admin.from('generated_pages').select('id,status,updated_at,content').eq('owner_id', ownerId).eq('page_key', page_key).maybeSingle();
-    // A failed rewrite must never destroy the previous saved text.
-    const prior = have?.content && ['ready', 'preview', 'hidden'].includes(have.status) ? { content: have.content as string, status: have.status as string } : null;
+    // An earlier finished reading is never touched until its replacement has really finished: no status change, no new
+    // date, no words replaced while the rewrite runs or when it stops, fails or the birth details change.
+    const prior = !!have?.content && ['ready', 'preview', 'hidden'].includes(have.status);
     // A paid member opening an old preview gets the full reading written automatically.
     const { data: profile } = await admin.from('profiles').select('*').eq('id', ownerId).maybeSingle();
     if (!profile?.birth_date || !profile.chart) return json({ error: 'Save your birth details first.' }, 400);
@@ -160,7 +163,10 @@ Deno.serve(async req => {
     if (claimed.quota_exceeded) return json({ error: 'Daily writing limit reached. Please return tomorrow.' }, 429);
     if (!claimed.claimed) return json({ status: claimed.job_status });
     const leaseTime = new Date().toISOString();
-    const pending = await admin.from('generated_pages').upsert({ owner_id: ownerId, page_key, section: 'Topic Reading', title: topic.title, content: prior?.content ?? '', status: 'writing', updated_at: leaseTime }, { onConflict: 'owner_id,page_key' });
+    const pending = prior ? { error: null }
+      // A page that exists without a finished reading keeps whatever words it holds; only its standing changes.
+      : have ? await admin.from('generated_pages').update({ status: 'writing', updated_at: leaseTime }).eq('owner_id', ownerId).eq('page_key', page_key)
+      : await admin.from('generated_pages').insert({ owner_id: ownerId, page_key, section: 'Topic Reading', title: topic.title, content: '', status: 'writing', updated_at: leaseTime });
     if (pending.error) {
       await admin.from('topic_reading_jobs').update({ status: 'failed', updated_at: new Date().toISOString() }).eq('claim_token', claimed.job_id);
       await releaseAi(admin, adm.id, 'page not reserved');
@@ -208,18 +214,18 @@ Deno.serve(async req => {
         // Notes used here must still be allowed for written readings when the text is saved.
         const noteIds = (ctx ?? []).map((n: { id: string }) => n.id);
         if (noteIds.length) { const consent = await stillCurrent(admin, { userId: ownerId, needsPaid: false, contextIds: noteIds, purpose: 'readings' }); if (!consent.ok) throw new Error(`notes: ${consent.reason}`); }
-        const finished = await admin.rpc('finish_topic_reading_job', { p_owner_id: ownerId, p_page_key: page_key, p_token: claimed.job_id, p_content: content, p_status: teaser ? 'preview' : have?.status === 'hidden' ? 'hidden' : 'ready', p_birth_saved_at: profile.onboarded_at });
+        // The words, the chart they were written from, the voice and the writer are saved together, and kept as a version.
+        const provenance = { chart_snapshot: profileSnapshotId(profile) ?? '', tone: profile.reading_tone in TONE_NOTE ? profile.reading_tone : 'oracle', library_revision: READING_LIBRARY_REVISION, model: CHAT_MODEL };
+        const finished = await admin.rpc('complete_topic_reading_job', { p_owner_id: ownerId, p_page_key: page_key, p_token: claimed.job_id, p_content: content, p_status: teaser ? 'preview' : have?.status === 'hidden' ? 'hidden' : 'ready', p_birth_saved_at: profile.onboarded_at, p_provenance: provenance });
         if (finished.error) throw finished.error;
         if (!finished.data) { await releaseAi(admin, adm.id, 'chart changed or writing stopped'); return; }
-        // Record which birth details this text was written from. Best effort: an older reading without it falls back to its save date.
-        const snapshot = profileSnapshotId(profile);
-        if (snapshot) { const marked = await admin.from('generated_pages').update({ chart_snapshot: snapshot }).eq('owner_id', ownerId).eq('page_key', page_key).in('status', ['ready', 'preview', 'hidden']); if (marked.error) console.error('topic chart id', marked.error.message); }
         const done = await settleAi(admin, adm.id, page_key);
         if (!settled(done)) console.error('topic settlement', done);
       } catch (e) {
         console.error('topic job', slug, e);
         await releaseAi(admin, adm.id, 'job failed', controller.signal.aborted ? 'interrupted' : 'failed');
-        await admin.rpc('finish_topic_reading_job', { p_owner_id: ownerId, p_page_key: page_key, p_token: claimed.job_id, p_content: prior?.content ?? '', p_status: prior?.status ?? 'failed', p_birth_saved_at: profile.onboarded_at });
+        // The database puts an earlier finished reading back exactly as it was; a first attempt is marked failed.
+        await admin.rpc('complete_topic_reading_job', { p_owner_id: ownerId, p_page_key: page_key, p_token: claimed.job_id, p_content: '', p_status: 'failed', p_birth_saved_at: profile.onboarded_at, p_provenance: null });
         return;
       } finally { clearInterval(cancellationCheck); }
       // Always move forward to the next unwritten topic (never back), so one failure can't stall or loop the queue.

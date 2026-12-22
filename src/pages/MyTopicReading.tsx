@@ -3,11 +3,12 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { loadMyTopicReadings, TOPIC_READINGS, CORE_THEMES, writeTopicReading, type TopicRow } from '@/lib/topicReadings';
+import { loadMyTopicReadings, loadReadingJob, TOPIC_READINGS, CORE_THEMES, writeTopicReading, type TopicRow } from '@/lib/topicReadings';
+import { ReadingVersions } from '@/components/readings/ReadingVersions';
 import { ThemeArt } from '@/components/common/ThemeArt';
 import { supabase } from '@/integrations/supabase/client';
 import { useSession } from '@/hooks/useLibrary';
-import { readingStaleness, readingVisitKey } from '@/lib/readingExperience';
+import { readingStaleness, readingVisitKey, rewriteOutcome } from '@/lib/readingExperience';
 import { useMyBirth, toChartInput } from '@/lib/myBirth';
 import { chartSnapshotId } from '@/lib/chartFacts';
 import { viewingSharedEdition } from '@/hooks/useAprilSpace';
@@ -42,18 +43,21 @@ export default function MyTopicReading({ slugOverride }: { slugOverride?: string
   }, [userId, row, slug, metaTitle]);
   const [busy, setBusy] = useState(false);
   const rewrite = async () => {
-    if (!slug || !await confirmAction('Rewrite this reading from your chart? The current text will be replaced.')) return;
+    if (!slug || !await confirmAction('Rewrite this reading from your chart? The current text stays here until the new one is finished, and is then kept in this reading’s earlier versions.')) return;
     setBusy(true);
     try {
-      const before = row?.updated_at;
+      const before = row ? { status: row.status, updated_at: row.updated_at } : undefined;
+      const jobBefore = await loadReadingJob(slug).catch(() => null);
       await writeTopicReading(slug, { regenerate: true });
       let fresh: TopicRow | null = null;
       for (let i = 0; i < 24 && !fresh; i++) {
         await new Promise(r => setTimeout(r, 10000));
-        const rs = await loadMyTopicReadings().catch(() => []);
+        const [rs, job] = await Promise.all([loadMyTopicReadings().catch(() => []), loadReadingJob(slug).catch(() => null)]);
         const r = rs.find(x => x.page_key === `topic-${slug}`);
-        if (r?.status === 'failed') throw new Error('The rewrite could not finish. Please retry.');
-        if (r && ['ready','hidden'].includes(r.status) && r.updated_at !== before) fresh = r;
+        const outcome = rewriteOutcome(before, r, jobBefore, job);
+        if (outcome === 'kept') throw new Error('The rewrite did not finish, so your earlier reading is unchanged. You can try again.');
+        if (outcome === 'failed') throw new Error('The rewrite could not finish. Please retry.');
+        if (outcome === 'done' && r) fresh = r;
       }
       if (fresh) { setRow(fresh); toast.success('Reading rewritten'); } else toast.error('The rewrite is taking longer than expected. Check back in a few minutes.');
     }
@@ -96,6 +100,7 @@ export default function MyTopicReading({ slugOverride }: { slugOverride?: string
         : writing ? <div role="status" aria-live="polite" className="vellum flex items-center gap-4 p-6"><span className="h-8 w-8 shrink-0 animate-spin rounded-full border-4 border-primary/30 border-t-primary" aria-hidden="true" /><div><p className="font-medium">Writing this reading from your chart…</p><p className="text-sm text-muted-foreground">You can keep exploring. The finished reading saves to your account.</p></div></div>
         : error ? <div role="alert" className="rounded-lg border border-destructive/40 p-5 text-sm text-destructive">{error}<Button variant="outline" className="ml-3" onClick={retry}>Try again</Button></div>
         : locked ? <div className="rounded-lg border border-dashed border-border p-5 space-y-3"><p className="text-muted-foreground">This reading hasn’t been written yet. Free accounts include two full readings (Your Big Three and Personality & Strengths); Pro writes every reading from your chart.</p><Button asChild size="sm"><Link to={`/pricing?next=${encodeURIComponent(`/my-readings/topic/${slug}`)}`}>See Pro</Link></Button></div> : null}
+      {slug && row && !preview && userId && <ReadingVersions ownerId={userId} pageKey={`topic-${slug}`} currentUpdatedAt={row.updated_at} currentChart={currentChart} />}
       {slug && <RelatedPanel slug={slug} />}
       {slug && <FounderSourcePanel theme={slug} />}
     </article>

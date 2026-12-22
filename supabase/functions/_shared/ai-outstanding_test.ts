@@ -52,13 +52,12 @@ t('C04 comic-art: a finished panel (streamed or plain) is settled once against t
 const PRIOR = 'An earlier saved reading that must survive a failed rewrite. '.repeat(8);
 const page = async (id: string) => (await rows('generated_pages', `owner_id=eq.${id}&page_key=eq.topic-big-three&select=status,content`)).body[0] as { status: string; content: string } | undefined;
 t('C26 topic-readings: a failed, too-short or stopped rewrite keeps the earlier reading, releases the hold and records provider use without a saved result', async () => {
-  // Last column: what happens to the earlier reading. A provider or quality failure leaves it exactly as it was; when the
-  // member stops writing or changes their birth details, the database keeps its text but no longer shows it as ready.
+  // Last column: what happens to the earlier reading. In every case it stays exactly as it was and is still shown as ready (F2).
   const cases: [string, () => void, (id: string) => Promise<unknown> | void, string[], string][] = [
     ['provider failure', () => { provider.mode = 'error500'; }, () => {}, ['failed'], 'ready'],
     ['too short', () => { provider.text = 'Too short to be a reading.'; }, () => {}, ['failed'], 'ready'],
-    ['writing stopped by the member', () => { provider.text = 'This reading describes a steady way of meeting the day. '.repeat(12); }, id => patch('profiles', `id=eq.${id}`, { generation_cancelled: true }), ['failed', 'interrupted'], 'failed'],
-    ['birth details changed', () => { provider.text = 'This reading describes a steady way of meeting the day. '.repeat(12); }, id => patch('profiles', `id=eq.${id}`, { onboarded_at: new Date(Date.now() + 60_000).toISOString() }), ['failed', 'interrupted'], 'failed'],
+    ['writing stopped by the member', () => { provider.text = 'This reading describes a steady way of meeting the day. '.repeat(12); }, id => patch('profiles', `id=eq.${id}`, { generation_cancelled: true }), ['failed', 'interrupted'], 'ready'],
+    ['birth details changed', () => { provider.text = 'This reading describes a steady way of meeting the day. '.repeat(12); }, id => patch('profiles', `id=eq.${id}`, { onboarded_at: new Date(Date.now() + 60_000).toISOString() }), ['failed', 'interrupted'], 'ready'],
   ];
   for (const [what, setup, during, states, kept] of cases) {
     provider.reset(); setup();
