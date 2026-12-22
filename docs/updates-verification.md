@@ -53,8 +53,8 @@ or generated. Checks that were not run are listed as not run.
 | Tests: edition isolation, Zac chart check, visibility, cover list, spec rules (392) | Done | Passwords were replaced by account access (tested above); `editionCheck.test.ts`; `coverRetired.test.ts`; spec tests above. |
 | Social share image (527) | Blocked | Needs an owner-provided public image. |
 | Step 5 copy, Step 7, T4, Slices 2–30, documents (709, 710, 722, 730, 736, 737, 745–747) | Reconciled item by item (third pass) | See `docs/audit/part30-later-slices-2026-12-21.md`: ten items built and tested, the rest recorded with the account, material, payment or owner decision each one waits on. |
-| C02 deployment, deploy changed functions (799, 806, 822) | Blocked | Owner approval. Now also covers the private-content change above. |
-| Owner decisions F1–F3 and limits (804, 805) | Blocked | Unchanged; plain-language options in docs/audit/remaining-work-2026-12-21.md. |
+| Consent/chart-id/private-content deployment (806, 822) | Done Dec 22 | Nine approved functions deployed; nine live invalid-token refusals. docs/audit/backend-release-2026-12-22.md. Other C02 AI deployments remain separate. |
+| Owner decisions F1–F3 and limits (804, 805) | Partly answered Dec 22 | F1: keep the existing policy, no refunds for failed/stopped readings. F2/F3 and other limit decisions remain open. |
 | Staging drill and account walkthroughs (808), concept-image comparison (824) | Blocked | Needs staging, those accounts and the images. |
 
 ## Third pass, 21 Dec — later-tier entries

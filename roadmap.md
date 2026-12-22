@@ -1,5 +1,10 @@
 # Zodaci roadmap
 
+## Dec 22 — Approved backend release
+- [x] Owner approved putting per-use note consent, chart ids and safer private-edition checks live. Deployed creator-studio, make-podcast, generate-page, topic-readings, observatory-consult, chart-portrait, protected-content, private-edition and book-order-pdf; all nine hosted invalid-token probes returned 401. Live schema prerequisites confirmed; no migration required. Evidence: docs/audit/backend-release-2026-12-22.md.
+- [x] F1 answered: keep the existing reading-credit policy; failed or member-stopped readings do not receive a credit refund. Decision recorded without changing charging code or running a charge.
+- [ ] Authorized founder and paid-generation success walkthroughs remain unverified; require the appropriate accounts and separate spending approval.
+
 ## Nov 23 — Results, publications and archival imagery
 - [x] Focus welcome/public/member navigation on charts, results, tools and AstroBook/AstroComic; hide non-book merchandise without deleting catalog or orders.
 - [x] Give calculators an editorial instrument/field-log presentation without changing calculations.
@@ -801,9 +806,10 @@ Records: docs/audit/A0-baseline-2026-12-13.md, A0-routes.md, A0-functions.md, C0
 - [x] Re-run the full function suite, Vitest, type check, build and lint (18 Dec: 155 function tests, 1,424 app tests, type check and build pass; lint still fails, see A1). Record: docs/audit/C06-source-authority-2026-12-18.md.
 - [x] 18 Dec: main's a35c9fb1 changes brought into this draft (generated types kept); passage wording and labels now come from the server's copy in all six passage-taking functions; comic-art finished-stream, topic-readings failure/stop and edition-correct rewrite tests added.
 - [x] Remaining C-items (21 Dec): per-use consent for personal notes with completion-time checks; admin daily limits and reconciliation list. Record: docs/audit/remaining-work-2026-12-21.md.
-- [ ] Owner decisions from 18 Dec: a failed or stopped reading still uses one credit (F1); a stopped rewrite marks the earlier reading failed (F2); April-only source filter runs only in the browser (F3).
+- [x] F1 confirmed Dec 22: keep the existing policy; failed or stopped readings still use a credit. No charging behaviour changed in the release.
+- [ ] Remaining owner decisions from 18 Dec: a stopped rewrite marks the earlier reading failed (F2); April-only source filter runs only in the browser (F3).
 - [ ] Owner decisions: daily limit values, 3-vs-1 credit price for portraits, uncharged stopped replies, Free access to source answers.
-- [ ] Deploy the changed functions after approval.
+- [x] Deploy the approved consent/chart-id/private-edition functions after approval (Dec 22; nine functions and live refusal checks, listed above). Other AI-function deployments in C02 remain separate.
 - [x] A1 (21 Dec): lint gate at 0 errors; backend functions stay linted except the untyped-value rule.
 - [ ] Pending evidence: staging recovery drill; founder, shared-space, investor, paid and admin account walkthroughs.
 
@@ -819,7 +825,7 @@ Records: docs/audit/A0-baseline-2026-12-13.md, A0-routes.md, A0-functions.md, C0
 - [x] 12 (21 Dec): element and mode balance with real counts, ruler network and Connection Atlas with filters and a list equivalent, on Placements & Houses for members (Pro/Cosmic) and the demo; filters live in the address. 181 suites / 1,484 tests.
 - [x] 06 (21 Dec): chart ids on episodes, Sky Portraits, Cosmic Studio designs, book orders and comic drafts; saved, append-only correction history.
 - [x] 06 (21 Dec, evening): owner-only correction notes and history on Shane's and Zac's chapters, compared with the edition's own saved birth details.
-- [ ] 06 still open: walkthrough as a real edition owner (needs April's, Shane's or Zac's account); deploy the changed functions after approval.
+- [ ] 06 still open: walkthrough as a real edition owner (needs April's, Shane's or Zac's account). Approved backend functions deployed Dec 22.
 - [x] 05 (21 Dec): Swiss Ephemeris references for high-latitude angles and cusps and a separate-library Ba Zi set, within 0.1°; found and fixed the Ascendant returning the setting point inside the polar circles.
 - [ ] 11 still open: side-by-side comparison with the linked concept images (not available in this draft).
 - [x] 12 (21 Dec): shared timeline, contact grid and tradition diagrams with list/table equivalents; 188 suites / 1,523 tests, 163 backend tests.
