@@ -159,6 +159,45 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_provider_usage: {
+        Row: {
+          admission_id: string
+          cost_usd: number | null
+          created_at: string
+          feature: string
+          id: string
+          input_tokens: number | null
+          model: string | null
+          output_tokens: number | null
+          total_tokens: number | null
+          user_id: string
+        }
+        Insert: {
+          admission_id: string
+          cost_usd?: number | null
+          created_at?: string
+          feature: string
+          id?: string
+          input_tokens?: number | null
+          model?: string | null
+          output_tokens?: number | null
+          total_tokens?: number | null
+          user_id: string
+        }
+        Update: {
+          admission_id?: string
+          cost_usd?: number | null
+          created_at?: string
+          feature?: string
+          id?: string
+          input_tokens?: number | null
+          model?: string | null
+          output_tokens?: number | null
+          total_tokens?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_usage: {
         Row: {
           created_at: string
@@ -1472,6 +1511,54 @@ export type Database = {
         }
         Relationships: []
       }
+      edition_document_checks: {
+        Row: {
+          area: string
+          chapter_key: string
+          chapter_sha256: string
+          created_at: string
+          file_bytes: number
+          file_name: string
+          file_sha256: string
+          id: string
+          owner_id: string
+          paragraphs_changed: number
+          paragraphs_only_document: number
+          paragraphs_only_saved: number
+          paragraphs_same: number
+        }
+        Insert: {
+          area: string
+          chapter_key: string
+          chapter_sha256: string
+          created_at?: string
+          file_bytes: number
+          file_name: string
+          file_sha256: string
+          id?: string
+          owner_id?: string
+          paragraphs_changed: number
+          paragraphs_only_document: number
+          paragraphs_only_saved: number
+          paragraphs_same: number
+        }
+        Update: {
+          area?: string
+          chapter_key?: string
+          chapter_sha256?: string
+          created_at?: string
+          file_bytes?: number
+          file_name?: string
+          file_sha256?: string
+          id?: string
+          owner_id?: string
+          paragraphs_changed?: number
+          paragraphs_only_document?: number
+          paragraphs_only_saved?: number
+          paragraphs_same?: number
+        }
+        Relationships: []
+      }
       edition_shares: {
         Row: {
           area: string | null
@@ -2030,6 +2117,8 @@ export type Database = {
           lon: number | null
           node_mode: string
           onboarded_at: string | null
+          pen_name: string | null
+          pen_name_enabled: boolean
           place_label: string
           reading_tone: string
           sex: string
@@ -2049,6 +2138,8 @@ export type Database = {
           lon?: number | null
           node_mode?: string
           onboarded_at?: string | null
+          pen_name?: string | null
+          pen_name_enabled?: boolean
           place_label?: string
           reading_tone?: string
           sex?: string
@@ -2068,6 +2159,8 @@ export type Database = {
           lon?: number | null
           node_mode?: string
           onboarded_at?: string | null
+          pen_name?: string | null
+          pen_name_enabled?: boolean
           place_label?: string
           reading_tone?: string
           sex?: string
@@ -3557,6 +3650,19 @@ export type Database = {
           scope: string
         }[]
       }
+      admin_ai_usage_report: {
+        Args: { _days?: number }
+        Returns: {
+          calls: number
+          calls_with_cost: number
+          calls_with_tokens: number
+          cost_usd: number
+          feature: string
+          input_tokens: number
+          model: string
+          output_tokens: number
+        }[]
+      }
       admin_april_events: {
         Args: { _kind?: string; _limit?: number }
         Returns: {
@@ -4024,6 +4130,17 @@ export type Database = {
           kind: string
           title: string
         }[]
+      }
+      record_ai_provider_usage: {
+        Args: {
+          _admission_id: string
+          _cost: number
+          _input: number
+          _model: string
+          _output: number
+          _total: number
+        }
+        Returns: boolean
       }
       release_ai_request: {
         Args: { _admission_id: string; _reason: string }

@@ -62,3 +62,8 @@ export function localVoice<T extends VoiceLike>(voices: T[], lang = 'en'): T | n
   const local = voices.filter(v => v.localService && v.lang.toLowerCase().startsWith(lang.toLowerCase()));
   return local[0] ?? null;
 }
+
+/** The open pages of a book as read-aloud parts: one part per page that has text. */
+export function spreadParts(faces: { heading: string; lines: string[] }[]): { title: string; text: string }[] {
+  return faces.filter(f => f.lines.some(l => l.trim())).map(f => ({ title: f.heading, text: f.lines.map(l => l.trim()).filter(Boolean).join(' ') }));
+}

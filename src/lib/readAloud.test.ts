@@ -33,3 +33,11 @@ describe('read-aloud text preparation', () => {
     expect(localVoice([v('Deutsch', 'de-DE', true)], 'en')).toBeNull();
   });
 });
+
+import { spreadParts } from './readAloud';
+describe('read-aloud for the open pages of a book', () => {
+  it('speaks only the pages that are open, heading then text, and skips empty pages', () => {
+    expect(spreadParts([{ heading: 'Your Moon', lines: ['First line.', 'Reflection: What steadies you?'] }, { heading: 'Plate I', lines: [] }])).toEqual([{ title: 'Your Moon', text: 'First line. Reflection: What steadies you?' }]);
+    expect(spreadParts([])).toEqual([]);
+  });
+});

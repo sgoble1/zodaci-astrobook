@@ -13,7 +13,7 @@ export const CHAT_MODEL = "openai/gpt-6-astra";
 /** Streams one Responses call through Lovable AI Gateway. Create per request. */
 export function createResponsesCall(
   request: Request,
-  config: { apiKey: string; instructions: string; effort?: "low" | "medium" | "high"; background?: boolean; signal?: AbortSignal },
+  config: { apiKey: string; instructions: string; effort?: "low" | "medium" | "high"; background?: boolean; signal?: AbortSignal; /** Called once with the model and the usage the service reported, when the answer completes. */ track?: (model: string, usage: unknown) => unknown },
   messages: ModelMessage[],
 ) {
   const runIdFetch = createLovableAiGatewayRunIdFetch(getLovableAiGatewayRunId(request));
@@ -41,6 +41,8 @@ export function createResponsesCall(
       },
     },
   });
+  // Reported usage only: a failed or cut-off answer reports nothing, and a tracking fault never affects the answer.
+  if (config.track) { const track = config.track; void Promise.resolve(result.totalUsage).then(u => track(CHAT_MODEL, u)).catch(() => undefined); }
   return {
     result,
     runIdFetch,

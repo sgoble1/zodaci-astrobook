@@ -11,15 +11,16 @@ export function baziBalance(chart: ChartResult) {
   return { day, counts, total, resource, support, supportPercent: total ? support / total * 100 : 0, hourKnown: chart.bazi.some(p => p.label === 'Hour') };
 }
 
-export const BAZI_STRENGTH_VERSION = 'zodaci-seasonal-1';
-/** Adopted hidden-stem table; qi ranks are not classical percentages. */
+/** seasonal-2 (22 Dec 2026): 巳 lists 庚 as middle qi and 戊 as residual, matching the independent table in fixtures/independentReference.json. */
+export const BAZI_STRENGTH_VERSION = 'zodaci-seasonal-2';
+/** Hidden stems in main, middle, residual order, checked against a separate library. The 1 / 0.5 / 0.25 weights are this product's disclosed convention, not classical percentages. */
 export const HIDDEN_STEMS: Record<string, { stem:string; element:typeof FIVE_ELEMENTS[number]; weight:number }[]> = {
   '子':[{stem:'癸',element:'Water',weight:1}],
   '丑':[{stem:'己',element:'Earth',weight:1},{stem:'癸',element:'Water',weight:.5},{stem:'辛',element:'Metal',weight:.25}],
   '寅':[{stem:'甲',element:'Wood',weight:1},{stem:'丙',element:'Fire',weight:.5},{stem:'戊',element:'Earth',weight:.25}],
   '卯':[{stem:'乙',element:'Wood',weight:1}],
   '辰':[{stem:'戊',element:'Earth',weight:1},{stem:'乙',element:'Wood',weight:.5},{stem:'癸',element:'Water',weight:.25}],
-  '巳':[{stem:'丙',element:'Fire',weight:1},{stem:'戊',element:'Earth',weight:.5},{stem:'庚',element:'Metal',weight:.25}],
+  '巳':[{stem:'丙',element:'Fire',weight:1},{stem:'庚',element:'Metal',weight:.5},{stem:'戊',element:'Earth',weight:.25}],
   '午':[{stem:'丁',element:'Fire',weight:1},{stem:'己',element:'Earth',weight:.5}],
   '未':[{stem:'己',element:'Earth',weight:1},{stem:'丁',element:'Fire',weight:.5},{stem:'乙',element:'Wood',weight:.25}],
   '申':[{stem:'庚',element:'Metal',weight:1},{stem:'壬',element:'Water',weight:.5},{stem:'戊',element:'Earth',weight:.25}],

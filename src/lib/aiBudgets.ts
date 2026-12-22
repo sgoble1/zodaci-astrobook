@@ -24,3 +24,28 @@ export const EXCEPTION_KINDS: Record<string, { label: string; meaning: string }>
   reservation_overdue: { label: 'Hold not closed', meaning: 'A credit hold passed its time limit without being charged or released. It is released automatically the next time that member starts a request.' },
   charged_without_saved_result: { label: 'Charged with no saved result', meaning: 'A charge was recorded without a saved result. This should not happen; check the feature before it is used again.' },
 };
+
+export type BudgetAlert = { feature: string; level: 'full' | 'near' | 'off'; message: string };
+/** In-app alerts for admins, from the same figures as the limits table: reached, close (80%+), or switched off. */
+export function budgetAlerts(rows: BudgetRow[]): BudgetAlert[] {
+  const out: BudgetAlert[] = [];
+  for (const r of rows) {
+    const name = featureLabel(r.feature);
+    if (!r.enabled) { out.push({ feature: r.feature, level: 'off', message: `${name} is switched off. Requests are refused.` }); continue; }
+    if (r.global_daily_cap <= 0) continue;
+    const u = usageState(r.used_24h, r.global_daily_cap);
+    if (u.state === 'full') out.push({ feature: r.feature, level: 'full', message: `${name} has reached its site-wide daily limit (${r.used_24h} of ${r.global_daily_cap}). New requests are refused until use falls.` });
+    else if (u.state === 'near') out.push({ feature: r.feature, level: 'near', message: `${name} is close to its site-wide daily limit (${r.used_24h} of ${r.global_daily_cap}).` });
+  }
+  const order = { full: 0, near: 1, off: 2 };
+  return out.sort((a, b) => order[a.level] - order[b.level]);
+}
+
+/** One line of the admin usage report. A row with no model is the AI calls for which the service reported nothing. */
+export type UsageReportRow = { feature: string; model: string | null; calls: number; calls_with_tokens: number; input_tokens: number | null; output_tokens: number | null; calls_with_cost: number; cost_usd: number | null };
+export const reportedNumber = (n: number | null) => n === null ? 'Not reported' : Number(n).toLocaleString('en-US');
+/** Totals over the report. A sum stays unknown (null) when no row reported that figure; it is never shown as 0. */
+export function usageTotals(rows: UsageReportRow[]) {
+  const sum = (pick: (r: UsageReportRow) => number | null) => rows.some(r => pick(r) !== null) ? rows.reduce((n, r) => n + Number(pick(r) ?? 0), 0) : null;
+  return { calls: rows.reduce((n, r) => n + r.calls, 0), reported: rows.reduce((n, r) => n + r.calls_with_tokens, 0), input: sum(r => r.input_tokens), output: sum(r => r.output_tokens), cost: sum(r => r.cost_usd) };
+}

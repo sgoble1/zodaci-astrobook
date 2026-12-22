@@ -7,6 +7,8 @@ import { ComicPageView } from '@/components/comic/ComicPageView';
 import { CompassText } from '@/components/books/CompassText';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { createSingleFlight } from '@/lib/singleFlight';
+import { ReadAloud } from '@/components/readings/ReadAloud';
+import { spreadParts } from '@/lib/readAloud';
 
 /**
  * An openable 3D book or comic digest. Leaves hinge on the spine and turn one at a time (buttons, arrow keys, a tap on
@@ -47,6 +49,8 @@ export function OpenBook({ leaves, kind = 'book', label, layout = 'side', footer
   const reader = (
     <div className="ob-reader" aria-live="polite">
       <p className="font-label text-xs tracking-[0.16em] text-primary">{where}</p>
+      {/* Reads the open pages with a voice installed on this device; absent when there is none, so the text never leaves it. */}
+      {kind === 'book' && <ReadAloud parts={spreadParts(text)} className="mt-2" />}
       {text.map((t, i) => <div key={`${at}:${i}`} className="mt-3"><p className="font-semibold leading-snug"><CompassText text={t.heading} /></p>{t.lines.map((l, k) => <p key={k} className={l.startsWith('Reflection: ') ? 'ob-reader-reflection' : 'mt-1.5 text-sm leading-relaxed text-muted-foreground'}><CompassText text={l} /></p>)}</div>)}
     </div>
   );

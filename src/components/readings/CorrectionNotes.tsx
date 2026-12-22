@@ -6,6 +6,7 @@ import { readingFacts } from '@/lib/readingInsights';
 import { claimsFromPlacements, reconcileArchive, type CorrectionNote } from '@/lib/provenance';
 
 const CorrectionHistory = lazy(() => import('./CorrectionHistory'));
+const DocumentCompare = lazy(() => import('./DocumentCompare'));
 
 const LABEL: Record<CorrectionNote['status'], string> = { agrees: 'Matches', differs: 'Differs', unresolved: 'Cannot be checked', unsupported: 'Not a chart statement' };
 
@@ -39,6 +40,7 @@ export default function CorrectionNotes({ content, birth, input, basis, classNam
       </li>)}</ul>
     </details>}
     {history && notes.length > 0 && <Suspense fallback={null}><CorrectionHistory {...history} content={content} chartId={id} notes={notes} /></Suspense>}
+    {history && <Suspense fallback={null}><DocumentCompare {...history} content={content} /></Suspense>}
     <p className="text-[11px] leading-snug text-muted-foreground">Compared with chart <span className="font-mono">{id}</span>. Signs are compared; degrees and houses only where the chapter states them.{basis ? ` ${basis}` : ''}</p>
   </aside>;
 }

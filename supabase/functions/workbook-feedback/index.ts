@@ -7,7 +7,7 @@ import { z } from "npm:zod@3";
 import { createResponsesCall, gatewayError } from "../_shared/responses.ts";
 import { SAFETY, SITE_PAGES } from "../_shared/april-profile.ts";
 import { counselorContext } from "../_shared/member-profile.ts";
-import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settled } from "../_shared/ai-admission.ts";
+import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settled, usageTracker } from "../_shared/ai-admission.ts";
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
@@ -96,7 +96,7 @@ ${SAFETY}`;
     const content = `Workbook area: ${module || tool}\n${question ? `Question: ${question}\n` : ""}${chartNote ? `Chart note shown with this question: ${chartNote}\n` : ""}\nTheir answer:\n${answer}\n\nSource passages:\n${ctx || "(none)"}`;
 
     await beginProvider(admin, adm.id);
-    const call = createResponsesCall(req, { apiKey, instructions, effort: "low" }, [{ role: "user", content }]);
+    const call = createResponsesCall(req, { apiKey, track: usageTracker(admin, adm.id), instructions, effort: "low" }, [{ role: "user", content }]);
     const text = await call.result.text;
     if (!text.trim()) { await undo?.("empty output", "failed"); return json({ error: "The feedback came back empty. You were not charged. Please try again." }, 502); }
     if (!(await sourcesStillCurrent(sb, src.scope))) { await undo?.("source access changed"); return json({ error: SOURCES_CHANGED }, 409); }

@@ -111,3 +111,18 @@ export async function beginProvider(admin: any, id: string) {
 }
 /** How a failed request ended, for the provider record: the caller went away, or the provider/handler failed. */
 export const endedAs = (req: Request, e?: unknown): "failed" | "interrupted" => req.signal.aborted || (e instanceof Error && (e.name === "AbortError" || e.name === "TimeoutError")) ? "interrupted" : "failed";
+
+/** The token counts an AI service reported for one answer. Anything missing or not a whole number stays unknown (null); nothing is estimated. */
+export function reportedUsage(u: unknown): { input: number | null; output: number | null; total: number | null } {
+  const o = (u && typeof u === "object" ? u : {}) as Record<string, unknown>;
+  const n = (v: unknown) => typeof v === "number" && Number.isSafeInteger(v) && v >= 0 ? v : null;
+  return { input: n(o.inputTokens), output: n(o.outputTokens), total: n(o.totalTokens) };
+}
+/** Saves what the service reported for one answer against its admission. Best effort and never throws: a missing report leaves the call listed as "not reported". No cost is stored unless a service reports one. */
+export async function recordUsage(admin: any, id: string, model: string, usage: unknown) {
+  const u = reportedUsage(usage);
+  if (u.input === null && u.output === null && u.total === null) return;
+  await call(admin, "record_ai_provider_usage", { _admission_id: id, _model: model, _input: u.input, _output: u.output, _total: u.total, _cost: null });
+}
+/** For createResponsesCall({ track }): reports usage for this admission when the answer completes. */
+export const usageTracker = (admin: any, id: string) => (model: string, usage: unknown) => recordUsage(admin, id, model, usage);

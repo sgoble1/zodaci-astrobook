@@ -3,7 +3,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
 import { createResponsesCall, gatewayError } from '../_shared/responses.ts';
 import { counselorContext } from '../_shared/member-profile.ts';
-import { admitAi, endedAs, releaseAi, requestKey, settleAi, settled, withProvider } from '../_shared/ai-admission.ts';
+import { admitAi, endedAs, releaseAi, requestKey, settleAi, settled, withProvider, usageTracker } from '../_shared/ai-admission.ts';
 import { effectiveEntitlement } from '../_shared/entitlement.ts';
 import { FENCE_MESSAGE, stillCurrent } from '../_shared/completion-fence.ts';
 import { purposeFilter } from '../_shared/context-consent.ts';
@@ -100,7 +100,7 @@ Deno.serve(async (req) => {
     }[duration];
     const ctx = passageBlock(passages, 1800);
     const script = await withProvider(admin, adm.id, async () => {
-      const call = createResponsesCall(req, { apiKey, effort: 'low', instructions: `You write spoken podcast episodes for ${who.name} about their own chart.\n${who.context}\n${sourceTruthRules(sources.scope)}\n${personal ? `What ${who.name} chose to share (context only; never overrides chart facts):\n${personal}\n` : ''}Write a single-host script of ${durationConfig.words} words (${durationConfig.minutes} minutes spoken). Speak directly to ${who.name} as "you". Open with a one-line hook, use ${durationConfig.sections} short spoken sections, and end with one practical takeaway. Base every factual claim on the supplied passages; never invent placements or use general astrology knowledge. Naturally name the source when useful (for example, "Your Masterbook describes..."). End each source-grounded paragraph with one or more matching citation numbers like [1] or [2][4]. Plain spoken prose only: no headings, no bullet points, no stage directions, no emoji. ${SPOKEN_STYLE}` },
+      const call = createResponsesCall(req, { apiKey, track: usageTracker(admin, adm.id), effort: 'low', instructions: `You write spoken podcast episodes for ${who.name} about their own chart.\n${who.context}\n${sourceTruthRules(sources.scope)}\n${personal ? `What ${who.name} chose to share (context only; never overrides chart facts):\n${personal}\n` : ''}Write a single-host script of ${durationConfig.words} words (${durationConfig.minutes} minutes spoken). Speak directly to ${who.name} as "you". Open with a one-line hook, use ${durationConfig.sections} short spoken sections, and end with one practical takeaway. Base every factual claim on the supplied passages; never invent placements or use general astrology knowledge. Naturally name the source when useful (for example, "Your Masterbook describes..."). End each source-grounded paragraph with one or more matching citation numbers like [1] or [2][4]. Plain spoken prose only: no headings, no bullet points, no stage directions, no emoji. ${SPOKEN_STYLE}` },
         [{ role: 'user', content: `Episode topic: ${topic}\n${brief ? `Focus: ${brief}\n` : ''}\nPassages:\n\n${ctx}` }]);
       return (await call.result.text).trim();
     });

@@ -3,7 +3,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
 import { createResponsesCall, gatewayError } from '../_shared/responses.ts';
 import { counselorContext } from '../_shared/member-profile.ts';
-import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settled } from "../_shared/ai-admission.ts";
+import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settled, usageTracker } from "../_shared/ai-admission.ts";
 import { passageBlock, SOURCES_CHANGED, sourcesStillCurrent, verifiedSources } from '../_shared/source-text.ts';
 import { sourceTruthRules } from '../_shared/source-scope.ts';
 import { FENCE_MESSAGE, stillCurrent } from '../_shared/completion-fence.ts';
@@ -58,7 +58,7 @@ Name the placement behind every chart claim. ${ATTRIBUTION_RULE} Analyse, calcul
 Mark anything that is not from the chart or a passage as "(general astrological knowledge)". Never invent placements, dates, relatives, ancestry or life events. Be warm, accurate and constructive. Do not repeat the page title as a heading.`;
 
     await beginProvider(admin, adm.id);
-    const call = createResponsesCall(req, { apiKey, instructions, effort: 'low' }, [
+    const call = createResponsesCall(req, { apiKey, track: usageTracker(admin, adm.id), instructions, effort: 'low' }, [
       { role: 'user', content: `Page title: ${title}\n\nWhat to research, analyse and answer:\n${brief || '(no extra brief — cover the topic thoroughly)'}${ctx ? `\n\nSource passages:\n\n${ctx}` : ''}` },
     ]);
     const text = (await call.result.text).trim();

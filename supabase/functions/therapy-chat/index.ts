@@ -1,4 +1,4 @@
-import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settled } from "../_shared/ai-admission.ts";
+import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settled, usageTracker } from "../_shared/ai-admission.ts";
 import { passageBlock, SOURCES_CHANGED, sourcesStillCurrent, verifiedSources } from "../_shared/source-text.ts";
 import { sourceTruthRules } from "../_shared/source-scope.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
 
     await beginProvider(admin, adm.id);
     undo = null;
-    const call = createResponsesCall(req, { apiKey, instructions: INSTRUCTIONS, effort: "low" }, model);
+    const call = createResponsesCall(req, { apiKey, track: usageTracker(admin, adm.id), instructions: INSTRUCTIONS, effort: "low" }, model);
     const response = call.result.toUIMessageStreamResponse({
       originalMessages: messages,
       sendReasoning: true,

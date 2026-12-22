@@ -1,5 +1,7 @@
 import { AiSpending } from '@/components/admin/AiSpending';
 import { AiBudgets } from '@/components/admin/AiBudgets';
+import { AiUsageReport } from '@/components/admin/AiUsageReport';
+import { BudgetAlertBanner } from '@/components/admin/BudgetAlertBanner';
 import { LaunchChecklist } from '@/components/admin/LaunchChecklist';
 import { CreditLedger } from '@/components/admin/CreditLedger';
 import { confirmAction } from '@/components/common/ConfirmHost';
@@ -99,6 +101,7 @@ export default function Admin() {
           {tab === 'sections' && <SectionsPanel ownerId={isAdmin ? null : session?.user.id ?? ''} />}
           {tab === 'relationships' && <RelationshipsAdmin userId={session?.user.id ?? ''} />}
           {isAdmin && <>
+            <BudgetAlertBanner />
             {tab === 'index' && <IndexPanel />}
             {tab === 'marketing' && <MarketingPages />}
             {tab === 'growth' && <div className="space-y-8"><GrowthStats /><GrowthMonthly /><UpgradeFunnel /></div>}
@@ -118,7 +121,7 @@ export default function Admin() {
             {tab === 'access' && <AccessManager />}
             {tab === 'shared' && <SharedSpacesPanel />}
             {tab === 'images' && <ImageLibrary />}
-            {tab === 'ai' && <div className="space-y-8"><AiSpending /><AiBudgets /></div>}
+            {tab === 'ai' && <div className="space-y-8"><AiSpending /><AiUsageReport /><AiBudgets /></div>}
             {tab === 'costs' && <BuildCostCard editable />}
             {tab === 'founders' && <FounderAudit />}
           </>}

@@ -3,7 +3,7 @@ import { speakAll, SPOKEN_STYLE } from '../_shared/speech.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
 import { createResponsesCall, gatewayError } from '../_shared/responses.ts';
-import { admitAi, releaseAi, requestKey, settleAi, settled, withProvider } from '../_shared/ai-admission.ts';
+import { admitAi, releaseAi, requestKey, settleAi, settled, withProvider, usageTracker } from '../_shared/ai-admission.ts';
 import { effectiveEntitlement } from '../_shared/entitlement.ts';
 import { FENCE_MESSAGE, stillCurrent } from '../_shared/completion-fence.ts';
 import { purposeFilter, type Purpose } from '../_shared/context-consent.ts';
@@ -144,7 +144,7 @@ Deno.serve(async (req) => {
       }
       try {
       const content = await withProvider(admin, adm.id, async () => {
-        const call = createResponsesCall(req, { apiKey, effort: 'low', instructions: `You write one detailed chapter of a personal astrology Masterbook for ${profile.display_name || 'the reader'}, addressed as "you".\nTheir calculated chart:\n${facts}\n${RULES}\n${knowledge}\nWrite 1,000–1,200 dense, specific words in Markdown with 5–6 sections. Include a placement evidence table, interpretation in plain language beside technical detail, interactions among supplied placements, strengths and trade-offs, practical exercises, questions to reflect on, and an evidence/limitations note. Do not pad to reach length. No April source text or biography. If relevant chart facts are missing, explain what is unavailable instead of fabricating it.` },
+        const call = createResponsesCall(req, { apiKey, track: usageTracker(admin, adm.id), effort: 'low', instructions: `You write one detailed chapter of a personal astrology Masterbook for ${profile.display_name || 'the reader'}, addressed as "you".\nTheir calculated chart:\n${facts}\n${RULES}\n${knowledge}\nWrite 1,000–1,200 dense, specific words in Markdown with 5–6 sections. Include a placement evidence table, interpretation in plain language beside technical detail, interactions among supplied placements, strengths and trade-offs, practical exercises, questions to reflect on, and an evidence/limitations note. Do not pad to reach length. No April source text or biography. If relevant chart facts are missing, explain what is unavailable instead of fabricating it.` },
           [{ role: 'user', content: `Chapter topic: ${topic}` }]);
         return (await call.result.text).trim();
       });
@@ -183,7 +183,7 @@ Deno.serve(async (req) => {
 
     const words = { short: '220–300', standard: '450–550', long: '900–1,100' }[duration];
     const script = await withProvider(admin, adm.id, async () => {
-      const call = createResponsesCall(req, { apiKey, effort: 'low', instructions: `You write a spoken single-host podcast episode for ${profile.display_name || 'the listener'} about their own chart, addressed as "you".\nTheir calculated chart:\n${facts}\n${RULES}\n${knowledge}\nWrite ${words} words of plain spoken prose: a one-line hook, short spoken sections, one practical takeaway. No headings, bullets, stage directions or emoji. ${SPOKEN_STYLE}` },
+      const call = createResponsesCall(req, { apiKey, track: usageTracker(admin, adm.id), effort: 'low', instructions: `You write a spoken single-host podcast episode for ${profile.display_name || 'the listener'} about their own chart, addressed as "you".\nTheir calculated chart:\n${facts}\n${RULES}\n${knowledge}\nWrite ${words} words of plain spoken prose: a one-line hook, short spoken sections, one practical takeaway. No headings, bullets, stage directions or emoji. ${SPOKEN_STYLE}` },
         [{ role: 'user', content: `Episode topic: ${topic}` }]);
       return (await call.result.text).trim();
     });
