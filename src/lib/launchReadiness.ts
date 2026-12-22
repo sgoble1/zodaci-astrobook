@@ -26,7 +26,7 @@ export function launchChecks(s: Signals): Check[] {
     : s.maintenance ? { id: 'maintenance', label: 'Site open to visitors', state: 'action', detail: 'Maintenance mode is on — visitors see the maintenance notice.', tab: 'settings' }
     : { id: 'maintenance', label: 'Site open to visitors', state: 'ready', detail: 'Maintenance mode is off.', tab: 'settings' };
   return [pay, lulu, admins, maint,
-    { id: 'email', label: 'Email sending', state: 'external', detail: 'Needs a sender domain before newsletters, digests and shipping emails can go out.', tab: 'newsletter' },
+    { id: 'email', label: 'Email sending', state: 'external', detail: 'Order, gift and comic notices are set up on the notify.zodaci.com sender, but a delivered email has not been proven here: record one below. Newsletters and digests need a separate marketing sender.', tab: 'newsletter' },
     { id: 'comic-printer', label: 'AstroComic printing', state: 'external', detail: 'Needs a printer account; print files are ready to export.', tab: 'comic' },
     { id: 'social-proof', label: 'Testimonials', state: 'external', detail: 'Add real customer quotes when you have them — none are invented.' },
   ];

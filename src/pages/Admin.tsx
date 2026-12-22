@@ -1,5 +1,6 @@
 import { AiSpending } from '@/components/admin/AiSpending';
 import { AiBudgets } from '@/components/admin/AiBudgets';
+import { IntegrationDiagnostics } from '@/components/admin/IntegrationDiagnostics';
 import { AiUsageReport } from '@/components/admin/AiUsageReport';
 import { BudgetAlertBanner } from '@/components/admin/BudgetAlertBanner';
 import { LaunchChecklist } from '@/components/admin/LaunchChecklist';
@@ -117,7 +118,7 @@ export default function Admin() {
             {tab === 'credits' && <div className="space-y-10"><MemberGrants initialMember={params.get('member')} /><CreditLedger /></div>}
             {tab === 'audit' && <AuditLog />}
             {tab === 'settings' && <PlatformSettings />}
-            {tab === 'launch' && <LaunchChecklist />}
+            {tab === 'launch' && <div className="space-y-10"><LaunchChecklist /><IntegrationDiagnostics /></div>}
             {tab === 'access' && <AccessManager />}
             {tab === 'shared' && <SharedSpacesPanel />}
             {tab === 'images' && <ImageLibrary />}

@@ -3779,6 +3779,15 @@ export type Database = {
           signups_total: number
         }[]
       }
+      admin_integration_diagnostics: {
+        Args: never
+        Returns: {
+          integration: string
+          last_at: string
+          state: string
+          total: number
+        }[]
+      }
       admin_list_admins: {
         Args: never
         Returns: {

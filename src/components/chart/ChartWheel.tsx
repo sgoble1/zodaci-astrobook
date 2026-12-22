@@ -1,4 +1,5 @@
 import { useId, useMemo, useState, type KeyboardEvent } from 'react';
+import { spreadAngles } from '@/lib/labelSpread';
 import { Link } from 'react-router-dom';
 import { ChartProjection, type ChartDevice, type ChartLook } from './ChartProjection';
 import { Button } from '@/components/ui/button';
@@ -54,9 +55,9 @@ export function ChartWheel({ r, sourcesFor, device = 'projector', presentation, 
 
   // Spread glyphs that sit close together.
   const placed = useMemo(() => {
-    const sorted = [...r.bodies].sort((a, b) => a.lon - b.lon); const out: { b: typeof r.bodies[number]; shown: number }[] = [];
-    sorted.forEach(b => { let shown = b.lon; const prev = out[out.length - 1]; if (prev && shown - prev.shown < 6) shown = prev.shown + 6; out.push({ b, shown }); });
-    return out;
+    // 11° keeps the 12-unit discs from touching at this radius, also across 0°; a line still runs to each true position.
+    const shown = spreadAngles(r.bodies.map(b => b.lon), 11);
+    return r.bodies.map((b, i) => ({ b, shown: shown[i] })).sort((a, b) => a.b.lon - b.b.lon);
   }, [r]);
 
   const detail = (() => {

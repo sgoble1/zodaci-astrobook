@@ -1,5 +1,15 @@
 import { MOBILE_TABS, domainById, menuItemFor, type DomainId } from './memberNav';
 
+/** The tour is remembered per account, so a second person on the same device still gets it once. A device that finished it before accounts were tracked is not shown it again. */
+export const TOUR_KEY = 'zodaci-welcome-tour-v1';
+export const tourKey = (userId: string) => `${TOUR_KEY}:${userId}`;
+type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+export const tourSeen = (store: Store, userId: string) => !!store.getItem(tourKey(userId)) || !!store.getItem(TOUR_KEY);
+export const markTourSeen = (store: Store, userId: string) => store.setItem(tourKey(userId), '1');
+export const forgetTour = (store: Store, userId?: string) => { store.removeItem(TOUR_KEY); if (userId) store.removeItem(tourKey(userId)); };
+/** Left and right arrow keys move through the tour; the ends do not wrap. */
+export const tourKeyStep = (key: string, i: number, n: number) => key === 'ArrowRight' ? Math.min(n - 1, i + 1) : key === 'ArrowLeft' ? Math.max(0, i - 1) : i;
+
 export type TourStep = { icon: string; title: string; body: string; to?: string; cta?: string };
 
 const tab = (id: DomainId | 'account') => MOBILE_TABS.find(t => t.id === id)?.label ?? 'Account';

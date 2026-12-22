@@ -88,3 +88,18 @@ t('document checks: only the owner of that edition can add one, only they can re
     assertEquals((await asMember(owner.token, 'edition_document_checks?select=paragraphs_same')).body, [{ paragraphs_same: 3 }]);
   } finally { await remove('edition_document_checks', `owner_id=eq.${owner.id}`); await remove('edition_access', `email=eq.${encodeURIComponent(owner.email)}`); }
 });
+
+t('connection diagnostics: admins get counts and times only; members are refused', async () => {
+  const adminUser = await makeUser({ admin: true }); const member = await makeUser();
+  const key = `fixture-${crypto.randomUUID()}`;
+  await insert('app_email_deliveries', [{ delivery_key: `${key}-a`, template: 'fixture', status: 'sent', completed_at: new Date().toISOString(), last_code: null }, { delivery_key: `${key}-b`, template: 'fixture', status: 'failed', completed_at: new Date().toISOString(), last_code: 'mock' }]);
+  try {
+    assert((await rpcAs(member.token, 'admin_integration_diagnostics', {})).status >= 400);
+    assert((await rpcAs(null, 'admin_integration_diagnostics', {})).status >= 400);
+    const r = await rpcAs(adminUser.token, 'admin_integration_diagnostics', {});
+    assertEquals(r.status, 200);
+    const email = (r.body as any[]).filter(x => x.integration === 'email');
+    assert(email.find(x => x.state === 'sent')?.total >= 1 && email.find(x => x.state === 'failed')?.total >= 1, JSON.stringify(email));
+    for (const row of r.body as any[]) assertEquals(Object.keys(row).sort(), ['integration', 'last_at', 'state', 'total']);
+  } finally { await remove('app_email_deliveries', `delivery_key=like.${key}*`); }
+});
