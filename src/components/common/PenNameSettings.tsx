@@ -4,15 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { penNameProblem } from '@/lib/penName';
-
-export type PenName = { name: string | null; enabled: boolean };
-/** Loads the signed-in member's own pen-name setting. Null while loading or when it cannot be read. */
-export async function loadPenName(userId: string): Promise<PenName | null> {
-  const { data, error } = await supabase.from('profiles').select('pen_name,pen_name_enabled').eq('id', userId).maybeSingle();
-  if (error) return null;
-  return { name: data?.pen_name ?? null, enabled: !!data?.pen_name_enabled };
-}
+import { penNameProblem, type PenName } from '@/lib/penName';
 
 /**
  * Optional pen name for public discussions. Off by default and private until switched on. It replaces the display

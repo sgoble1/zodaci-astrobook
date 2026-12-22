@@ -1,9 +1,45 @@
 # Zodaci roadmap
 
+Marks: `[x]` done · `[ ]` open · `[>]` an older open line that is now tracked by one item in the open list below (kept as the record, no longer counted as open).
+
+## Dec 22 — Final completion pass (draft 5; nothing deployed, accepted, charged, emailed or printed)
+Record with evidence per item: docs/audit/final-completion-2026-12-22.md. Backend changes waiting for approval: docs/audit/deployment-manifest-2026-12-22.md.
+- [x] F2: a finished reading keeps its words, its ready state, its save date and its chart id while a rewrite runs and when that rewrite is stopped, fails or the birth details change; it is replaced only by a finished reading. A failure never blanks earlier words.
+- [x] F3: the April-only rule (no Shane, relationship-document or family-lineage passages) runs on the server for theme overviews, workbook feedback and episodes, with the same rule as the browser. It only removes passages; access is unchanged.
+- [x] Reading history: every finished reading is kept as a numbered version with the chart id, voice, writer revision and model. Versions cannot be changed; members read only their own, and not those of a reading an admin has hidden. "Earlier versions" panel on each reading.
+- [x] Admin AI spending: model and token counts are stored when the AI service reports them (nothing estimated, cost stays "not reported"), admin report by feature and model, in-app alerts when a daily limit is close, reached or switched off.
+- [x] Credit-check coverage: a test fails if any backend function can reach an AI service before holding credits and budget, or records usage itself (17 functions).
+- [x] Ba Zi: hidden stems checked against an independent library for all twelve branches and eight reference charts; one order corrected (巳), method version seasonal-2.
+- [x] Founder document check: the owner of an edition compares their own text file with a saved chapter on their device and can keep a dated record of counts and fingerprints only.
+- [x] Pen names: optional, off by default, private until switched on, unique, never staff-like, no chart information; enforced on the server for new posts and replies.
+- [x] Read-aloud in the book reader (open pages only, device voice only, absent when there is none).
+- [x] Chart labels: planet symbols on the birth wheel and return chart and star names on the star map no longer overlap (tested placement rule); stars are reachable by keyboard.
+- [x] First-use tour: remembered per account, arrow keys, spoken step count, larger buttons.
+- [x] Admin connections view: 30-day counts for emails, payment and shop notices, print jobs and gift links, with "Check again"; the outdated email line on the launch checklist corrected.
+- [x] Roadmap consolidated: 64 older open or partly done lines now point to the 15 items below; 3 were completed.
+
+### Open list — the only list of what is left
+Each item names exactly what is needed to close it.
+- [ ] O1 Founder and special-account walkthroughs (April, Shane, Zac editions, shared spaces, investor view, admin, the dashboard account matrix). Needs: each person signed in to the preview once, or their say-so to use an authorised session.
+- [ ] O2 Paid writing and artwork runs (long topic chapters, Volumes IV–VI, Zac extraction, reviewed placement text, buyer comic issues, a successful paid reading end to end). Needs: go-ahead to spend AI credits with a stated limit, and the owner's review of the text before it feeds readings.
+- [ ] O3 Shane's chapter corrections (sm-10, sm-30, sm-33, sm-45, sm-47, sm-60 and the 57 lost drafts). Needs: the same AI credit go-ahead, with Shane's account to confirm the saved result. Birth details are confirmed (25 Mar 1993, 1:55 PM).
+- [ ] O4 Live book printing. Needs: working Lulu sandbox keys, then live keys, a go-ahead to order one printed sample (costs money), and the sample inspected.
+- [ ] O5 AstroComic printing. Needs: the owner's decision to resume, and a printer account.
+- [ ] O6 Email. Needs: one real email received from notify.zodaci.com to prove delivery; a separate marketing sender before newsletters, digests, test send and reports can exist.
+- [ ] O7 Shop orders and descriptions. Needs: the store-owned Shopify admin app installed and authorised (registration currently answers 502), the exact digital variants, and the owner's product descriptions written in Shopify.
+- [ ] O8 LecompteBase receipt. Needs: the same shared secret saved on both sides (the receiver answers 401/503 today).
+- [ ] O9 Purchase proof. Needs: an approved test purchase, which also allows the full gift order walkthrough and the finished-PDF check.
+- [ ] O10 Content that must be real. Needs, each from its source: licensed Sabian text; asteroid ephemeris data (Swiss Ephemeris asteroid files or another licensed table) for Ceres, Pallas, Juno and Vesta; sourced and rated birth data for Famous Charts; real author and reviewer names for bylines; real testimonials and member numbers; video material for lessons.
+- [ ] O11 Owner decisions: World Systems from Classic or lower; /ephemeris and /chinese public or members only; compatibility card A, B or C; a second tone set for the Retrograde Guide or not; daily limit values; portrait price 3 or 1 credit; whether stopped chat replies are charged; Free access to source answers; legal sign-off on Privacy and Terms; a public image for the social preview; moving lesson addresses.
+- [ ] O12 Founder edition artwork and calmer layouts for Shane and Zac. Needs: AI image credit go-ahead and those accounts to view the result.
+- [ ] O13 Features with no written description in this project: Living AstroBooks, Portraits beyond Sky Portraits, the Event system, the Intelligence Layer, the "overnight list", "explainer" and "uncertainty helper". Needs: a short written description of each.
+- [ ] O14 Checks that need something outside this draft: a recovery drill on a staging copy; a pass with a real screen reader; side-by-side comparison with the concept images; a timed load of a 382-chapter edition.
+- [ ] O15 Put the changed backend live. Needs: approval. Order and contents in the deployment manifest.
+
 ## Dec 22 — Approved backend release
 - [x] Owner approved putting per-use note consent, chart ids and safer private-edition checks live. Deployed creator-studio, make-podcast, generate-page, topic-readings, observatory-consult, chart-portrait, protected-content, private-edition and book-order-pdf; all nine hosted invalid-token probes returned 401. Live schema prerequisites confirmed; no migration required. Evidence: docs/audit/backend-release-2026-12-22.md.
 - [x] F1 answered: keep the existing reading-credit policy; failed or member-stopped readings do not receive a credit refund. Decision recorded without changing charging code or running a charge.
-- [ ] Authorized founder and paid-generation success walkthroughs remain unverified; require the appropriate accounts and separate spending approval.
+- [>] Authorized founder and paid-generation success walkthroughs remain unverified; require the appropriate accounts and separate spending approval. → O1
 
 ## Nov 23 — Results, publications and archival imagery
 - [x] Focus welcome/public/member navigation on charts, results, tools and AstroBook/AstroComic; hide non-book merchandise without deleting catalog or orders.
@@ -34,7 +70,7 @@ Verification: 172 suites / 1,415 tests pass; automatic build OK. Public pages at
 - [x] Shape-matched loading, actionable empty/error states and inline form recovery (Dec 18: birth-details date/place validation, pending search, refused states with a next step).
 - [x] Consistent hierarchy/spacing, AA contrast and 375px-to-desktop reflow. Dec 18: no page-level sideways scrolling on any page at 375px or 1280px; shared tabs, footer, logo and chips enlarged to 44px. A measured colour-contrast pass on every surface is still open. 21 Dec: measured contrast pass on 56 pages at 393/1280, 37 findings fixed, 0 left; text over images still needs a human look. 22 Dec: all 140 pages measured signed in and out at 393/1280, including text over pictures and device screens (docs/audit/contrast/2026-12-22.md); 37 low-contrast sources found, fixed except the, deliberate exceptions listed there. 205 test files / 1,604 tests pass; build OK.
 - [x] Smooth analog pulses, responsive controls and complete reduced-motion support (delivered Nov 22; no regressions in the Dec 18 page check).
-- [ ] Copy/metadata/accessibility audit, full tests and authorized browser coverage. Dec 18: titles, descriptions, headings, labels, image text and control names checked on every page; 173 suites / 1,424 tests pass. Founder-owner walkthroughs (April, Shane, Zac accounts) still need those accounts.
+- [>] Copy/metadata/accessibility audit, full tests and authorized browser coverage. Dec 18: titles, descriptions, headings, labels, image text and control names checked on every page; 173 suites / 1,424 tests pass. Founder-owner walkthroughs (April, Shane, Zac accounts) still need those accounts. → O1
 - [x] Audit all integration handshakes and mock/test values; validate payloads and success/failure feedback (Dec 18: 17 live refusal checks pass — unsigned/badly signed provider notices, signed-out calls, invalid and oversized input; no leftover test values in live paths). Real success cases remain under external blockers.
 - [x] Trace UI/data/function/provider contracts and resolve configuration, timeout, silent-error and cache-recovery gaps (Dec 18: every outbound backend call is time-bounded; place search is now time-bounded, status-checked and shape-checked).
 - [x] Stress duplicate actions, invalid/large input, expired sessions and response races; verify guards/idempotency (Nov 22 lease/dedupe checks; Dec 18 birth-details single save, out-of-order place searches fenced, oversized/invalid input refused live).
@@ -44,7 +80,7 @@ Verification: 172 suites / 1,415 tests pass; automatic build OK. Public pages at
 ## Nov 21 — Founder comic story and motion refinement
 - [x] Give April, Shane and Zac distinct continuous fictional missions shaped by their authorized chart and selected issue contact; keep cast behind external circumstances and natural protagonist dialogue. Opening difficulty returns in the final test; saved buyer scripts and cover assets remain unchanged.
 - [x] Add slow chart-led panel motion, preserve 24 pages and ledger-only provenance on 22–23. All 166 suites / 1,376 tests pass; automatic build OK. Shared reader/face parity, verified Taurus Moon/10th house, input changes, unknown-time omissions and contact-motion selection tested. Isolated fictional-chart desktop/393px readers show all three motion types, no overflow/errors, and no animation with reduced motion.
-- [ ] Authorized founder chart walkthroughs: requesting account reaches the prelaunch access screen on all three routes. No gate, edition permissions, birth data or ownership changed; actual April/Zac/Shane route readback remains unverified for this account.
+- [>] Authorized founder chart walkthroughs: requesting account reaches the prelaunch access screen on all three routes. No gate, edition permissions, birth data or ownership changed; actual April/Zac/Shane route readback remains unverified for this account. → O1
 
 ## Nov 20 — Founder Moon correction and shelf covers
 - [x] Correct Shane’s protected sm-29 lunar premise and its dependent interpretations to Taurus, 10th house; retain thirty sections and separate cultural analogies from calculated facts. Existing backup preserved; authorized saved chapter read back exactly.
@@ -52,10 +88,10 @@ Verification: 172 suites / 1,415 tests pass; automatic build OK. Public pages at
 
 ## Nov 20 — Master Plan Phases 4–6
 - [x] Phase 4 audio/context/ephemeris: cassette reels, counter, seek, speeds and account-keyed bookmarks; consent-based private focus with skip/remove and deterministic highlights; public 1800–2100 UTC ephemeris with reference lookups.
-- [~] Phase 4 gifts: live-paid, verified-recipient claim and isolated chart reader; shipping review stored separately. Paid claim walkthrough and recipient-proof print fulfillment are not complete: claimed changes never silently replace frozen paid PDFs.
-- [~] Phase 5: 280 zero-token blocks (120 sign + 120 house + 40 aspect), six Zac volumes and companion prompts; count-only protected audit confirms all 198 Zac chapters remain stored. Owner text review, independent BaZi weighted-model reference verdicts and authorized founder walkthroughs remain open.
-- [~] Phase 6: fixed order/gift/comic-release email triggers deployed to verified notify.zodaci.com; Lulu URL/address/live-payment guards and local PDF dimensions/fonts/image-PPI inspector implemented. Live email event delivery and supplier proof/PDF-X certification remain open; Lulu's guide does not require PDF/X-1a and this inspector cannot certify it.
-- [~] Shopify: signed raw-body webhook, replay protection, atomic monotonic reconciliation and owner-signed cart linkage deployed. App credentials saved, but registration returns 502; store-app installation/authorization and exact digital variants must be resolved before order/access sync is operational.
+- [>] Phase 4 gifts: live-paid, verified-recipient claim and isolated chart reader; shipping review stored separately. Paid claim walkthrough and recipient-proof print fulfillment are not complete: claimed changes never silently replace frozen paid PDFs. → O9
+- [>] Phase 5: 280 zero-token blocks (120 sign + 120 house + 40 aspect), six Zac volumes and companion prompts; count-only protected audit confirms all 198 Zac chapters remain stored. Owner text review, independent BaZi weighted-model reference verdicts and authorized founder walkthroughs remain open. → O2, O1
+- [>] Phase 6: fixed order/gift/comic-release email triggers deployed to verified notify.zodaci.com; Lulu URL/address/live-payment guards and local PDF dimensions/fonts/image-PPI inspector implemented. Live email event delivery and supplier proof/PDF-X certification remain open; Lulu's guide does not require PDF/X-1a and this inspector cannot certify it. → O4, O6
+- [>] Shopify: signed raw-body webhook, replay protection, atomic monotonic reconciliation and owner-signed cart linkage deployed. App credentials saved, but registration returns 502; store-app installation/authorization and exact digital variants must be resolved before order/access sync is operational. → O7
 - [x] Regression: 165 suites / 1,359 tests pass; automatic build OK. Public filters and 393px layout verified; signed-in focus saved/read back after reload/removed. Real public-fixture cassette playback verified (75.08s, seek 12s, 1.5×, bookmark and pause) in isolated controller, not a paid private library.
 Verification limits: full paid gift and subscriber-library walkthroughs require real provider-confirmed purchases; founder walkthroughs require edition-owner/shared access. Independent BaZi references and final supplier proof acceptance remain external prerequisites. Cascade checked bookVolumes/readings, podcast provider/page, context_flags consumers, route/nav/meta/analytics, order/payment/email functions and atomic Shopify reconciliation. No production purchase or email was fabricated for verification.
 
@@ -127,13 +163,13 @@ Verification limits: full paid gift and subscriber-library walkthroughs require 
 - [x] Recreate Shane’s described character in the atomic print style; compose authorized cover name and birth facts dynamically.
 - [x] Keep the confirmed 13:55 birth time and existing privacy boundaries; verified chart facts rather than earlier incorrect degree claims.
 - [x] Book navigation through page 25, mobile layout, both sample and Shane PDF exports verified; all 1,188 tests pass, preview build OK.
-- [ ] Authorized founder route walk-through: requesting account owns no official edition and has no saved birth chart. No ownership or profile data changed; Shane cover/PDF checked in an isolated renderer only.
+- [>] Authorized founder route walk-through: requesting account owns no official edition and has no saved birth chart. No ownership or profile data changed; Shane cover/PDF checked in an isolated renderer only. → O1
 
 ## Nov 17 — LecompteBase workspace feed
 - [x] Capture boundary/uncaught runtime and route-load failures; redact private data and bound browser reporting.
 - [x] Server-only fixed-destination delivery using HUB_WEBHOOK_SECRET with size/origin/rate safeguards.
 - [x] Browser-triggered uncaught error reaches the reporting function; privacy/delivery/recovery tests pass (10 tests), preview build OK.
-- [ ] Live workspace receipt blocked: LecompteBase returns HTTP 401 using the saved shared secret; confirm receiver authentication contract/matching secret before completing delivery verification.
+- [>] Live workspace receipt blocked: LecompteBase returns HTTP 401 using the saved shared secret; confirm receiver authentication contract/matching secret before completing delivery verification. → O8
 
 > Master resource: docs/master-implementation-resource.md (all docs + chat merged, Nov 13 2026; v2 adds Part 6). Follow its tracks A→F.
 
@@ -148,17 +184,17 @@ Order follows resource Part 6.3. Ticked when done and tested.
 - [x] Nov 13: P6 Portraits started as Sky Portraits (chart-derived poster, 3 credits). Masterbook extraction/correction skipped by user.
 - [x] Nov 13 design/navigation pass: link audit clean, Characters/Moon Calendar in member shell, /shop redirect, April owner wording, card contrast, 393/1280 sweep without overflow.
 - [-] R6 Track B batches 9–42 (audit each, finish gaps), then the 6.2 signed-in verification sweep. 21 Dec: superseded by the v3 batch plan below; signed-in sweep run with the example account, founder accounts still blocked.
-- [ ] R7 Tracks C–D (AI-credit work) only after R1–R6; Track E items stay listed with their owner asks.
+- [>] R7 Tracks C–D (AI-credit work) only after R1–R6; Track E items stay listed with their owner asks. → O2
 
 ## Nov 12 — Final master plan (everything still unfinished)
 Full plan: .lovable/plan/zodaci-final-master-plan-everything-still-unfinished-2026-11-12.md
 - [x] Stage 1.1–1.2: April's report uses the same planet spheres as Shane/Zac, with sign/house/dignity badges and chapter links.
 - [x] Stage 1.6 view-as choice carries into new tabs, cleared on sign-out (tested).
-- [ ] Founder edition experience (user, Nov 12): calmer, less overwhelming editions (content, boxes, flow); each account's own accurate, illustrated AstroBook and AstroComic covers plus a first-10-page preview of each. (Nov 16: first-ten-page book and comic previews from each founder's own chart are live on Official AstroBook; founder Sun-sign covers drawn for all twelve signs Nov 16; AstroComic personal preview, 5.5×8.5 shape, stand-in and founder character panels done Nov 16.)
+- [>] Founder edition experience (user, Nov 12): calmer, less overwhelming editions (content, boxes, flow); each account's own accurate, illustrated AstroBook and AstroComic covers plus a first-10-page preview of each. (Nov 16: first-ten-page book and comic previews from each founder's own chart are live on Official AstroBook; founder Sun-sign covers drawn for all twelve signs Nov 16; AstroComic personal preview, 5.5×8.5 shape, stand-in and founder character panels done Nov 16.) → O12
 - [-] Stage 1.3–1.5, 1.7 founder frame, shared card look, naming. 21 Dec: superseded by the Nov 13–23 passes.
 - [-] Stage 1b navigation audit, AstroComic golden-age restyle, site-wide image/theme consistency (user asked Nov 12). 21 Dec: superseded by the Nov 13–23 passes.
 - [-] Stage 2 leftover free items · Stage 3 verification sweep. 21 Dec: superseded; verification recorded in docs/updates-verification.md.
-- [ ] Stage 4 all AI-credit work in full (user asked Nov 12: include everything) · Stage 5 Living AstroBooks, Portraits, Event system, Observatory upgrade.
+- [>] Stage 4 all AI-credit work in full (user asked Nov 12: include everything) · Stage 5 Living AstroBooks, Portraits, Event system, Observatory upgrade. → O2, O13
 - Nov 12 (later): user asked to continue and finish everything EXCEPT, for now, the long readings, AstroBook Volumes IV–VI and the founder comics (Stage 4 items 7–9 deferred).
 
 ## Nov 12 — Unfinished items from archived docs + Current Implementation Plan Doc
@@ -175,7 +211,7 @@ Full plan: .lovable/plan/unfinished-work-plan-archived-docs-current-implementati
 - [x] Wave 3: ZacWorkbook already saves one answer at a time per prompt and opens read-only for others. Shane's 24-panel script stays out of public code (private founder content); his Official AstroComic is built from his authorized birth facts.
 - [x] Wave 10: Founder inventory baseline saved Nov 12 — April Masterbook 382 chapters (480,832 words), source library 10, Shane 63 (204,372 words), Zac 198 (153,429 words), 17 of 17 stored files. Re-run before and after any founder content move.
 - [x] Developer status board browser-checked: four columns (To do 6, In progress 1, Blocked 3, Done 9) with move buttons.
-- [ ] Wave 7 (needs AI credits): sm-29 correction, Shane/Zac artwork, buyer comics, long readings, Volumes IV–VI, Zac extraction.
+- [>] Wave 7 (needs AI credits): sm-29 correction, Shane/Zac artwork, buyer comics, long readings, Volumes IV–VI, Zac extraction. → O2
 
 ## Status — Nov 10 2026 (plan close-out)
 All buildable V2.3, Implementation Brief and AstroBook/AstroComic/Demo items are done; everything still open is blocked or optional.
@@ -186,11 +222,11 @@ Ready (optional polish):
 - [x] (Nov 16: file no longer in the project) After the next publish, delete the retired demo podcast asset (zodaci-demo-episode.mp3) so the live site never points at a removed file.
 
 Blocked — AI credits:
-- [ ] P3b Intelligence Layer (P12 Observatory and Shane's corrections done Nov 10).
+- [>] P3b Intelligence Layer (P12 Observatory and Shane's corrections done Nov 10). → O13
 
 Blocked — owner or outside accounts:
-- [ ] Shane Masterbook birth-detail confirmation (23 chapters) · Zac's documents (Phase 11) · ~~April's archive unlock~~ (verified Nov 13: opens for April's account; Zac private, Shane shared chapter only). Shane birth details confirmed Nov 13.
-- [ ] Lulu keys + printed sample · AstroComic printer · notify.zodaci.com DNS records · Resend and Search Console connections · licensed Sabian text · asteroid reference degrees · real testimonials and member counts · approved test purchase.
+- [>] Shane Masterbook birth-detail confirmation (23 chapters) · Zac's documents (Phase 11) · ~~April's archive unlock~~ (verified Nov 13: opens for April's account; Zac private, Shane shared chapter only). Shane birth details confirmed Nov 13. → O3, O2
+- [>] Lulu keys + printed sample · AstroComic printer · notify.zodaci.com DNS records · Resend and Search Console connections · licensed Sabian text · asteroid reference degrees · real testimonials and member counts · approved test purchase. → O4, O5, O6, O10, O9
 - [x] Owner decisions: World Systems (Volume V) starting edition; AstroBook page-depth targets (Nov 16: Digital+, measured ranges).
 
 ## Nov 10 evening request
@@ -198,9 +234,9 @@ Blocked — owner or outside accounts:
 - [x] AI Observatory: /observatory "Consult the Observatory" (chart + today's sky + Current Chapter + Observation Log + opted-in context, source tags, Pro/credit gated); in the Readings menu.
 - [x] 3D AstroBook preview and openable book/comic: printed spine (name + title), cover colour carried round the fold, no squeezed crop.
 - [x] Home slideshow: Cartographer slide rebalanced with a map key, bigger dial; slide 2 redrawn (faces looking up, current comic style, all 12 signs checked) with cleaner phone layout.
-- [ ] Matching artwork for Shane's and Zac's editions remains open; April's Compendium, Birth Chart Book plates and Explore artwork are refreshed and verified (Nov 10).
-- [ ] Personal AstroComic Issue #1 / Issue #2: no comic subscribers yet, so there is no buyer issue to write or draw. Drafting per buyer (buildComicIssue, issue 1 then 2) and Admin artwork already exist; runs when the first subscriber joins.
-- [ ] Expand Zac's content; founder full-edition walkthrough (April, Shane, Zac); layout and flow review of every page — not started (credits).
+- [>] Matching artwork for Shane's and Zac's editions remains open; April's Compendium, Birth Chart Book plates and Explore artwork are refreshed and verified (Nov 10). → O12
+- [>] Personal AstroComic Issue #1 / Issue #2: no comic subscribers yet, so there is no buyer issue to write or draw. Drafting per buyer (buildComicIssue, issue 1 then 2) and Admin artwork already exist; runs when the first subscriber joins. → O2
+- [>] Expand Zac's content; founder full-edition walkthrough (April, Shane, Zac); layout and flow review of every page — not started (credits). → O12, O1, O2
 
 ## Nov 10 — AstroBook / AstroComic / Demo fixes (done)
 - [x] One sample reader everywhere: Rosalind Vance (Collector cover) for the sample book, comic, demo reading, podcast and live sample chart; Pluto line fixed (6th house, 4.3° before the Descendant).
@@ -264,9 +300,9 @@ Later phases (not started by design): P4 Living AstroBooks · P6 Portraits · P1
 - [x] P1.7b Specialist portrait banner (place + host) on every member page; Observatory Gift Shop restyle with grouped categories.
 - [x] Chart looks: brighter projector (lamp halo, slow flicker, dust) and new Ink-on-paper plate; Projector / Ink on paper switch on My Chart (Nov 4).
 - [x] P1.7c Page-specific layouts: AstroBook reader three columns (chapters · reading · insights), AstroBook product page as collector artifact, AstroComic pages, podcasts, counselors, workbooks, private editions, Admin/Developer.
-- [~] Zodiac wheels: shared dark projection screen with illuminated diagrams, visible light beam and slow dust across calculated charts and founder wheels; preserve positions and interactions; verify desktop/phone.
+- [>] Zodiac wheels: shared dark projection screen with illuminated diagrams, visible light beam and slow dust across calculated charts and founder wheels; preserve positions and interactions; verify desktop/phone. → O14
 - [x] P1.4b Phone "Field Observatory" dock styling.
-- [~] P1.9 Signed-in checks at 393/1280 done for dashboard, My Chart, AstroBook, library, relationships, forecast, shop, Sibling Bureau (no overflow, no errors). Admin and founder editions still need an admin/founder session.
+- [>] P1.9 Signed-in checks at 393/1280 done for dashboard, My Chart, AstroBook, library, relationships, forecast, shop, Sibling Bureau (no overflow, no errors). Admin and founder editions still need an admin/founder session. → O1
 - [x] P7a Sibling Bureau (/siblings): brother/sister comparison by channel (talk, home, drive, roles, encouragement) with a practice per channel and third-house overlays; linked from sibling relationships (tested).
 - [x] Phone tabs highlight the right section on every member sub-route (tested).
 - [x] Issue #1 title/link: shop listing, print page and reader all read "The Alchemist of the Mill Valley" (the shop link's web address keeps its original wording and works).
@@ -275,7 +311,7 @@ Later phases (not started by design): P4 Living AstroBooks · P6 Portraits · P1
 - [x] P2 Context Engine: edit the owner-only personal context from Current Chapter.
 - [x] P9 Timeline Hall restyle as an archive wall with retro TVs.
 - [x] P10 Founder Command restyle of Admin/Developer.
-- [ ] P3b Intelligence Layer · P5 AstroComics personal issues · P12 AI Observatory — need AI credits. P4 Living AstroBooks · P6 Portraits · P11 Event system — later phases.
+- [>] P3b Intelligence Layer · P5 AstroComics personal issues · P12 AI Observatory — need AI credits. P4 Living AstroBooks · P6 Portraits · P11 Event system — later phases. → O2, O13
 
 ## Completion pass (Nov 2)
 - [x] Brighten the home artwork overlay (replaced by the faces-looking-up hero).
@@ -302,9 +338,9 @@ Later phases (not started by design): P4 Living AstroBooks · P6 Portraits · P1
 - [x] Admin tabs grouped; Developer link without full reload.
 - [x] Zac 33/6 rewrite saved (Nov 1).
 - [x] Brother comparison: Sibling Bureau (Nov 4). [ ] Zac illustrations and comic art — need AI credits.
-- [ ] AstroComic: personalised Issue #1 for each buyer, Issue #2 — need AI credits. Title/link mismatch fixed.
+- [>] AstroComic: personalised Issue #1 for each buyer, Issue #2 — need AI credits. Title/link mismatch fixed. → O2
 - [x] Home top section replaced by the 1950s faces hero.
-- [ ] Shane's chapter corrections — BLOCKED: Nov 1 credit check confirms 0.00 spendable AI credits. Requested remaining six: sm-10, sm-30, sm-33, sm-45, sm-47, sm-60; earlier 57 temporary drafts are absent, so completing all 63 requires recovering or regenerating those drafts too. No correction requests or saves run on Nov 1.
+- [>] Shane's chapter corrections — BLOCKED: Nov 1 credit check confirms 0.00 spendable AI credits. Requested remaining six: sm-10, sm-30, sm-33, sm-45, sm-47, sm-60; earlier 57 temporary drafts are absent, so completing all 63 requires recovering or regenerating those drafts too. No correction requests or saves run on Nov 1. → O3
 
 
 ## Source-answer credit denial (Oct 30)
@@ -312,7 +348,7 @@ Later phases (not started by design): P4 Living AstroBooks · P6 Portraits · P1
 - [x] Handle expected HTTP denials as inline state across Ask, SmartChat and source summaries; do not throw or save failed requests as answers. AI generation remains blocked until workspace credits are available.
 
 ## Finish interrupted corrections (Oct 30)
-- [ ] Save and validate Shane's corrected private chapters and chapter titles; preserve original backup. BLOCKED: rewrite drafts did not survive the earlier session; AI Gateway returned insufficient credits (402). No replacement chapters were published; original and backup remain private.
+- [>] Save and validate Shane's corrected private chapters and chapter titles; preserve original backup. BLOCKED: rewrite drafts did not survive the earlier session; AI Gateway returned insufficient credits (402). No replacement chapters were published; original and backup remain private. → O3
 - [x] Verify affected Relationships and removal of the self-relationship (Shane account: Zac visible, no self-friend; Zac's saved Shane birth facts match corrected profile; 57 chart/relationship/reader tests pass).
 - [x] Verify restored horizontal-cloud logo (one arrival animation, no rotation; browser checked) and remove temporary correction function from deployment and source. Recreate only when the blocked rewrite is resumed.
 
@@ -352,7 +388,7 @@ Audit Oct 29: already done — same-tab cart checkout, Dispatch print-only filte
 Audit Oct 29: payment already waits for a real manuscript (server-checked); remaining below.
 - [x] Covers: five curated designs (Midnight Stars, Midnight Ember, Solid Midnight, Violet Dusk, Gold Dawn); textured colour covers; cover editor (crop, pan, zoom, safe zone, print-sharpness check); title = your name, "Your exact placement in print" beneath, AstroBook bottom right — same on chooser, 3D book, PDF page 1 and print file. Artwork redrawn at print resolution with 2:3, US Letter and square reframes (all versions ≥150 ppi; test). 3D-book cover chips now choose the real cover.
 - [x] AstroBook as a personal Masterbook: six volumes (I Celestial Matrix · II Twelve Temples · III Planetary Geometry & Aspect Harmonics · IV Esoteric Points · V World Systems · VI Cycles of Time) written from the chart; finished readings woven into their volume; no readings required (verified: Digital and Linen composed in preview). Linen without saved people gets "Your Synastry Keys". Version lists, comparison table, FAQ, public page and sample book updated.
-- [ ] Decision for owner: World Systems (Volume V) currently starts at Classic; Digital/Pocket have five volumes. Confirm or change (one setting: WORLD_SYSTEMS_FROM).
+- [>] Decision for owner: World Systems (Volume V) currently starts at Classic; Digital/Pocket have five volumes. Confirm or change (one setting: WORLD_SYSTEMS_FROM). → O11
 - [x] Nov 16: decans + Egyptian terms (Vol I) and house-ruler aspects (Vol II) added, Classic and up; opted-in dreams in Vol IV. Earlier note: Page depth: every version now adds an opening letter, dignities, aspect patterns, shadow and breakthrough and ephemeris life cycles (Signature+ midpoints). With no finished readings Digital composes ~38 pages (aim 60–80); Linen ~154 with 12 readings (aim 200–250). Next: per-house ruler aspects and decan/term chapters, or revise targets with the owner.
 
 ### 6. Founder editions & member design (agent)
@@ -430,7 +466,7 @@ Audit Oct 29: Chat/counselors already use the member's chart; podcast/custom pag
 - [x] Clearer clickable-card styling
 - [x] Cinematic marketing video on homepage, welcome, and AstroBook banners (grain + projector light)
 - [x] Demo: Jules Harbor full 7-section reading, linked from Pricing and homepage hero
-- [ ] Testimonials and user-count social proof (blocked: real customer quotes and numbers from the owner)
+- [>] Testimonials and user-count social proof (blocked: real customer quotes and numbers from the owner) → O10
 
 ## Full document build (Goal run, from checklists in the 12 documents)
 - [x] E1 Chart engine: 15 new deductions
@@ -449,7 +485,7 @@ Audit Oct 29: Chat/counselors already use the member's chart; podcast/custom pag
 - [x] G1 Referrals page (ZOD- codes, ?ref= links, friend gets 7 days Pro, referrer gets 30 days Pro on friend's first payment), signup bonus claim; installable app (done: manifest/icons)
 - [x] R1 Rename leftover "Creator Studio" labels to Cosmic Studio
 - [x] D1 Debug Report / site-audit items checked; open only where real-world input is needed: testimonials/user counts, social media accounts
-- [ ] Sabian symbols: needs a licensed source text (not invented)
+- [>] Sabian symbols: needs a licensed source text (not invented) → O10
 
 ## Ready next
 - [x] Walked every admin tab and founder pages as Shane; fixed Document Index lock crash, names rewritten to "you" on admin/shared pages, payment mode label, audit empty state.
@@ -458,7 +494,7 @@ Audit Oct 29: Chat/counselors already use the member's chart; podcast/custom pag
 - [x] Cosmic Studio opens for admins and the founders (matched the server rule; it showed an upgrade prompt).
 - [x] AstroComic QR panel draws the real scannable code on screen as well as in print.
 - [x] Section navigator on protected library chapters and Shane's edition chapters; shared reader exercised with an existing member reading, protected payload still gated.
-- [ ] AstroComic physical printing (blocked: printer account; CMYK/PDF-X conversion happens in the printer's preflight).
+- [>] AstroComic physical printing (blocked: printer account; CMYK/PDF-X conversion happens in the printer's preflight). → O5
 
 ## Launch plan
 - .lovable/plan.md (mirrors launch-plan.md) — ongoing launch plan only
@@ -478,8 +514,8 @@ Audit Oct 29: Chat/counselors already use the member's chart; podcast/custom pag
 - [x] Classic view switch for April/Shane (member layout) with banner to return to the full edition.
 - [x] April's menu ordered by purpose (chart, houses, timing, systems, books, shared, workbook); planets and personal chart title on her home page; classic view also in the account menu; Shane's edition panel labelled.
 - [x] Planet artwork on Results, Deep Dive, Compendium, Transits and Our Two Charts.
-- [ ] Browser check of April's edition and classic switch (needs a founder session).
-- [ ] Asteroids Ceres/Pallas/Juno/Vesta (needs Astrodienst/AstroSeek reference degrees for tests).
+- [>] Browser check of April's edition and classic switch (needs a founder session). → O1
+- [>] Asteroids Ceres/Pallas/Juno/Vesta (needs Astrodienst/AstroSeek reference degrees for tests). → O10
 - [x] Founder access + higher reading limits; Shane Masterbook (63 chapters) at /shane; share-with-April switch
 - [x] Side-by-side "Our two charts" page
 - [x] Map Shane chapters into topic pages; readings generate on demand from his calculated chart (generation resumed)
@@ -498,7 +534,7 @@ Audit Oct 29: Chat/counselors already use the member's chart; podcast/custom pag
 - [x] Phase 4a: RetroGOOD tier rating on My Chart
 - [x] Phase 4b-i: RetroGOOD page (/retrogood) + Perception Engine (ranking, narrative, tone)
 - [x] Phase 4b-ii: Shane×April synastry page (/our-charts, shared-space only)
-- [ ] Phase 5: AstroBook 5 versions + Lulu (blocked: Lulu account/API keys)
+- [>] Phase 5: AstroBook 5 versions + Lulu (blocked: Lulu account/API keys) → O4
 - [x] Phase 6: AstroComic subscription, checkout and print queue (physical printing blocked: printer account)
 - [x] Phase 7a: AI credit use tab
 - [x] Phase 7b: Newsletter, April monitor, audit log, settings, Stripe tabs (newsletter delivery blocked: email sender domain)
@@ -507,8 +543,8 @@ Audit Oct 29: Chat/counselors already use the member's chart; podcast/custom pag
 ## Navigation & April finish pass (Oct 21)
 - [x] April edition: retry on failed loads, section trail + next page, focus rings, folding Masterbook parts
 - [x] Member: get-started banner without chart, Recommended for you on hubs, reading filters + Show all
-- [ ] April signed-in browser check (needs April's session)
-- [ ] External: Lulu credentials, email sender domain, licensed Sabian text, real testimonials
+- [>] April signed-in browser check (needs April's session) → O1
+- [>] External: Lulu credentials, email sender domain, licensed Sabian text, real testimonials → O4, O6, O10
 
 ## Completion pass (Oct 23)
 - [x] April edition load failure shows "couldn't open — Try again" instead of silently switching views
@@ -528,9 +564,9 @@ Audit Oct 29: Chat/counselors already use the member's chart; podcast/custom pag
 - [x] Counselors: retry on failed history, generic specialties, accurate privacy note
 - [x] Dependency scan Oct 23: 0 known issues in 77 packages after DOMPurify 3.4.17 override (SheetJS CDN tarball unscanned)
 - [x] Browser matrix Oct 23 (393/1280): April full + classic via admin edition tab, phone menu, Shane admin launch/marketing, signed-out /books /welcome /lp /april — no overflow, no page errors
-- [ ] April's Masterbook chapters with the archive unlocked — blocked: archive password is hidden from the agent; owner unlocks once in preview
-- [ ] Social share image — hosting adds the social preview; set a custom one only from an owner-provided public image URL
-- [ ] Owner/external: Lulu keys + printed sample, email sender domain, AstroComic printer, licensed Sabian text, asteroid reference degrees, real testimonials, approved test purchase
+- [>] April's Masterbook chapters with the archive unlocked — blocked: archive password is hidden from the agent; owner unlocks once in preview → O1
+- [>] Social share image — hosting adds the social preview; set a custom one only from an owner-provided public image URL → O11
+- [>] Owner/external: Lulu keys + printed sample, email sender domain, AstroComic printer, licensed Sabian text, asteroid reference degrees, real testimonials, approved test purchase → O4, O5, O6, O10, O9
 
 ## Investor + access request (Oct 29, night)
 - [x] Investor page: live numbers, trust section, chart-matched shop, comic character creator, 3 comic styles, income projection, social+shop upside
@@ -546,7 +582,7 @@ Audit Oct 29: Chat/counselors already use the member's chart; podcast/custom pag
 - [x] Investor page: Creator Studio income analysis
 - [x] AstroComic shop: pre-order page, print specs, real delivery timeline
 - [x] AstroBook/AstroComic purchase flow checked (Nov 13): book readiness list explains a greyed-out pay button, comic plans, orders page, and the payment return page now says plainly when a payment link can't be confirmed
-- [ ] Shane Masterbook: 23 chapters use Moon Capricorn/Venus Pisces etc. vs calculated chart — waiting on owner to confirm birth details
+- [>] Shane Masterbook: 23 chapters use Moon Capricorn/Venus Pisces etc. vs calculated chart — waiting on owner to confirm birth details → O3
 - [x] Re-check founders' birth data vs content
 - [x] Theme superseded by the Astral Research Authority 1950s redesign (Nov 4).
 
@@ -558,7 +594,7 @@ Audit Oct 29: Chat/counselors already use the member's chart; podcast/custom pag
 - [x] Global panel look: obs-panel = navy plate with mustard inset rule; obs-paper = aged cream paper.
 - [x] Member, founder (April/Shane/Zac) and shared dashboards render the same mosaic opening before their animated TV and existing content; Shane/Zac edition libraries include the same opening and chart-fed TV. No chapters changed.
 - [x] Preserve animated TVs below the mosaic: Zac desktop/393px channel switching, tuning static and film layers verified. Zac ownership and Shane's two explicit edition shares confirmed in live access records; signed-out redirects to sign-in and unrelated signed-in account renders no private chapters or TV. Admin role alone grants no edition access.
-- [~] Verify home and dashboards at 393px and 1280px (home and Zac library TV verified Nov 4; remaining dashboard account matrix pending).
+- [>] Verify home and dashboards at 393px and 1280px (home and Zac library TV verified Nov 4; remaining dashboard account matrix pending). → O1
 - [x] Repair older member navigation test expectations following Learn consolidation (3 failures: Academy/Blog legacy destinations and Academy breadcrumb label); 24 sky-channel/founder-frame tests pass.
 - [x] Preview fonts: package font files were blocked by the preview server, so headings showed a fallback serif; the server now serves them (Nov 4).
 - [x] Projector additions (kept the existing look): lamp warm-up on first appearance, faint wall glow behind the screen; hero dial gets lamp beam + dust.
@@ -641,7 +677,7 @@ Audit Oct 29: Chat/counselors already use the member's chart; podcast/custom pag
 - [x] Batch 3b: plain-language "What's new for you" notes + account glance on April's, Shane's and Zac's homes (content/founderNews)
 - [x] Batch 4b: per-person first-ten-page AstroBook + AstroComic previews (library, official editions, comic page)
 - [x] Batch 5b: monthly credit refresh confirmed (calendar-month allowance in credit_status)
-- [ ] Batch 5c: automatic print dispatch after a hold — blocked: needs Lulu production keys and Shane's go-ahead (spends real money)
+- [>] Batch 5c: automatic print dispatch after a hold — blocked: needs Lulu production keys and Shane's go-ahead (spends real money) → O4
 - [x] Batch 6: personalised shop items ("personalized" tag) collect recipient birth details as cart-line attributes; cart lines keyed per recipient
 - [x] Batch 8: AstroComic issue switcher (next three issues) and planet cast art on previews
 - [-] Batches 9–42: superseded by the master resource v3 batch plan below (all free batches done)
@@ -651,13 +687,13 @@ Audit Oct 29: Chat/counselors already use the member's chart; podcast/custom pag
 - [x] Cosmic Studio name (replaces Creator Studio)
 - [x] D1 sample Issue #1: existing art already shows the fictional reader Rosalind Vance consistently; no redraw needed unless the owner asks
 - [-] P2 My Comic deferral — skipped by owner (risky)
-- [ ] E1 Lulu sandbox proof — blocked: sandbox rejects saved keys (need sandbox keys or go-ahead for production)
+- [>] E1 Lulu sandbox proof — blocked: sandbox rejects saved keys (need sandbox keys or go-ahead for production) → O4
 - [x] Referral reward: 20 bonus credits per subscribing friend (owner chose credits)
 - [x] Member dashboard character badge (Stargazer default)
-- [ ] Owner decisions: email sender domain, legal sign-off Privacy/Terms
+- [>] Owner decisions: email sender domain, legal sign-off Privacy/Terms → O11, O6
 - [x] Keepsake print PDFs (certificate landscape, Star Scroll 8.5×14)
 - [x] Spine width from page count in the 3D book (Lulu paperback formula; hardcover estimate)
-- [ ] Cover customizer travels with order + Lulu cover-dimensions check — blocked on working Lulu keys
+- [>] Cover customizer travels with order + Lulu cover-dimensions check — blocked on working Lulu keys → O4
 - [x] Museum microfilm reader, Investigations "Archive this case", citation drawer
 - [x] Print & Physical Goods pavilion tabs, staff question chips, 393px tap-target pass (public pages; signed-in pages not rechecked)
 
@@ -666,7 +702,7 @@ Audit Oct 29: Chat/counselors already use the member's chart; podcast/custom pag
 - [x] Phone check signed in (393px): dashboard, chart, timeline, other systems, consult, archive, readings, explore, shop — no sideways scrolling
 - [x] Fixed Explore crash for founder accounts (menu data missing outside member layout)
 - [x] Larger tap targets for My Readings topic chips and "Show all topics"
-- [ ] Lulu AstroComic printing — paused by owner, finish later (deploy + quote check)
+- [>] Lulu AstroComic printing — paused by owner, finish later (deploy + quote check) → O5
 - [x] Ready-made public pages (title, description, summary) shown instantly before the app loads; home page code fetched in parallel
 
 ## Goal run Nov 13 (evening) — demos, previews, AstroBook/AstroComic, content generation, Zac, performance, home, navigation, UX
@@ -678,7 +714,7 @@ Audit Oct 29: Chat/counselors already use the member's chart; podcast/custom pag
 - [x] Founder pages: automatic one-time retry before showing "Retry" (Official AstroBook, Zac workbook)
 - [x] Zac: dashboard leads with his library and investor overview in plain language; updates feed current
 - [x] Navigation: welcome tour (member shell, tested), Sibling Bureau add-and-return, Compendium guide (tested), Results/RetroGOOD/Siblings exit links, no-chart prompts
-- [ ] Content generation: reviewed placement library + transit templates feeding readings — blocked: needs owner go-ahead to spend AI credits writing ~216 entries and owner review before they feed readings
+- [>] Content generation: reviewed placement library + transit templates feeding readings — blocked: needs owner go-ahead to spend AI credits writing ~216 entries and owner review before they feed readings → O2
 - [x] Home-screen install prompt (manifest already present; no offline caching)
 
 ### Performance plan (Nov 13, approved)
@@ -708,47 +744,47 @@ Audit Oct 29: Chat/counselors already use the member's chart; podcast/custom pag
 - [x] Step 6: investor page lists every feature with status; developer dashboard "Next implementations"
 - [x] Step 2 checks: credit renewal, contact spam, comic archive confirmed live
 - [x] Step 2: "Share my signs" public link (signs + first name only); 11 pages opened signed out at 393/1280 — no crashes, no sideways scroll
-- [ ] Step 2 follow-up: signed-out visitors to /ephemeris and /chinese are sometimes sent to sign-in (needs a decision: public or member-only)
+- [>] Step 2 follow-up: signed-out visitors to /ephemeris and /chinese are sometimes sent to sign-in (needs a decision: public or member-only) → O11
 - [x] Step 3: five-spread AstroBook showcase; demo polish (done as T1.2; My AstroComic issue picker remembers the open issue in the link, Nov 16)
-- [ ] Step 4: variant paging, admin shop layout, order fields — Shopify order history blocked (admin app), emails blocked (sending domain)
+- [>] Step 4: variant paging, admin shop layout, order fields — Shopify order history blocked (admin app), emails blocked (sending domain) → O7, O6
 - [x] Step 5: "How we calculate" copy (T1.4) and feature copy checked against the register (21 Dec); product descriptions are written by the owner in Shopify
-- [~] Step 7: overnight items — 21 Dec: built ones recorded in docs/audit/part30-later-slices-2026-12-21.md; "overnight list", "explainer" and "uncertainty helper" have no written spec
+- [>] Step 7: overnight items — 21 Dec: built ones recorded in docs/audit/part30-later-slices-2026-12-21.md; "overnight list", "explainer" and "uncertainty helper" have no written spec → O13
 
 ## Nov 14 — Finish Part 28, investor readiness first (approved)
 - [x] T1.1 Investor page: needs list from register blockers, revenue by product
 - [x] T1.2 Five-spread AstroBook showcase, demo polish, comic sample
 - [x] T1.3 Admin shop layout
-- [ ] T1.3b Product descriptions — blocked: Shopify sign-in needed to read listings, then owner approval
+- [>] T1.3b Product descriptions — blocked: Shopify sign-in needed to read listings, then owner approval → O7
 - [x] T1.4 "How we calculate" copy on home, pricing, books, investors
 - [x] T1.5 Decided: no Ephemeris page exists; Chinese page shows April's pillars, stays member-only
 - [x] T2 Contact trap field, variant paging, shop-order note, 11 unbatched pages checked
-- [ ] T2b Shopify orders on My Orders — blocked: store-owned Shopify admin app
+- [>] T2b Shopify orders on My Orders — blocked: store-owned Shopify admin app → O7
 - [x] T3 Part 28 final, reference v2 + PDF, instructions text
-- [~] T4 Later items — 21 Dec: Forecast TV, stamps and windowing done; founder-doc check (needs founder documents) and pen-name handle (owner decision) open; three items without a written spec
+- [>] T4 Later items — 21 Dec: Forecast TV, stamps and windowing done; founder-doc check (needs founder documents) and pen-name handle (owner decision) open; three items without a written spec → O13 (pen names and founder document check built 22 Dec)
 
 ## Nov 14 — Part 29 navigation audit, live data, UX states (approved)
 - [x] Audit table, overlaps, route map in master resource Part 29 and reference v3
 - [x] Today's ephemeris + UTC/local times + error/Retry on Moon Calendar
 - [x] Not-found pages for lessons, articles, themes; header/footer link test
 - [x] Results and Chart Calculator error/Retry and inline field messages
-- [ ] Compatibility card design — waiting: owner picks option A, B or C (Part 29.6)
-- [ ] Ephemeris page, Famous Charts — planned later (Famous Charts needs sourced birth data)
+- [>] Compatibility card design — waiting: owner picks option A, B or C (Part 29.6) → O11
+- [>] Ephemeris page, Famous Charts — planned later (Famous Charts needs sourced birth data) → O10
 
 ## Nov 14 — Part 30: all remaining items from both plan collections (approved)
 Full ordered list: docs/master-implementation-resource.md Part 30.
 - [x] Slice 0 documents (Part 30, reference v4)
 - [x] Slice 1 Compatibility cards, option A
-- [~] Slices 2–8 Tier 1 — 21 Dec: 2, 3, 5, 7 (monthly recurring revenue + retention), 8 (export) done; 4 waits on an approved test purchase; 6 cost per call needs live provider answers
-- [~] Slices 9–17 Tier 2, 18–21 Tier 3, 22–30 Tier 4 — 21 Dec: item-by-item status in docs/audit/part30-later-slices-2026-12-21.md
-- [ ] Waiting: email domain, Lulu production, comic decision, Shopify admin app, licensing, real testimonials
+- [>] Slices 2–8 Tier 1 — 21 Dec: 2, 3, 5, 7 (monthly recurring revenue + retention), 8 (export) done; 4 waits on an approved test purchase; 6 cost per call needs live provider answers → O9
+- [>] Slices 9–17 Tier 2, 18–21 Tier 3, 22–30 Tier 4 — 21 Dec: item-by-item status in docs/audit/part30-later-slices-2026-12-21.md → the item-level table in docs/audit/final-completion-2026-12-22.md
+- [>] Waiting: email domain, Lulu production, comic decision, Shopify admin app, licensing, real testimonials → O4, O5, O6, O7, O10
 
 - [x] Part 30 step 2: locked Pro sections show a clear line from the member's own chart (signs/counts only)
 - [x] Slice 3 AstroBook three-page teaser (Sun, Moon, Rising from the saved chart, no AI)
-- [~] Slice 4 gift an AstroBook written from the recipient's birth details: built (recipient picker, dedication page, gift notice email, recipient download, locks); browser walk-through of a full gift order still to do
+- [>] Slice 4 gift an AstroBook written from the recipient's birth details: built (recipient picker, dedication page, gift notice email, recipient download, locks); browser walk-through of a full gift order still to do → O9
 - [x] Slice 5 15-point accuracy suite: 13 public Swiss Ephemeris moments + both founders, Part of Fortune, polar Porphyry notice, southern hemisphere; public /accuracy page reruns it live
-- [~] Slice 6 admin AI spending: Admin → AI spending shows uses by feature/day, month-end projection, last month (Nov 16). Tokens/dollar cost not recorded per call; budget alert open
+- [x] Slice 6 admin AI spending: Admin → AI spending shows uses by feature/day, month-end projection, last month (Nov 16). Tokens/dollar cost not recorded per call; budget alert open — 22 Dec: model and token counts are recorded when the AI service reports them, with an admin report and in-app limit alerts. Dollar cost stays "not reported" until a service reports one.
 - [x] Slice 26 Solar Return · 27 progressions (/progressions, Swiss Ephemeris references) · 28 Academy progress · 29 read-aloud (device voice only) · 30 ephemeris page (21 Dec; video lessons and Famous Charts stay blocked)
-- [~] Slices 22–25 — 21 Dec: archive paging, activity counts export, case stamps, newsletter unsaved-changes/copy/15-minute rule done; past versions, test send, typed SEND and reports wait on a storage decision and the sender domain
+- [>] Slices 22–25 — 21 Dec: archive paging, activity counts export, case stamps, newsletter unsaved-changes/copy/15-minute rule done; past versions, test send, typed SEND and reports wait on a storage decision and the sender domain → O6 (past versions now kept, 22 Dec)
 - [x] Documents: Part 30 progress in master resource, feature register, developer log (21 Dec); owner reference v5 not regenerated (no v4 copy in Files)
 
 ## Nov 18 — Book/comic presentation and About completion
@@ -784,7 +820,7 @@ Execution details: docs/master-phases-1-3.md. Preserve existing canonical routes
 - [x] Phase 1: ledger-only calculations, external cast controllers, shared 24-page digest and distinct authorized founder issues; new admin drafts use the same engine and saved scripts stay unchanged.
 - [x] Phase 2: one personalized hero reader with sample switch; richer measured About examples.
 - [x] Phase 3 visual tools: age 0–100 profection wheel, Four Pillars/Lo Shu, relocated solar return bi-wheel, Jones shapes, node options and planetary speeds.
-- [~] BaZi strength: visible-element/resource support count is live and clearly distinguished from full seasonal/hidden-stem strength assessment. Full assessment remains outstanding; no invented strength verdict.
+- [x] BaZi strength: visible-element/resource support count is live and clearly distinguished from full seasonal/hidden-stem strength assessment. Full assessment remains outstanding; no invented strength verdict. — 22 Dec: the seasonal hidden-stem model was already live; its hidden-stem table is now checked against an independent library (one order corrected, method version seasonal-2). The weights stay a disclosed convention; no universal strong/weak verdict is claimed.
 - [x] Verify regression suites, clean preview, signed-in flows and 393px/1280px layouts; record external-reference/access limits.
 
 Verification: 159 suites / 1,335 tests pass; preview build OK. Independent Swiss Ephemeris true-node references agree within 0.1°; existing 15-chart benchmarks, timed/untimed books/PDFs, transits, compatibility and ledger/privacy regressions pass. Signed-in saved-chart book/sample switching, book/comic turns, real solar-return relocation, BaZi/Lo Shu and true-node switching verified without browser errors or horizontal overflow. Profection remains correctly Pro-gated for the available free account: age/ruler math tested, paid slider browser walkthrough not exercised. Founder covers/scripts are tested with explicit edition identity, but available account has no authorized founder comic; founder-specific walkthrough and owner-approved authorial scripts remain unverified. Canonical fictional reader remains Rosalind Vance, not newly invented duplicate fixtures. Phase 4–6 work and print production unchanged.
@@ -801,17 +837,17 @@ Verification: 159 suites / 1,335 tests pass; preview build OK. Independent Swiss
 Records: docs/audit/A0-baseline-2026-12-13.md, A0-routes.md, A0-functions.md, C02-credit-fail-closed.md. Sequence: 01–02 baseline · C01–08/C22/C26 credits · 03–06 founder access · 07–10 readings · 11–14 public journey · 15–16 studio/jobs · 17–18 comic · 19–20 audio · 21–23 books/archive · 24–26 plans/fulfillment/investor · 27–28 regression/release.
 - [x] A0: baseline f6e3b0a1 measured (tests, type check, build pass; lint fails with 90 pre-existing errors); routes, functions, access contexts, preservation and rollback recorded.
 - [x] C02: credit pre-check fails closed on missing, ambiguous or malformed credit data; 49 function tests; consumers verified.
-- [ ] C02 deployment of the 11 credit-checked functions — waits on approval (no production operations in this batch).
-- [~] C01–C08, C22, C26 (docs/audit/C01-C26-credit-controls-2026-12-13.md): atomic credit holds, daily budgets, charge-on-saved-result, server-checked sources and one entitlement resolver are built across all 16 AI functions with database and handler tests. Stopped when credits ran out.
+- [>] C02 deployment of the 11 credit-checked functions — waits on approval (no production operations in this batch). → O15
+- [>] C01–C08, C22, C26 (docs/audit/C01-C26-credit-controls-2026-12-13.md): atomic credit holds, daily budgets, charge-on-saved-result, server-checked sources and one entitlement resolver are built across all 16 AI functions with database and handler tests. Stopped when credits ran out. → O15, O11
 - [x] Re-run the full function suite, Vitest, type check, build and lint (18 Dec: 155 function tests, 1,424 app tests, type check and build pass; lint still fails, see A1). Record: docs/audit/C06-source-authority-2026-12-18.md.
 - [x] 18 Dec: main's a35c9fb1 changes brought into this draft (generated types kept); passage wording and labels now come from the server's copy in all six passage-taking functions; comic-art finished-stream, topic-readings failure/stop and edition-correct rewrite tests added.
 - [x] Remaining C-items (21 Dec): per-use consent for personal notes with completion-time checks; admin daily limits and reconciliation list. Record: docs/audit/remaining-work-2026-12-21.md.
 - [x] F1 confirmed Dec 22: keep the existing policy; failed or stopped readings still use a credit. No charging behaviour changed in the release.
-- [ ] Remaining owner decisions from 18 Dec: a stopped rewrite marks the earlier reading failed (F2); April-only source filter runs only in the browser (F3).
-- [ ] Owner decisions: daily limit values, 3-vs-1 credit price for portraits, uncharged stopped replies, Free access to source answers.
+- [x] Remaining owner decisions from 18 Dec: a stopped rewrite marks the earlier reading failed (F2); April-only source filter runs only in the browser (F3). — Done 22 Dec in draft 5: an earlier reading stays untouched until its replacement is finished (F2) and the April-only rule also runs on the server (F3). Not deployed.
+- [>] Owner decisions: daily limit values, 3-vs-1 credit price for portraits, uncharged stopped replies, Free access to source answers. → O11
 - [x] Deploy the approved consent/chart-id/private-edition functions after approval (Dec 22; nine functions and live refusal checks, listed above). Other AI-function deployments in C02 remain separate.
 - [x] A1 (21 Dec): lint gate at 0 errors; backend functions stay linted except the untyped-value rule.
-- [ ] Pending evidence: staging recovery drill; founder, shared-space, investor, paid and admin account walkthroughs.
+- [>] Pending evidence: staging recovery drill; founder, shared-space, investor, paid and admin account walkthroughs. → O14, O1
 
 ## Dec 18 — Chart facts and first visitor journey (plan items 05, 06, 11, 12)
 - [x] Draft restored on top of main a35c9fb1 after the refresh (71 draft-only files put back exactly; roadmap, Companion, SocialIntegration and generated types kept from the draft, which already held main's edits).
@@ -825,8 +861,8 @@ Records: docs/audit/A0-baseline-2026-12-13.md, A0-routes.md, A0-functions.md, C0
 - [x] 12 (21 Dec): element and mode balance with real counts, ruler network and Connection Atlas with filters and a list equivalent, on Placements & Houses for members (Pro/Cosmic) and the demo; filters live in the address. 181 suites / 1,484 tests.
 - [x] 06 (21 Dec): chart ids on episodes, Sky Portraits, Cosmic Studio designs, book orders and comic drafts; saved, append-only correction history.
 - [x] 06 (21 Dec, evening): owner-only correction notes and history on Shane's and Zac's chapters, compared with the edition's own saved birth details.
-- [ ] 06 still open: walkthrough as a real edition owner (needs April's, Shane's or Zac's account). Approved backend functions deployed Dec 22.
+- [>] 06 still open: walkthrough as a real edition owner (needs April's, Shane's or Zac's account). Approved backend functions deployed Dec 22. → O1
 - [x] 05 (21 Dec): Swiss Ephemeris references for high-latitude angles and cusps and a separate-library Ba Zi set, within 0.1°; found and fixed the Ascendant returning the setting point inside the polar circles.
-- [ ] 11 still open: side-by-side comparison with the linked concept images (not available in this draft).
+- [>] 11 still open: side-by-side comparison with the linked concept images (not available in this draft). → O14
 - [x] 12 (21 Dec): shared timeline, contact grid and tradition diagrams with list/table equivalents; 188 suites / 1,523 tests, 163 backend tests.
 - [x] 12 (21 Dec, evening): timeline carries Moon phases, slow-planet transits, solar return and profection year; sample passage and chapters link to the matching comic page and back. 190 suites / 1,540 tests, 163 backend tests; lint 0 errors, 110 warnings (reasons in docs/audit/remaining-work-2026-12-21.md).

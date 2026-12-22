@@ -1,5 +1,6 @@
 import { confirmAction } from '@/components/common/ConfirmHost';
-import { loadPenName, PenNameSettings, type PenName } from '@/components/common/PenNameSettings';
+import { PenNameSettings } from '@/components/common/PenNameSettings';
+import { loadPenName, type PenName } from '@/lib/penName';
 import { SignInLink } from '@/components/common/StartLink';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { PosterHeader } from '@/components/observatory/PosterHeader';
