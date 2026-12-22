@@ -72,3 +72,11 @@ left unverified in the third pass (Archive over 300 readings, Growth with subscr
 were run with made-up records and one defect was fixed (section headings were read twice). One testing mistake caused
 five real AI calls (about 0.71 credits) for a throwaway test member; it is recorded with the fix in
 `docs/audit/part30-later-slices-2026-12-21.md` under "Follow-up, same day".
+
+
+## Final completion, second pass (22 Dec)
+Backend suite run twice in a row on this draft's data: 235 of 235 passed both times across 27 files, nothing left
+behind. App tests 1,702 of 1,702 in 219 files; production build, type check, lint (0 errors) and migration check pass.
+Browser checks at 1280 and 393 as a disposable paid member and a disposable admin with every backend function blocked
+first. Not run: the two hosted payment tests, a real screen reader, a real device voice, any founder, paid, checkout,
+email or print flow. Per-item record: `docs/audit/final-completion-2026-12-22.md`, "Second pass".

@@ -9,6 +9,11 @@ import { CUSTOM_PAGES_CHANGED, type CustomPage } from '@/hooks/useCustomPages';
 import { MENU_SECTIONS } from '@/components/layout/AppShell';
 import { LoadError } from '@/components/common/LoadError';
 import { Button } from '@/components/ui/button';
+import { sha256Hex } from '@/lib/documentCompare';
+import { matchRecord, writtenLine, type WrittenRecord } from '@/lib/writtenRecord';
+import { useMyBirth, toChartInput } from '@/lib/myBirth';
+import { chartSnapshotId } from '@/lib/chartFacts';
+import { viewingSharedEdition } from '@/hooks/useAprilSpace';
 
 export default function CustomPageView() {
   const { id } = useParams();
@@ -25,6 +30,25 @@ export default function CustomPageView() {
     });
   };
   useEffect(load, [id]);
+  // Where this page came from: the owner's fingerprint-only writing record, matched against the text as it is now.
+  const birth = useMyBirth();
+  const [origin, setOrigin] = useState<string | null>(null);
+  const ownerId = page && user && page.owner_id === user.id ? user.id : null;
+  const text = page?.status === 'ready' ? page.content : '';
+  useEffect(() => {
+    let live = true; setOrigin(null);
+    if (!ownerId || !text) return;
+    void (async () => {
+      try {
+        const sha = await sha256Hex(text);
+        const { data, error } = await supabase.from('written_text_records').select('content_sha256,chart_snapshot,library_revision,model,created_at').eq('owner_id', ownerId).eq('content_sha256', sha).order('created_at', { ascending: false }).limit(5);
+        if (error || !live) return;
+        let chart: string | null = null; try { chart = birth && !viewingSharedEdition() ? chartSnapshotId(toChartInput(birth)) : null; } catch { chart = null; }
+        setOrigin(writtenLine(matchRecord(sha, (data ?? []) as WrittenRecord[]), chart));
+      } catch { /* the page itself is unaffected */ }
+    })();
+    return () => { live = false; };
+  }, [ownerId, text, birth]);
 
   if (loadFailed) return <LoadError what="this page" onRetry={load} />;
   if (page === undefined) return <p className="text-muted-foreground" role="status">Loading…</p>;
@@ -51,6 +75,7 @@ export default function CustomPageView() {
       </header>
       {page.status === 'ready' ? <NavigatedProse content={page.content} path={location.pathname} title={page.title} />
         : <p className="parchment p-4">{page.status === 'failed' ? 'This page could not be written. Delete it and try again.' : 'This page is still being written…'}</p>}
+      {origin && <p className="text-xs text-muted-foreground" role="note">{origin}</p>}
       {user && (
         <footer className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
           <label htmlFor="move-group" className="text-sm">Menu location</label>

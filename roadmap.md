@@ -2,6 +2,21 @@
 
 Marks: `[x]` done · `[ ]` open · `[>]` an older open line that is now tracked by one item in the open list below (kept as the record, no longer counted as open).
 
+## Dec 22 — Second completion pass (draft 5, after 39324f50; nothing deployed, accepted, charged, emailed or printed)
+Record with evidence, commands and counts per item: docs/audit/final-completion-2026-12-22.md (section "Second pass").
+- [x] Usage-report check made repeatable: unreported calls are counted per answer (0111), test accounts clean up their own figures; the full backend suite passes twice in a row.
+- [x] Reported usage for every writer: source answers, Observatory consults, transcriptions, dream readings, pictures (plain and streamed) and chapter corrections now keep the model and token figures the service sends; zero stays zero, a missing figure stays unknown, speech reports nothing and stays "not reported"; no cost is shown unless reported.
+- [x] Where writing came from: saved Cosmic Studio chapters record chart, writer revision and model in their history; created pages get a fingerprint-only record and say whether they are unchanged since written (0111, 0112).
+- [x] Podcast playback tested end to end with a fixture episode (start, pause, seek, switch, resume, end, reset, load error, refused play). Found and fixed: listening positions and the queue were shared between accounts on one device; they are now per account.
+- [x] Founder document check also reads PDF and Word (.docx) on the device, with size, type, password, scan and damage refusals; still no upload, counts and fingerprints only.
+- [x] Chapter index (Living Masterbook, first part): chapter number, which chart each chapter was written from, a free comparison of written placements with the chart today, earlier versions. No automatic rewriting.
+- [x] What a reading rests on (Intelligence Layer, calculated part): calculated positions with certainty, the traditional link as a convention, and whether the text names each; nothing scored or predicted.
+- [x] House systems side by side and the birth-time check on My Chart (the "explainer" and "uncertainty helper" of the 14 Nov plan).
+- [x] Sky watchlist: private choice of calculated sky dates for 90 days with a calendar file made on the device; no reminders.
+- [x] Connections: scripted contract, refusal, retry and replay checks for printing, shop and payment notices; the printer sign-in is renewed once when refused and raw error pages are no longer echoed.
+- [x] Role-by-role access check with fictional accounts for every admin report and action and the new private tables; long chapter list tested with a synthetic 382-chapter edition.
+- [x] Admin usage and connections screens and the new member screens checked in a browser at 1280 and 393 with every backend function blocked first.
+
 ## Dec 22 — Final completion pass (draft 5; nothing deployed, accepted, charged, emailed or printed)
 Record with evidence per item: docs/audit/final-completion-2026-12-22.md. Backend changes waiting for approval: docs/audit/deployment-manifest-2026-12-22.md.
 - [x] F2: a finished reading keeps its words, its ready state, its save date and its chart id while a rewrite runs and when that rewrite is stopped, fails or the birth details change; it is replaced only by a finished reading. A failure never blanks earlier words.
@@ -32,8 +47,8 @@ Each item names exactly what is needed to close it.
 - [ ] O10 Content that must be real. Needs, each from its source: licensed Sabian text; asteroid ephemeris data (Swiss Ephemeris asteroid files or another licensed table) for Ceres, Pallas, Juno and Vesta; sourced and rated birth data for Famous Charts; real author and reviewer names for bylines; real testimonials and member numbers; video material for lessons.
 - [ ] O11 Owner decisions: World Systems from Classic or lower; /ephemeris and /chinese public or members only; compatibility card A, B or C; a second tone set for the Retrograde Guide or not; daily limit values; portrait price 3 or 1 credit; whether stopped chat replies are charged; Free access to source answers; legal sign-off on Privacy and Terms; a public image for the social preview; moving lesson addresses.
 - [ ] O12 Founder edition artwork and calmer layouts for Shane and Zac. Needs: AI image credit go-ahead and those accounts to view the result.
-- [ ] O13 Features with no written description in this project: Living AstroBooks, Portraits beyond Sky Portraits, the Event system, the Intelligence Layer, the "overnight list", "explainer" and "uncertainty helper". Needs: a short written description of each.
-- [ ] O14 Checks that need something outside this draft: a recovery drill on a staging copy; a pass with a real screen reader; side-by-side comparison with the concept images; a timed load of a 382-chapter edition.
+- [ ] O13 Larger planned programs, described in the archived plans of 4 and 12 Nov (an earlier note here said no description existed; that was wrong). Built without AI in the second pass: the chapter index, what a reading rests on, the house-system and birth-time checks, the sky watchlist. Still open: (a) Living AstroBooks rewriting only the chapters affected when notes or forecasts change. Needs: AI credit go-ahead and the owner's choice between automatic rewriting and a prompt, since each rewrite uses a credit. (b) Intelligence Layer shared summary per member feeding Current Chapter, forecasts and books. Needs: AI credit go-ahead. (c) Event system: one versioned record of major actions so pages update together. Needs: the owner's list of which actions may be recorded, since the activity log deliberately holds no typed text or private chat; not started. (d) Portraits in comics and books: the photo character exists; placing it in a buyer's comic or book needs the paid artwork run in O2.
+- [ ] O14 Checks that need something outside this draft: a recovery drill on a staging copy; a pass with a real screen reader; side-by-side comparison with the concept images; a timed load of a real 382-chapter edition on a phone (the list was tested here with a synthetic 382-chapter edition only); read-aloud heard with a real device voice; a real Word or PDF file from the founders through the document check (tested here with small generated files).
 - [ ] O15 Put the changed backend live. Needs: approval. Order and contents in the deployment manifest.
 
 ## Dec 22 — Approved backend release

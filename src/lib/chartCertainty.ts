@@ -68,5 +68,5 @@ export function sensitivitySummary(s: TimeSensitivity): string {
   if (!s.timed) return 'No birth time is saved, so the rising sign, Midheaven and houses are not calculated and there is nothing to test.';
   if (s.firstChange == null) return `Nothing listed here changes if the birth was up to ${s.range} minutes earlier or later.`;
   const c = s.changes[0];
-  return `The first thing to change is the ${c.what.toLowerCase()}: from ${c.from} to ${c.to} if the birth was ${c.minutes} ${c.minutes === 1 ? 'minute' : 'minutes'} ${c.direction}.`;
+  return `The first thing to change: ${c.what}, from ${c.from} to ${c.to} if the birth was ${c.minutes} ${c.minutes === 1 ? 'minute' : 'minutes'} ${c.direction}.`;
 }
