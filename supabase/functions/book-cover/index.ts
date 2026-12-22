@@ -1,4 +1,4 @@
-import { admitAi, releaseAi, requestKey, settleAi, settled, withProvider } from '../_shared/ai-admission.ts';
+import { admitAi, releaseAi, requestKey, settleAi, settled, withProvider, recordReply, watchUsage } from '../_shared/ai-admission.ts';
 import { effectiveEntitlement } from '../_shared/entitlement.ts';
 import { chartReady } from '../_shared/chart-ready.ts';
 import { imageDone, trackStream } from '../_shared/stream-settlement.ts';
@@ -55,7 +55,7 @@ Deno.serve(async req => {
     }
     // The member is charged only when the whole image arrives; a cut-off stream is recorded as provider spend, not a charge.
     held = null;
-    const body = trackStream(upstream.body, {
+    const body = trackStream(watchUsage(upstream.body, usage => recordReply(db, adm.id, 'openai/gpt-image-2.5-sunburst', { usage })), {
       marker: imageDone(parsed.data.stream),
       onComplete: async () => { const done = await settleAi(db, adm.id, 'delivered-stream'); if (!settled(done)) console.error('book-cover settlement', done); },
       onInterrupted: why => releaseAi(db, adm.id, `stream ${why}`, 'interrupted'),

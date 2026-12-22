@@ -1,9 +1,12 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
-import { createResponsesCall, gatewayError } from '../_shared/responses.ts';
+import { CHAT_MODEL, createResponsesCall, gatewayError } from '../_shared/responses.ts';
+import { profileSnapshotId } from '../_shared/chart-snapshot.ts';
+/** Names the writer instructions a page came from. Change it whenever the page instructions change. */
+const PAGE_LIBRARY_REVISION = 'pages-2026-12-22';
 import { counselorContext } from '../_shared/member-profile.ts';
-import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settled, usageTracker } from "../_shared/ai-admission.ts";
+import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settled, usageTracker, recordWrittenText } from "../_shared/ai-admission.ts";
 import { passageBlock, SOURCES_CHANGED, sourcesStillCurrent, verifiedSources } from '../_shared/source-text.ts';
 import { sourceTruthRules } from '../_shared/source-scope.ts';
 import { FENCE_MESSAGE, stillCurrent } from '../_shared/completion-fence.ts';
@@ -70,6 +73,9 @@ Mark anything that is not from the chart or a passage as "(general astrological 
     // The page text is only handed over once its charge is recorded.
     const done = await settleAi(admin, adm.id, 'returned-text'); undo = null;
     if (!settled(done)) return json({ error: 'The page could not be finalised. You were not charged. Please try again.' }, 500);
+    // A fingerprint-only record of what was handed over: the page can later show which chart and writer it came from, and whether it was edited since.
+    const { data: born } = await admin.from('profiles').select('birth_date,birth_time,lat,lon,tz,house_system').eq('id', u.user.id).maybeSingle();
+    await recordWrittenText(admin, adm.id, text, { chart_snapshot: profileSnapshotId(born), library_revision: PAGE_LIBRARY_REVISION, model: CHAT_MODEL });
     const loose = unattributedClaims(text).length;
     return json({ content: text, quality: attributionNote(loose) || null });
   } catch (e) {

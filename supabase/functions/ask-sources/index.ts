@@ -5,7 +5,7 @@ import { plainResponseStream } from '../_shared/plain-response-stream.ts';
 import { createClient } from "npm:@supabase/supabase-js@2";
 const cors = corsHeaders;
 
-import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settled } from '../_shared/ai-admission.ts';
+import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settled, recordReply } from '../_shared/ai-admission.ts';
 import { resolveSourceScope, sourceTruthRules, validPassages } from '../_shared/source-scope.ts';
 import { APRIL_ONLY_EMPTY, aprilOnlyPassages } from '../_shared/april-only.ts';
 import { passageBlock, resolvePassageText } from '../_shared/source-text.ts';
@@ -105,7 +105,7 @@ ${CITED}`;
 
     // A finished answer is recorded as delivered; a cut-off answer is kept as provider spend for reconciliation.
     undo = null;
-    const out = trackStream(plainResponseStream(upstream.body), {
+    const out = trackStream(plainResponseStream(upstream.body, reply => recordReply(admin, adm.id, "openai/gpt-6-astra", reply)), {
       onComplete: async () => { const done = await settleAi(admin, adm.id, "delivered-stream"); if (!settled(done)) console.error("ask-sources settlement", done); },
       onInterrupted: why => releaseAi(admin, adm.id, `stream ${why}`, "interrupted"),
     });

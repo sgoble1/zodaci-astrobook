@@ -3609,6 +3609,42 @@ export type Database = {
           },
         ]
       }
+      written_text_records: {
+        Row: {
+          admission_id: string
+          chart_snapshot: string | null
+          content_sha256: string
+          created_at: string
+          feature: string
+          id: string
+          library_revision: string | null
+          model: string | null
+          owner_id: string
+        }
+        Insert: {
+          admission_id: string
+          chart_snapshot?: string | null
+          content_sha256: string
+          created_at?: string
+          feature: string
+          id?: string
+          library_revision?: string | null
+          model?: string | null
+          owner_id: string
+        }
+        Update: {
+          admission_id?: string
+          chart_snapshot?: string | null
+          content_sha256?: string
+          created_at?: string
+          feature?: string
+          id?: string
+          library_revision?: string | null
+          model?: string | null
+          owner_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -4151,6 +4187,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      record_written_text: {
+        Args: { _admission_id: string; _provenance: Json; _sha256: string }
+        Returns: boolean
+      }
       release_ai_request: {
         Args: { _admission_id: string; _reason: string }
         Returns: boolean
@@ -4162,6 +4202,17 @@ export type Database = {
       }
       revoke_edition_shares: { Args: { _ids: string[] }; Returns: number }
       reward_referral: { Args: { _referred: string }; Returns: boolean }
+      save_written_page: {
+        Args: {
+          p_content: string
+          p_owner_id: string
+          p_page_key: string
+          p_provenance: Json
+          p_section: string
+          p_title: string
+        }
+        Returns: string
+      }
       set_shared_space: { Args: { _space: string }; Returns: string }
       settle_ai_request: {
         Args: { _admission_id: string; _artifact_ref: string }

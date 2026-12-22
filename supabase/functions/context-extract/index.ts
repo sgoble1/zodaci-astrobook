@@ -2,7 +2,7 @@ import { corsHeaders } from '../_shared/cors.ts';
 import { requestDeadline } from '../_shared/request-deadline.ts';
 import { plainResponseStream } from '../_shared/plain-response-stream.ts';
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settled } from "../_shared/ai-admission.ts";
+import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settled, recordReply } from "../_shared/ai-admission.ts";
 import { trackStream } from "../_shared/stream-settlement.ts";
 import { hasFullAccess } from "../_shared/chat-guard.ts";
 
@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
     }
     // Charged only when the whole transcription arrives; a cut-off answer is provider spend without a charge.
     undo = null;
-    const out = trackStream(plainResponseStream(up.body), {
+    const out = trackStream(plainResponseStream(up.body, reply => recordReply(admin, adm.id, "openai/gpt-6-astra", reply)), {
       onComplete: async () => { const done = await settleAi(admin, adm.id, "delivered-stream"); if (!settled(done)) console.error("context-extract settlement", done); },
       onInterrupted: why => releaseAi(admin, adm.id, `stream ${why}`, "interrupted"),
     });

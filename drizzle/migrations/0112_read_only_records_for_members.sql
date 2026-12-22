@@ -1,0 +1,2 @@
+REVOKE ALL ON public.written_text_records, public.reading_versions, public.ai_provider_usage FROM anon;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.written_text_records, public.reading_versions, public.ai_provider_usage FROM authenticated;

@@ -3,7 +3,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
 import { MYSTIC_INK_PREFIX, withMysticInk } from '../_shared/mystic-ink.ts';
 import { requestDeadline } from '../_shared/request-deadline.ts';
-import { admitAi, releaseAi, requestKey, settleAi, settled, withProvider } from '../_shared/ai-admission.ts';
+import { admitAi, releaseAi, requestKey, settleAi, settled, withProvider, recordReply, watchUsage } from '../_shared/ai-admission.ts';
 import { imageDone, trackStream } from '../_shared/stream-settlement.ts';
 
 // AstroComic production: admins illustrate script panels one at a time; subscribers get short-lived links to released issues.
@@ -97,7 +97,7 @@ Deno.serve(async req => {
     }
     // Usage is recorded only for a finished panel; a cut-off stream is kept as provider spend for reconciliation.
     held = null;
-    const tracked = trackStream(upstream.body, {
+    const tracked = trackStream(watchUsage(upstream.body, usage => recordReply(db, adm.id, 'openai/gpt-image-2.5-sunburst', { usage })), {
       marker: imageDone(stream),
       onComplete: async () => { const done = await settleAi(db, adm.id, `${issueId}:${page}:${panel}`); if (!settled(done)) console.error('comic-art settlement', done); },
       onInterrupted: why => releaseAi(db, adm.id, `stream ${why}`, 'interrupted'),

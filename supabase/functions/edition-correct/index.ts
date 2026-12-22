@@ -3,7 +3,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { createOpenAI } from 'npm:@ai-sdk/openai@4.0.83';
 import { streamText } from 'npm:ai@7.0.127';
 import { CHAT_MODEL, GATEWAY_URL, gatewayError } from '../_shared/responses.ts';
-import { admitAi, beginProvider, releaseAi, requestKey, settleAi } from '../_shared/ai-admission.ts';
+import { admitAi, beginProvider, recordUsage, releaseAi, requestKey, settleAi } from '../_shared/ai-admission.ts';
 
 // Corrects chart placements in Shane's private Masterbook against his computed chart.
 // Only the edition owner (or the developer) may run it. The original edition is backed up once before the first save.
@@ -182,6 +182,7 @@ Deno.serve(async (req) => {
         providerOptions: { openai: { store: false, forceReasoning: true, reasoningEffort: 'low', reasoningSummary: 'auto', include: ['reasoning.encrypted_content'] } },
       });
       for await (const part of r.textStream) out += part;
+      await recordUsage(admin, held.id, CHAT_MODEL, await Promise.resolve(r.totalUsage).catch(() => null));
     } catch (e) { await releaseAi(admin, held.id, 'provider failed', 'failed'); const g = gatewayError(e); return json({ error: g.message }, g.status); }
     // The SDK ends a failed stream quietly, so an empty answer is recorded as a failed provider call, never as a result.
     if (!out.trim()) { await releaseAi(admin, held.id, 'empty output', 'failed'); return json({ error: 'The correction came back empty; the chapter was not changed.', id }, 502); }
@@ -217,6 +218,7 @@ Deno.serve(async (req) => {
       providerOptions: { openai: { store: false, forceReasoning: true, reasoningEffort: 'low', reasoningSummary: 'auto', include: ['reasoning.encrypted_content'] } },
     });
     for await (const part of result.textStream) text += part;
+    await recordUsage(admin, held.id, CHAT_MODEL, await Promise.resolve(result.totalUsage).catch(() => null));
   } catch (e) { await releaseAi(admin, held.id, 'provider failed', 'failed'); const g = gatewayError(e); return json({ error: g.message }, g.status); }
   text = text.trim();
   if (!text) { await releaseAi(admin, held.id, 'empty output', 'failed'); return json({ error: 'The rewrite came back empty; original kept.', id }, 502); }

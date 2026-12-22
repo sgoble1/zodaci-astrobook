@@ -83,7 +83,7 @@ export async function setChart(id: string, onboarded = new Date().toISOString())
 /** Removes every fixture account and the rows these tests wrote for it. */
 export async function cleanup() {
   for (const u of made.splice(0)) {
-    for (const [t, col] of [['ai_provider_usage', 'user_id'], ['reading_versions', 'owner_id'], ['ai_admissions', 'user_id'], ['ai_usage', 'user_id'], ['credit_ledger', 'user_id'], ['plan_grants', 'user_id'], ['user_roles', 'user_id'], ['personal_context', 'owner_id'], ['generated_pages', 'owner_id'], ['topic_reading_jobs', 'owner_id'], ['library_items', 'owner_id'], ['dream_entries', 'user_id'], ['therapy_messages', 'owner_id'], ['therapy_sessions', 'owner_id'], ['social_messages', 'owner_id'], ['social_sessions', 'owner_id'], ['edition_shares', 'recipient_email'], ['edition_access', 'email'], ['profiles', 'id']] as const) {
+    for (const [t, col] of [['ai_provider_usage', 'user_id'], ['written_text_records', 'owner_id'], ['reading_versions', 'owner_id'], ['ai_admissions', 'user_id'], ['ai_usage', 'user_id'], ['credit_ledger', 'user_id'], ['plan_grants', 'user_id'], ['user_roles', 'user_id'], ['personal_context', 'owner_id'], ['generated_pages', 'owner_id'], ['topic_reading_jobs', 'owner_id'], ['library_items', 'owner_id'], ['dream_entries', 'user_id'], ['therapy_messages', 'owner_id'], ['therapy_sessions', 'owner_id'], ['social_messages', 'owner_id'], ['social_sessions', 'owner_id'], ['edition_shares', 'recipient_email'], ['edition_access', 'email'], ['profiles', 'id']] as const) {
       await remove(t, `${col}=eq.${encodeURIComponent(col.endsWith('email') ? u.email : u.id)}`).catch(() => null);
     }
     for (const folder of ['creation', 'podcast']) {

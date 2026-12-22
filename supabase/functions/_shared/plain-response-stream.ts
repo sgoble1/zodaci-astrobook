@@ -1,5 +1,5 @@
 /** Convert Responses SSE into plain text without disguising failed/unfinished answers as success. */
-export function plainResponseStream(body: ReadableStream<Uint8Array>): ReadableStream<Uint8Array> {
+export function plainResponseStream(body: ReadableStream<Uint8Array>, onCompleted?: (response: unknown) => unknown): ReadableStream<Uint8Array> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
@@ -11,10 +11,10 @@ export function plainResponseStream(body: ReadableStream<Uint8Array>): ReadableS
     const data = line.trim().slice(5).trim();
     if (!data) return;
     if (data === '[DONE]') { completed = true; return; }
-    let event: { type?: string; delta?: string };
+    let event: { type?: string; delta?: string; response?: unknown };
     try { event = JSON.parse(data); } catch { throw new Error('The answer was interrupted. Please try again.'); }
     if (['response.failed', 'response.incomplete', 'error'].includes(event.type ?? '')) throw new Error('The answer was interrupted. Please try again.');
-    if (event.type === 'response.completed') completed = true;
+    if (event.type === 'response.completed') { completed = true; if (onCompleted) { try { void Promise.resolve(onCompleted(event.response)).catch(() => undefined); } catch { /* reporting never affects the answer */ } } }
     if (event.type === 'response.output_text.delta' && typeof event.delta === 'string') controller.enqueue(encoder.encode(event.delta));
   };
   return new ReadableStream<Uint8Array>({

@@ -11,7 +11,11 @@ export const provider = {
   /** Requests to the draft backend matching this are answered with a 500, to simulate storage or database failure. */
   failBackend: null as null | ((url: string, method: string) => boolean),
   beforeProvider: null as null | (() => Promise<void>),
-  reset() { this.calls = []; this.mode = 'ok'; this.failBackend = null; this.beforeProvider = null; },
+  /** What the mock service reports for an answer: a usage block, or null for a service that reports nothing. */
+  usage: { input_tokens: 10, output_tokens: 20, total_tokens: 30 } as null | Record<string, unknown>,
+  /** The model name the mock service puts in its answer, or null when it names none. */
+  model: null as null | string,
+  reset() { this.calls = []; this.mode = 'ok'; this.failBackend = null; this.beforeProvider = null; this.usage = { input_tokens: 10, output_tokens: 20, total_tokens: 30 }; this.model = null; },
   count(path?: string) { return path ? this.calls.filter(c => c.path.includes(path)).length : this.calls.length; },
 };
 
@@ -25,7 +29,7 @@ function responsesStream(text: string, complete: boolean) {
   ];
   if (complete) events.push(
     { type: 'response.output_item.done', output_index: 0, item: { type: 'message', id: 'msg_mock', role: 'assistant', status: 'completed', content: [{ type: 'output_text', text, annotations: [] }] } },
-    { type: 'response.completed', response: { ...base, status: 'completed', incomplete_details: null, usage: { input_tokens: 10, output_tokens: 20, total_tokens: 30 } } },
+    { type: 'response.completed', response: { ...base, ...(provider.model ? { model: provider.model } : {}), status: 'completed', incomplete_details: null, ...(provider.usage ? { usage: provider.usage } : {}) } },
   );
   return sse(events);
 }
@@ -41,14 +45,14 @@ async function gateway(url: string, init?: RequestInit): Promise<Response> {
   const text = provider.mode === 'empty' ? '' : provider.text;
   if (path.endsWith('/responses')) {
     const streaming = body.includes('"stream":true');
-    if (!streaming) return new Response(JSON.stringify({ output: [{ type: 'message', content: text ? [{ type: 'output_text', text }] : [] }] }), { headers: { 'Content-Type': 'application/json' } });
+    if (!streaming) return new Response(JSON.stringify({ ...(provider.model ? { model: provider.model } : {}), output: [{ type: 'message', content: text ? [{ type: 'output_text', text }] : [] }], ...(provider.usage ? { usage: provider.usage } : {}) }), { headers: { 'Content-Type': 'application/json' } });
     return new Response(responsesStream(text, provider.mode !== 'truncate'), { headers: { 'Content-Type': 'text/event-stream' } });
   }
   if (path.includes('/images/')) {
     const streaming = body.includes('"stream":true');
-    if (!streaming) return new Response(JSON.stringify({ data: provider.mode === 'empty' ? [] : [{ b64_json: 'iVBORw0KGgo=' }] }), { headers: { 'Content-Type': 'application/json' } });
+    if (!streaming) return new Response(JSON.stringify({ data: provider.mode === 'empty' ? [] : [{ b64_json: 'iVBORw0KGgo=' }], ...(provider.usage ? { usage: provider.usage } : {}) }), { headers: { 'Content-Type': 'application/json' } });
     const partial = `event: image_generation.partial_image\ndata: {"type":"image_generation.partial_image","b64_json":"AAAA"}\n\n`;
-    const final = `event: image_generation.completed\ndata: {"type":"image_generation.completed","b64_json":"iVBORw0KGgo="}\n\n`;
+    const final = `event: image_generation.completed\ndata: ${JSON.stringify({ type: 'image_generation.completed', b64_json: 'iVBORw0KGgo=', ...(provider.usage ? { usage: provider.usage } : {}) })}\n\n`;
     return new Response(provider.mode === 'truncate' ? partial : partial + final, { headers: { 'Content-Type': 'text/event-stream' } });
   }
   if (path.endsWith('/audio/speech')) return new Response(wavBytes(), { headers: { 'Content-Type': 'audio/wav' } });

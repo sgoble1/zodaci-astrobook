@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settled } from "../_shared/ai-admission.ts";
+import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settled, recordReply } from "../_shared/ai-admission.ts";
 import { counselorContext } from "../_shared/member-profile.ts";
 import { hasFullAccess } from "../_shared/chat-guard.ts";
 import { dreamReadingMessages } from "../_shared/dream-reading-prompt.ts";
@@ -52,6 +52,7 @@ Deno.serve(async (req) => {
       return json({ error: "The reading could not be written right now." }, 502);
     }
     const out = await r.json().catch(() => ({}));
+    await recordReply(admin, adm.id, "openai/gpt-6-astra", out);
     // deno-lint-ignore no-explicit-any
     const text = (out.output ?? []).flatMap((o: any) => o.content ?? []).filter((c: any) => c.type === "output_text").map((c: any) => c.text).join("").trim();
     if (!text) { await undo?.("empty output", "failed"); return json({ error: "The reading came back empty. You were not charged. Please try again." }, 502); }

@@ -102,8 +102,9 @@ t('versions: each finished reading is kept with the chart, voice and writer it c
   // owner reads both; cannot change or remove either; cannot add one
   const mine = await asMember(u.token, `reading_versions?page_key=eq.topic-big-three&select=version_no`);
   assertEquals(mine.body.length, 2);
-  assertEquals((await asMember(u.token, `reading_versions?id=eq.${v[0].id}`, { method: 'PATCH', body: JSON.stringify({ content: 'changed' }) })).body, []);
-  assertEquals((await asMember(u.token, `reading_versions?id=eq.${v[0].id}`, { method: 'DELETE' })).body, []);
+  assert((await asMember(u.token, `reading_versions?id=eq.${v[0].id}`, { method: 'PATCH', body: JSON.stringify({ content: 'changed' }) })).status >= 400);
+  assert((await asMember(u.token, `reading_versions?id=eq.${v[0].id}`, { method: 'DELETE' })).status >= 400);
+  assertEquals((await versions(u.id)).length, 2);
   assert((await asMember(u.token, 'reading_versions', { method: 'POST', body: JSON.stringify({ owner_id: u.id, page_key: 'topic-big-three', version_no: 9, content: 'forged', status: 'ready' }) })).status >= 400);
   // even the server's own key cannot rewrite history
   assert((await patch('reading_versions', `id=eq.${v[0].id}`, { content: 'changed' })).status >= 400);

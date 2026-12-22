@@ -3,7 +3,7 @@ import { corsHeaders } from '../_shared/cors.ts';
 import { requestDeadline } from '../_shared/request-deadline.ts';
 import { plainResponseStream } from '../_shared/plain-response-stream.ts';
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settled } from "../_shared/ai-admission.ts";
+import { admitAi, beginProvider, endedAs, releaseAi, requestKey, settleAi, settled, recordReply } from "../_shared/ai-admission.ts";
 import { trackStream } from "../_shared/stream-settlement.ts";
 import { counselorContext } from "../_shared/member-profile.ts";
 import { hasFullAccess } from "../_shared/chat-guard.ts";
@@ -101,7 +101,7 @@ ${context.length ? context.map(c => `- ${c}`).join("\n") : "- none"}`;
     }
     // Charged only when the whole answer arrives; a cut-off answer is provider spend without a charge.
     undo = null;
-    const out = trackStream(plainResponseStream(upstream.body), {
+    const out = trackStream(plainResponseStream(upstream.body, reply => recordReply(admin, adm.id, "openai/gpt-6-astra", reply)), {
       onComplete: async () => { const done = await settleAi(admin, adm.id, "delivered-stream"); if (!settled(done)) console.error("observatory settlement", done); },
       onInterrupted: why => releaseAi(admin, adm.id, `stream ${why}`, "interrupted"),
     });

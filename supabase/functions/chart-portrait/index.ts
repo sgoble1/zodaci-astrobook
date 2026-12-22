@@ -1,6 +1,6 @@
 import { profileSnapshotId } from "../_shared/chart-snapshot.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { admitAi, releaseAi, requestKey, settleAi, settled, withProvider } from '../_shared/ai-admission.ts';
+import { admitAi, releaseAi, requestKey, settleAi, settled, withProvider, recordReply } from '../_shared/ai-admission.ts';
 import { hasFullAccess } from "../_shared/chat-guard.ts";
 import { requestDeadline } from '../_shared/request-deadline.ts';
 
@@ -44,7 +44,9 @@ Deno.serve(async (req) => {
       await r.body?.cancel();
       return await refuse(msg, [402, 429].includes(r.status) ? r.status : 502, `provider ${r.status}`, "failed");
     }
-    const b64 = (await r.json().catch(() => null))?.data?.[0]?.b64_json;
+    const reply = await r.json().catch(() => null);
+    await recordReply(admin, adm.id, "openai/gpt-image-2.5-sunburst", reply);
+    const b64 = reply?.data?.[0]?.b64_json;
     if (typeof b64 !== "string" || !b64) return await refuse("No portrait came back. You were not charged. Please try again.", 502, "empty output", "failed");
     const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
     const path = `${u.user.id}/creation/sky-portrait-${Date.now()}.png`;

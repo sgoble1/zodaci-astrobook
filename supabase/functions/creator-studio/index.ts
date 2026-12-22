@@ -2,7 +2,9 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { speakAll, SPOKEN_STYLE } from '../_shared/speech.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
-import { createResponsesCall, gatewayError } from '../_shared/responses.ts';
+import { CHAT_MODEL, createResponsesCall, gatewayError } from '../_shared/responses.ts';
+/** Names the writer instructions a chapter came from. Change it whenever the chapter instructions change. */
+const STUDIO_LIBRARY_REVISION = 'studio-2026-12-22';
 import { admitAi, releaseAi, requestKey, settleAi, settled, withProvider, usageTracker } from '../_shared/ai-admission.ts';
 import { effectiveEntitlement } from '../_shared/entitlement.ts';
 import { FENCE_MESSAGE, stillCurrent } from '../_shared/completion-fence.ts';
@@ -152,6 +154,7 @@ Deno.serve(async (req) => {
         if (claimToken) await admin.rpc('finish_topic_reading_job', { p_owner_id: user.id, p_page_key: page_key, p_token: claimToken, p_content: '', p_status: 'failed', p_birth_saved_at: profile.onboarded_at });
         return await refuse({ error: 'The chapter came back empty. Please try again.' }, 502, 'empty output', 'failed');
       }
+      const provenance = { chart_snapshot: profileSnapshotId(profile) ?? '', library_revision: STUDIO_LIBRARY_REVISION, model: CHAT_MODEL };
       // Completion fence: chart, plan and note consent must still be what the request was admitted on.
       const current = await stillCurrent(admin, fence);
       if (!current.ok) {
@@ -159,14 +162,16 @@ Deno.serve(async (req) => {
         return await refuse({ error: FENCE_MESSAGE[current.reason] }, 409, current.reason);
       }
       if (claimToken) {
-        const finished = await admin.rpc('finish_topic_reading_job', { p_owner_id: user.id, p_page_key: page_key, p_token: claimToken, p_content: content, p_status: 'ready', p_birth_saved_at: profile.onboarded_at });
+        const finished = await admin.rpc('complete_topic_reading_job', { p_owner_id: user.id, p_page_key: page_key, p_token: claimToken, p_content: content, p_status: 'ready', p_birth_saved_at: profile.onboarded_at, p_provenance: provenance });
         if (finished.error || !finished.data) throw finished.error ?? new Error('The chapter changed while writing.');
         claimToken = null;
         const done = await settleAi(admin, adm.id, page_key); held = null;
         if (!settled(done)) console.error('starter settlement', done);
         return json({ saved: true });
       }
-      const ins = await admin.from('generated_pages').insert({ owner_id: user.id, page_key, section: 'My Masterbook', title: topic, content, status: 'ready' }).select('id').single();
+      // Saved together with the chart, writer revision and model it came from, so the earlier-versions entry carries them.
+      const saved = await admin.rpc('save_written_page', { p_owner_id: user.id, p_page_key: page_key, p_section: 'My Masterbook', p_title: topic, p_content: content, p_provenance: provenance });
+      const ins = { error: saved.error, data: saved.data ? { id: saved.data as string } : null };
       if (ins.error || !ins.data) { console.error(ins.error?.code); return await refuse({ error: 'Could not save the chapter. You were not charged.' }, 500, 'save failed'); }
       // Charge only against the saved chapter; if the charge cannot be recorded, the chapter is removed again.
       const done = await settleAi(admin, adm.id, ins.data.id); held = null;

@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { admitAi, releaseAi, requestKey, settleAi, settled, withProvider } from '../_shared/ai-admission.ts';
+import { admitAi, releaseAi, requestKey, settleAi, settled, withProvider, recordReply } from '../_shared/ai-admission.ts';
 import { hasFullAccess } from "../_shared/chat-guard.ts";
 import { requestDeadline } from '../_shared/request-deadline.ts';
 
@@ -44,6 +44,7 @@ Deno.serve(async (req) => {
       return await refuse(msg, [402, 403, 429].includes(r.status) ? r.status : 502, `provider ${r.status}`, "failed");
     }
     const out = await r.json().catch(() => null);
+    await recordReply(admin, adm.id, "openai/gpt-image-2.5-sunburst", out);
     const b64 = out?.data?.[0]?.b64_json;
     if (typeof b64 !== "string" || !b64) return await refuse("No drawing came back. This photo may not be usable. You were not charged.", 502, "empty output", "failed");
     const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));

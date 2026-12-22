@@ -116,13 +116,51 @@ export const endedAs = (req: Request, e?: unknown): "failed" | "interrupted" => 
 export function reportedUsage(u: unknown): { input: number | null; output: number | null; total: number | null } {
   const o = (u && typeof u === "object" ? u : {}) as Record<string, unknown>;
   const n = (v: unknown) => typeof v === "number" && Number.isSafeInteger(v) && v >= 0 ? v : null;
-  return { input: n(o.inputTokens), output: n(o.outputTokens), total: n(o.totalTokens) };
+  // The SDK reports camelCase; the raw Responses and image answers report snake_case. Zero is a reported figure; a missing one stays unknown.
+  const pick = (a: string, b: string) => o[a] !== undefined ? n(o[a]) : n(o[b]);
+  return { input: pick('inputTokens', 'input_tokens'), output: pick('outputTokens', 'output_tokens'), total: pick('totalTokens', 'total_tokens') };
 }
 /** Saves what the service reported for one answer against its admission. Best effort and never throws: a missing report leaves the call listed as "not reported". No cost is stored unless a service reports one. */
 export async function recordUsage(admin: any, id: string, model: string, usage: unknown) {
   const u = reportedUsage(usage);
   if (u.input === null && u.output === null && u.total === null) return;
   await call(admin, "record_ai_provider_usage", { _admission_id: id, _model: model, _input: u.input, _output: u.output, _total: u.total, _cost: null });
+}
+/** For answers read directly: saves the usage block the service put in its reply, if any. The model is the one the reply names, otherwise the one that was asked for. Never throws. */
+export async function recordReply(admin: any, id: string, requestedModel: string, reply: unknown) {
+  try {
+    const o = (reply && typeof reply === "object" ? reply : {}) as Record<string, unknown>;
+    const named = typeof o.model === "string" && o.model.trim() ? o.model.trim() : requestedModel;
+    await recordUsage(admin, id, named, o.usage);
+  } catch { /* a missing report leaves the call listed as "not reported" */ }
+}
+/** Finds the last usage block in the tail of a streamed or large answer (image replies put it after the picture data). Null when none was sent. */
+export function usageInTail(tail: string): unknown {
+  const at = tail.lastIndexOf('"usage"'); if (at < 0) return null;
+  const start = tail.indexOf("{", at); if (start < 0) return null;
+  let depth = 0;
+  for (let i = start; i < tail.length; i++) {
+    const c = tail[i];
+    if (c === "{") depth++; else if (c === "}" && --depth === 0) { try { return JSON.parse(tail.slice(start, i + 1)); } catch { return null; } }
+  }
+  return null;
+}
+/** Passes a provider stream through untouched while keeping only its last few thousand characters, then reports any usage block found there. Picture data is never buffered. */
+export function watchUsage(body: ReadableStream<Uint8Array>, report: (usage: unknown) => unknown): ReadableStream<Uint8Array> {
+  const dec = new TextDecoder(); let tail = "";
+  return body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, controller) { try { tail = (tail + dec.decode(chunk, { stream: true })).slice(-4096); } catch { /* reporting never affects the answer */ } controller.enqueue(chunk); },
+    flush() { try { const u = usageInTail(tail); if (u) void Promise.resolve(report(u)).catch(() => undefined); } catch { /* ignore */ } },
+  }));
+}
+/** Hex SHA-256 of a text, for records that must not hold the text itself. */
+export async function textFingerprint(text: string) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+/** Keeps a fingerprint-only record of a text handed to the browser. Best effort; never throws. */
+export async function recordWrittenText(admin: any, id: string, text: string, provenance: { chart_snapshot?: string | null; library_revision?: string; model?: string }) {
+  try { await call(admin, "record_written_text", { _admission_id: id, _sha256: await textFingerprint(text), _provenance: provenance }); } catch { /* the page itself is unaffected */ }
 }
 /** For createResponsesCall({ track }): reports usage for this admission when the answer completes. */
 export const usageTracker = (admin: any, id: string) => (model: string, usage: unknown) => recordUsage(admin, id, model, usage);
