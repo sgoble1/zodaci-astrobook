@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { NavigatedProse } from '@/components/readings/NavigatedProse';
 import { Button } from '@/components/ui/button';
@@ -9,10 +9,16 @@ import { CreatorStudio } from '@/components/payments/CreatorStudio';
 import { STARTER_CHAPTERS, STARTER_EVENT } from '@/lib/starterChapters';
 import { usePlan } from '@/hooks/usePlan';
 import { PLAN_PRICE } from '@/lib/plans';
+import { useMyBirth, toChartInput } from '@/lib/myBirth';
+import { viewingSharedEdition } from '@/hooks/useAprilSpace';
+import { computeChart } from '@/lib/astro';
+import { chartSnapshotId } from '@/lib/chartFacts';
+import { CHAPTER_STATE, chapterIndex, indexSummary, needsLook, writtenCheck, writtenCheckSummary, type WrittenCheck } from '@/lib/chapterIndex';
+import { ReadingVersions } from '@/components/readings/ReadingVersions';
 
 const STARTER = STARTER_CHAPTERS;
 
-type Chapter = { id: string; title: string; content: string; created_at: string };
+type Chapter = { id: string; title: string; content: string; created_at: string; updated_at: string; page_key: string; chart_snapshot: string | null };
 type Episode = { id: string; title: string; file_path: string; created_at: string; url?: string };
 
 /** The member's own Masterbook: readable on Pro or Cosmic (enforced by the database), written by Cosmic Studio. */
@@ -27,6 +33,13 @@ export default function MyMasterbook() {
   const [open, setOpen] = useState<string | null>(null);
   const [writing, setWriting] = useState<string | null>(null);
   const [startErr, setStartErr] = useState('');
+  // Chapter index: which chart each chapter was written from. Compared on this page only; nothing is rewritten or charged.
+  const birth = useMyBirth();
+  const mine = useMemo(() => (birth && !viewingSharedEdition() ? toChartInput(birth) : null), [birth]);
+  const currentChart = useMemo(() => { try { return mine ? chartSnapshotId(mine) : null; } catch { return null; } }, [mine]);
+  const index = useMemo(() => chapterIndex(chapters, currentChart), [chapters, currentChart]);
+  const [check, setCheck] = useState<{ id: string; result: WrittenCheck | null } | null>(null);
+  const runCheck = (c: Chapter) => { try { setCheck({ id: c.id, result: mine ? writtenCheck(c.content, computeChart(mine)) : null }); } catch { setCheck({ id: c.id, result: null }); } };
 
   const load = useCallback(async () => {
     const version = ++revision.current;
@@ -34,7 +47,7 @@ export default function MyMasterbook() {
     setLoading(true); setLoadError('');
     try {
       const [{ data, error }, { data: eps, error: episodeError }] = await Promise.all([
-        supabase.from('generated_pages').select('id,title,content,created_at').eq('owner_id', sub.userId).eq('section', 'My Masterbook').eq('status', 'ready').order('created_at', { ascending: false }),
+        supabase.from('generated_pages').select('id,title,content,created_at,updated_at,page_key,chart_snapshot').eq('owner_id', sub.userId).eq('section', 'My Masterbook').eq('status', 'ready').order('created_at', { ascending: false }),
         supabase.from('library_items').select('id,title,file_path,created_at').eq('owner_id', sub.userId).eq('kind', 'podcast').eq('category', 'My episodes').order('created_at', { ascending: false }),
       ]);
       if (error || episodeError) throw new Error('Your chapters and episodes could not load.');
@@ -44,7 +57,7 @@ export default function MyMasterbook() {
         return { ...e, url: signed.data?.signedUrl };
       }));
       if (version !== revision.current) return;
-      setChapters(data ?? []); setEpisodes(withUrls);
+      setChapters((data ?? []) as Chapter[]); setEpisodes(withUrls);
     } catch (e) { if (version === revision.current) setLoadError(e instanceof Error ? e.message : 'Your library could not load.'); }
     finally { if (version === revision.current) setLoading(false); }
   }, [sub.userId]);
@@ -84,7 +97,7 @@ export default function MyMasterbook() {
     </article>
   );
 
-  const current = chapters.find(c => c.id === open);
+  const current = index.find(c => c.id === open);
   return (
     <article className="mx-auto max-w-3xl space-y-8">
       <header><h1 className="font-display text-4xl">My Masterbook</h1><p className="text-muted-foreground">Chapters and episodes written from your own chart.</p></header>
@@ -101,12 +114,23 @@ export default function MyMasterbook() {
         <section className="parchment p-6 space-y-4">
           <Button variant="outline" size="sm" onClick={() => setOpen(null)}>← All chapters</Button>
           <h2 className="text-3xl">{current.title}</h2>
+          <aside aria-label="Which chart this chapter was written from" className={`space-y-2 border-l-2 pl-4 text-sm ${needsLook(current.state) ? 'border-accent' : 'border-border'}`}>
+            <p><span className="font-medium">Chapter {current.number} · {CHAPTER_STATE[current.state].label}.</span> <span className="text-muted-foreground">{CHAPTER_STATE[current.state].note}</span></p>
+            {mine && <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => runCheck(current)}>Compare written placements with my chart today</Button>}
+            {check?.id === current.id && (check.result
+              ? <div role="status" className="space-y-1"><p>{writtenCheckSummary(check.result)}</p>
+                  {check.result.differs.length > 0 && <ul className="divide-y divide-border border-y border-border">{check.result.differs.map(n => <li key={n.anchor} className="py-2"><span className="font-medium">As written:</span> {n.original} · <span className="font-medium">Calculated today:</span> {n.computed}</li>)}</ul>}
+                  <p className="text-xs text-muted-foreground">This reads only the placements the chapter names. It does not judge the interpretation, and nothing is rewritten or charged.</p></div>
+              : <p role="alert" className="text-destructive">The comparison could not be worked out. Reload the page to try again.</p>)}
+          </aside>
           <NavigatedProse content={current.content} path="/my-masterbook" title={current.title} insights />
+          {sub.userId && <ReadingVersions ownerId={sub.userId} pageKey={current.page_key} currentUpdatedAt={current.updated_at} currentChart={currentChart} />}
         </section>
       ) : (
         <section aria-labelledby="ch-h" className="space-y-3">
           <h2 id="ch-h" className="text-2xl">Chapters</h2>
-          {chapters.length ? <ul className="grid gap-3 sm:grid-cols-2">{chapters.map(c => <li key={c.id}><button onClick={() => setOpen(c.id)} className="parchment w-full p-4 text-left hover:border-gold focus-visible:outline focus-visible:outline-2"><div className="font-medium">{c.title}</div><div className="text-xs text-muted-foreground">{new Date(c.created_at).toLocaleDateString()}</div></button></li>)}</ul>
+          {index.length > 0 && <p role="status" className="text-sm text-muted-foreground">{indexSummary(index)}</p>}
+          {index.length ? <ul className="grid gap-3 sm:grid-cols-2">{index.map(c => <li key={c.id}><button onClick={() => { setCheck(null); setOpen(c.id); }} className="parchment w-full p-4 text-left hover:border-gold focus-visible:outline focus-visible:outline-2"><div className="font-medium">{c.title}</div><div className="text-xs text-muted-foreground">Chapter {c.number} · {new Date(c.created_at).toLocaleDateString()} · <span className={needsLook(c.state) ? 'font-medium text-foreground' : ''}>{CHAPTER_STATE[c.state].label}</span></div></button></li>)}</ul>
             : <p className="text-sm text-muted-foreground">No chapters yet.{sub.tier && sub.tier !== 'free' ? ' Write your first one above.' : ''}</p>}
         </section>
       )}

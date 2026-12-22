@@ -17,6 +17,7 @@ import { chartTitle, dominantElement } from "@/lib/chartTitle";
 import { balance } from '@/lib/resultsEngine';
 import { Button } from '@/components/ui/button';
 import { HouseRulers } from '@/components/chart/HouseRulers';
+import { ChartCertainty } from '@/components/chart/ChartCertainty';
 import { viewingSharedEdition } from '@/hooks/useAprilSpace';
 import { StartLink } from '@/components/common/StartLink';
 import { useNodeMode } from '@/hooks/useNodeMode';
@@ -79,6 +80,7 @@ export default function MyChart() {
       <div className="flex justify-end"><ChartLookToggle /></div>
       <ChartWheel r={chart} />
       <HouseRulers chart={chart} />
+      {!shared && <ChartCertainty input={chart.input} />}
       <ChartSignatures chart={chart} timeKnown={!!birth.time} />
       <section aria-labelledby="pl"><h2 id="pl" className="font-display text-2xl">Your placements</h2>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{chart.bodies.map(b => (
