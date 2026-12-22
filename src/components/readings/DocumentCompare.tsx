@@ -31,7 +31,7 @@ export default function DocumentCompare({ area, chapterKey, content, ownerId }: 
     setReading(true);
     try {
       const read = await readDocumentText(file);
-      if (!read.ok) { setProblem(read.problem); return; }
+      if (read.ok === false) { setProblem(read.problem); return; }
       setDoc({ name: file.name, bytes: file.size, text: read.text, note: read.note, result: compareDocuments(read.text, content) });
     } catch { setProblem('That file could not be read. Please choose it again.'); }
     finally { setReading(false); }

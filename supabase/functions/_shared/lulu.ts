@@ -34,14 +34,17 @@ async function token(env: LuluEnv) {
 
 // deno-lint-ignore no-explicit-any
 export async function lulu(path: string, init: { method?: string; body?: unknown } = {}, env = luluEnv()): Promise<any> {
-  const res = await fetch(`${base(env)}${path}`, {
+  const send = async () => fetch(`${base(env)}${path}`, {
     method: init.method ?? 'GET',
     headers: { Authorization: `Bearer ${await token(env)}`, 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
     signal: AbortSignal.timeout(30_000),
   });
+  let res = await send();
+  // A sign-in Lulu no longer accepts (revoked or expired early) is renewed once. A 401 means the request was not acted on, so sending it again cannot create a second job.
+  if (res.status === 401) { await res.body?.cancel(); cached = null; res = await send(); }
   const text = await res.text();
-  let body: unknown = null; try { body = text ? JSON.parse(text) : null; } catch { body = text.slice(0, 300); }
+  let body: unknown = null; try { body = text ? JSON.parse(text) : null; } catch { body = null; }
   if (!res.ok) throw new LuluError(res.status >= 500 ? 502 : res.status, luluErrorText(body, `Lulu returned an error (${res.status}).`));
   return body;
 }

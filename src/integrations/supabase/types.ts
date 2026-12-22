@@ -3239,6 +3239,24 @@ export type Database = {
         }
         Relationships: []
       }
+      sky_watchlists: {
+        Row: {
+          kinds: string[]
+          owner_id: string
+          updated_at: string
+        }
+        Insert: {
+          kinds?: string[]
+          owner_id?: string
+          updated_at?: string
+        }
+        Update: {
+          kinds?: string[]
+          owner_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       social_messages: {
         Row: {
           created_at: string

@@ -8,7 +8,7 @@ import { compareDocuments, MAX_DOCUMENT_BYTES } from './documentCompare';
 import { DOCX_FIXTURE, PDF_ENCRYPTED_FIXTURE, PDF_FIXTURE, PDF_NO_TEXT_FIXTURE } from '@/test/fixtures/documentFixtures';
 
 const raw = (b64: string) => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-const file = (name: string, data: Uint8Array | string) => { const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data; const f = new File([bytes], name); Object.defineProperty(f, 'arrayBuffer', { value: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) }); return f; };
+const file = (name: string, data: Uint8Array | string) => { const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data; const f = new File([bytes as unknown as BlobPart], name); Object.defineProperty(f, 'arrayBuffer', { value: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) }); return f; };
 // The same PDF reader the app uses, loaded for Node.
 const loadPdf = async (): Promise<PdfModule> => {
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');

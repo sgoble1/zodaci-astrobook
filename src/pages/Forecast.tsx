@@ -3,6 +3,8 @@ import { ContextInterviewModal } from '@/components/readings/ContextInterviewMod
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/hooks/useLibrary';
+import { viewingSharedEdition } from '@/hooks/useAprilSpace';
+import { SkyWatchlist } from '@/components/observatory/SkyWatchlist';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useMyBirth, toChartInput } from '@/lib/myBirth';
 import { computeChart } from '@/lib/astro';
@@ -39,7 +41,7 @@ export default function Forecast() {
     </header>
     <section id="personal-broadcast" className="scroll-mt-28 space-y-6" aria-labelledby="forecast-personal-h">
       <div><p className="font-script text-2xl text-primary">Tuned to your chart.</p><h2 id="forecast-personal-h" className="mt-2 font-display text-3xl">Personal broadcasts</h2></div>
-      {session ? <PersonalBroadcast key={session.user.id} now={now} /> : <div className="flex flex-wrap items-center justify-between gap-5 border-y border-border py-6"><p className="max-w-xl text-muted-foreground">Sign in to open your private channels from your saved birth chart. The general sky below is available to everyone.</p><Button asChild variant="signal"><Link to="/auth?next=%2Fforecast">Sign in for my forecast</Link></Button></div>}
+      {session ? <PersonalBroadcast key={session.user.id} ownerId={session.user.id} now={now} /> : <div className="flex flex-wrap items-center justify-between gap-5 border-y border-border py-6"><p className="max-w-xl text-muted-foreground">Sign in to open your private channels from your saved birth chart. The general sky below is available to everyone.</p><Button asChild variant="signal"><Link to="/auth?next=%2Fforecast">Sign in for my forecast</Link></Button></div>}
     </section>
     <section aria-labelledby="forecast-sky-h" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="font-script text-2xl text-primary">The sky we all share.</p><h2 id="forecast-sky-h" className="mt-2 font-display text-3xl">Today’s planetary bulletin</h2></div><time className="font-label text-sm text-muted-foreground" dateTime={now.toISOString()}>{now.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })} UTC</time></div>
@@ -65,7 +67,7 @@ export default function Forecast() {
   </article>;
 }
 /** Mount only when signed in: public visitors never get the device birth-data fallback. */
-function PersonalBroadcast({ now }: { now: Date }) {
+function PersonalBroadcast({ now, ownerId }: { now: Date; ownerId: string }) {
   const birth = useMyBirth();
   const chart = useMemo(() => { if (!birth) return null; try { return computeChart(toChartInput(birth)); } catch { return null; } }, [birth]);
   const events90 = useMemo(() => chart ? upcomingEvents(chart, now, 90) : [], [chart, now]);
@@ -80,6 +82,7 @@ function PersonalBroadcast({ now }: { now: Date }) {
     <CurrentChapterPanel chart={chart} name={birth.name} />
     <div className="space-y-5"><h3 className="font-display text-2xl">{birth.name}’s forecast film</h3><p className="text-sm text-muted-foreground">Upcoming close slow-planet contacts, plus general stations and sign changes. Daily sampling locates the closest day, not an exact time.</p><ForecastReel key={`${birth.date}-${birth.time}-${birth.lat}-${birth.lon}`} frames={events} personal /></div>
     <PersonalTimeline chart={chart} events={events90} now={now} />
+    {!viewingSharedEdition() && <SkyWatchlist ownerId={ownerId} chart={chart} now={now} timed={!!birth.time} />}
   </div>;
 }
 

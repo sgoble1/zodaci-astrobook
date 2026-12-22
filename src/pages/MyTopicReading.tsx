@@ -1,5 +1,5 @@
 import { confirmAction } from '@/components/common/ConfirmHost';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { useSession } from '@/hooks/useLibrary';
 import { readingStaleness, readingVisitKey, rewriteOutcome } from '@/lib/readingExperience';
 import { useMyBirth, toChartInput } from '@/lib/myBirth';
 import { chartSnapshotId } from '@/lib/chartFacts';
+import { TopicEvidence } from '@/components/readings/TopicEvidence';
 import { viewingSharedEdition } from '@/hooks/useAprilSpace';
 import { useOnDemandReading } from '@/hooks/useOnDemandReading';
 import { FounderSourcePanel } from '@/components/readings/FounderSourcePanel';
@@ -29,7 +30,8 @@ export default function MyTopicReading({ slugOverride }: { slugOverride?: string
   const [birthSavedAt, setBirthSavedAt] = useState<string | null>(null);
   const birth = useMyBirth();
   // When another person's shared edition is open, the birth details on hand are theirs, so only the save date is used.
-  const currentChart = birth && !viewingSharedEdition() ? chartSnapshotId(toChartInput(birth)) : null;
+  const chartInput = useMemo(() => (birth && !viewingSharedEdition() ? toChartInput(birth) : null), [birth]);
+  const currentChart = chartInput ? chartSnapshotId(chartInput) : null;
   useEffect(() => { if (userId) void supabase.from('profiles').select('onboarded_at').eq('id', userId).maybeSingle().then(({ data }) => setBirthSavedAt(data?.onboarded_at ?? null)); }, [userId]);
   useEffect(() => {
     if (!userId || !row || !slug) return;
@@ -100,6 +102,7 @@ export default function MyTopicReading({ slugOverride }: { slugOverride?: string
         : writing ? <div role="status" aria-live="polite" className="vellum flex items-center gap-4 p-6"><span className="h-8 w-8 shrink-0 animate-spin rounded-full border-4 border-primary/30 border-t-primary" aria-hidden="true" /><div><p className="font-medium">Writing this reading from your chart…</p><p className="text-sm text-muted-foreground">You can keep exploring. The finished reading saves to your account.</p></div></div>
         : error ? <div role="alert" className="rounded-lg border border-destructive/40 p-5 text-sm text-destructive">{error}<Button variant="outline" className="ml-3" onClick={retry}>Try again</Button></div>
         : locked ? <div className="rounded-lg border border-dashed border-border p-5 space-y-3"><p className="text-muted-foreground">This reading hasn’t been written yet. Free accounts include two full readings (Your Big Three and Personality & Strengths); Pro writes every reading from your chart.</p><Button asChild size="sm"><Link to={`/pricing?next=${encodeURIComponent(`/my-readings/topic/${slug}`)}`}>See Pro</Link></Button></div> : null}
+      {slug && row && !preview && chartInput && row.content && <TopicEvidence slug={slug} input={chartInput} content={row.content} />}
       {slug && row && !preview && userId && <ReadingVersions ownerId={userId} pageKey={`topic-${slug}`} currentUpdatedAt={row.updated_at} currentChart={currentChart} />}
       {slug && <RelatedPanel slug={slug} />}
       {slug && <FounderSourcePanel theme={slug} />}
