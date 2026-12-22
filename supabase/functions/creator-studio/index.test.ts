@@ -57,7 +57,7 @@ t('C05 provider failure, empty output and a failed save charge nothing and a ret
   provider.mode = 'empty';
   assertEquals((await postJson('creator-studio', u.token, chapter(), key)).status, 502);
   provider.mode = 'ok';
-  provider.failBackend = (url, m) => m === 'POST' && url.includes('/rest/v1/generated_pages');
+  provider.failBackend = (url, m) => m === 'POST' && (url.includes('/rest/v1/generated_pages') || url.includes('/rpc/save_written_page'));
   assertEquals((await postJson('creator-studio', u.token, chapter(), key)).status, 500);
   assertEquals(await count('ai_usage', `user_id=eq.${u.id}`), 0);
   assertEquals(await count('generated_pages', `owner_id=eq.${u.id}`), 0);

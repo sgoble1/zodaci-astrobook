@@ -39,10 +39,13 @@ describe('founder document check (owner only)', () => {
     expect(db.other).toBe(0); // no upload, no backend function, no other table
     expect(host.textContent).toContain('Saved checks');
   });
-  it('refuses a file that is not plain text and says what to do', async () => {
+  it('refuses a file type it cannot read, and a file that is not what its name says, without comparing anything', async () => {
     await mount();
+    await choose('chapter.doc', 'binary');
+    expect(host.querySelector('[role=alert]')?.textContent).toContain('Choose a plain text, Markdown, PDF or Word (.docx) file');
     await choose('chapter.docx', 'binary');
-    expect(host.querySelector('[role=alert]')?.textContent).toContain('plain text or Markdown');
+    expect(host.querySelector('[role=alert]')?.textContent).toContain('not what its name says');
+    expect(db.inserted).toHaveLength(0);
     expect(host.textContent).not.toContain('the same ·');
   });
 });

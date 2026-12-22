@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import { useAsyncAction, useAsyncData } from '@/hooks/useAsyncData';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
-import { checkRow, compareDocuments, MAX_DOCUMENT_BYTES, type Comparison } from '@/lib/documentCompare';
+import { checkRow, compareDocuments, type Comparison } from '@/lib/documentCompare';
+import { DOCUMENT_ACCEPT, readDocumentText } from '@/lib/documentText';
 
 type Saved = { id: string; file_name: string; file_sha256: string; chapter_sha256: string; paragraphs_same: number; paragraphs_changed: number; paragraphs_only_document: number; paragraphs_only_saved: number; created_at: string };
 const when = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -16,7 +17,8 @@ const LABEL = { changed: 'Reworded', 'only-document': 'Only in your document', '
  */
 export default function DocumentCompare({ area, chapterKey, content, ownerId }: { area: 'april' | 'shane' | 'zac'; chapterKey: string; content: string; ownerId: string }) {
   const input = useRef<HTMLInputElement>(null);
-  const [doc, setDoc] = useState<{ name: string; bytes: number; text: string; result: Comparison } | null>(null);
+  const [doc, setDoc] = useState<{ name: string; bytes: number; text: string; note?: string; result: Comparison } | null>(null);
+  const [reading, setReading] = useState(false);
   const [problem, setProblem] = useState('');
   const history = useAsyncData(async () => {
     const { data, error } = await supabase.from('edition_document_checks').select('id,file_name,file_sha256,chapter_sha256,paragraphs_same,paragraphs_changed,paragraphs_only_document,paragraphs_only_saved,created_at').eq('owner_id', ownerId).eq('area', area).eq('chapter_key', chapterKey).order('created_at', { ascending: false }).order('id').limit(50);
@@ -26,13 +28,13 @@ export default function DocumentCompare({ area, chapterKey, content, ownerId }: 
   const choose = async (file: File | undefined) => {
     setProblem(''); setDoc(null);
     if (!file) return;
-    if (!/\.(txt|md|markdown)$/i.test(file.name)) { setProblem('Choose a plain text or Markdown file (.txt or .md). Save a Word document as plain text first.'); return; }
-    if (file.size > MAX_DOCUMENT_BYTES) { setProblem('That file is larger than 2 MB. Compare one chapter at a time.'); return; }
+    setReading(true);
     try {
-      const text = await file.text();
-      if (!text.trim()) { setProblem('That file has no text in it.'); return; }
-      setDoc({ name: file.name, bytes: file.size, text, result: compareDocuments(text, content) });
+      const read = await readDocumentText(file);
+      if (!read.ok) { setProblem(read.problem); return; }
+      setDoc({ name: file.name, bytes: file.size, text: read.text, note: read.note, result: compareDocuments(read.text, content) });
     } catch { setProblem('That file could not be read. Please choose it again.'); }
+    finally { setReading(false); }
   };
   const save = useAsyncAction(async () => {
     if (!doc) throw new Error('nothing to save');
@@ -44,13 +46,16 @@ export default function DocumentCompare({ area, chapterKey, content, ownerId }: 
     <p className="font-medium">Check a document against this chapter</p>
     <p className="text-muted-foreground">Choose your own copy of this chapter to see, paragraph by paragraph, where it differs from what is saved here. The file stays on this device and the saved chapter is never changed.</p>
     <div className="flex flex-wrap items-center gap-3">
-      <input ref={input} id={`doc-${chapterKey}`} type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" className="sr-only" onChange={e => { void choose(e.target.files?.[0]); e.target.value = ''; }} />
+      <input ref={input} id={`doc-${chapterKey}`} type="file" accept={DOCUMENT_ACCEPT} className="sr-only" onChange={e => { void choose(e.target.files?.[0]); e.target.value = ''; }} />
       <Button type="button" size="sm" variant="outline" className="min-h-11" onClick={() => input.current?.click()}>{doc ? 'Choose another document' : 'Choose a document'}</Button>
       <label htmlFor={`doc-${chapterKey}`} className="sr-only">Document to compare with this chapter</label>
     </div>
+    <p className="text-[11px] leading-snug text-muted-foreground">Plain text, Markdown, PDF or Word (.docx), up to 2 MB. Password-protected, scanned or damaged files are not read.</p>
+    {reading && <p role="status" className="text-muted-foreground">Reading the document on this device…</p>}
     {problem && <p role="alert" className="text-destructive">{problem}</p>}
     {doc && <div className="space-y-2">
       <p role="status"><span className="font-medium">{doc.name}</span>: {summary(doc.result)}.</p>
+      {doc.note && <p className="text-[11px] leading-snug text-muted-foreground">{doc.note}</p>}
       {differences.length === 0 ? <p className="text-muted-foreground">Every paragraph matches the saved chapter.</p>
         : <details><summary className="min-h-11 cursor-pointer content-center font-medium">Open the {differences.length} {differences.length === 1 ? 'difference' : 'differences'}</summary>
             <ol className="mt-2 divide-y divide-border border-y border-border">{differences.map((r, i) => <li key={i} className="space-y-1 py-2">
